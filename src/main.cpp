@@ -32,23 +32,25 @@ void loop() {
   Command cmd;
   while (xQueueReceive(cmd_queue, &cmd, 0) == pdTRUE) {
     state_apply(state, cmd, now);
-    if (cmd.type == CmdType::Drive || cmd.type == CmdType::Stop) {
-      drive_enable(state.drive.en);
-      drive_set_speed(state.drive.speed);
-    }
   }
   if (state_watchdog(state, now)) {
-    drive_enable(false);
-    drive_set_speed(0);
     Serial.println("watchdog: no command for WATCHDOG_MS, drive disabled");
   }
+  // Every pass: turbo expiry and the watchdog both change the target without a command.
+  drive_enable(state.drive.en);
+  drive_set_speed(state_drive_target(state, now));
   drive_update(now);
 
   static uint32_t t_frame = 0, t_status = 0;
   if (now - t_frame >= FRAME_MS) {
     t_frame = now;
-    effects_render(state.light, now, frame, LED_COUNT);
-    leds_show(frame, state.light.bri);
+    if (state_turbo_active(state, now)) {
+      effects_render_turbo(now, frame, LED_COUNT);
+      leds_show(frame, 255);
+    } else {
+      effects_render(state.light, now, frame, LED_COUNT);
+      leds_show(frame, state.light.bri);
+    }
   }
 
   bool snapshot = net_take_new_client();
@@ -56,7 +58,7 @@ void loop() {
     t_status = now;
     char buf[1024];
     size_t n = encode_status(state, drive_get_status(), snapshot || state.pixels_dirty,
-                             net_clients(), buf, sizeof(buf));
+                             net_clients(), buf, sizeof(buf), now);
     if (n > 0) net_broadcast(buf, n);
     state.pixels_dirty = false;
   }

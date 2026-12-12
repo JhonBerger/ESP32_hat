@@ -35,8 +35,9 @@ JSON text frames on the WebSocket `/ws`.
 | phone to hat | `{"t":"pixel","i":0..LED_COUNT-1,"color":"#RRGGBB"}` | one LED, sets mode `custom` |
 | phone to hat | `{"t":"drive","en":true\|false,"speed":float}` | speed in rad/s, sign is direction, clamped to +-`DRIVE_MAX_RAD_S` |
 | phone to hat | `{"t":"stop"}` | `en` false, speed 0 |
+| phone to hat | `{"t":"turbo"}` | speed x `TURBO_FACTOR` (1.5, still clamped) for `TURBO_MS` (3 s) with a comet on the ring; ignored while the drive is off, a new press restarts the 3 s, stop, drive off and the watchdog end it |
 | phone to hat | `{"t":"ping"}` | keeps the watchdog alive |
-| hat to phone | `{"t":"status","light":{"mode","color","bri","speed"},"pixels":[...],"drive":{"en","set","act","vbat"},"clients":n}` | every `STATUS_MS` and on connect; `pixels` only on connect and after a pixel change |
+| hat to phone | `{"t":"status","light":{"mode","color","bri","speed"},"pixels":[...],"drive":{"en","set","act","vbat"},"turbo":bool,"clients":n}` | every `STATUS_MS` and on connect; `pixels` only on connect and after a pixel change |
 
 If no frame arrives for `WATCHDOG_MS` (2 s), the firmware disables the drive.
 

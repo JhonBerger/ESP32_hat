@@ -23,8 +23,15 @@ button.on { background: #2e7d32; }
 .btns.two { grid-template-columns: 1fr 1fr; }
 #stop { width: 100%; min-height: 80px; margin-top: 12px; font-size: 1.6em; font-weight: bold; background: #c62828; }
 #stop:active { background: #8e0000; }
-#ring { position: relative; width: 100%; aspect-ratio: 1; max-width: 300px; margin: 0 auto 8px; }
+#ring { position: relative; width: 100%; aspect-ratio: 1; max-width: 280px; margin: 14px auto 14px; }
 #ring .dot {
   position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px;
   border-radius: 50%; border: 1px solid #555; background: #000;
 }
+#ring .dot { transition: none; }
+#camper { position: absolute; width: 32px; height: 20px; pointer-events: none; z-index: 2; transform-origin: center; }
+#camper svg { display: block; }
+#turbo { width: 100%; min-height: 72px; margin-top: 12px; font-size: 1.5em; font-weight: bold; background: #ef6c00; }
+#turbo:disabled { background: #3a3a3a; color: #777; }
+#turbo.pulse { animation: turbopulse 0.5s ease-in-out infinite alternate; }
+@keyframes turbopulse { from { background: #ef6c00; } to { background: #ffb300; color: #111; } }

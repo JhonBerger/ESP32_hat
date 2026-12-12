@@ -57,3 +57,12 @@ void effects_render(const LightState& l, uint32_t now_ms, Rgb* out, uint16_t n) 
     }
   }
 }
+
+void effects_render_turbo(uint32_t now_ms, Rgb* out, uint16_t n) {
+  if (n == 0) return;
+  for (uint16_t i = 0; i < n; i++) out[i] = {25, 0, 0};  // 10 % red
+  static const Rgb kComet[8] = {{255, 255, 255}, {255, 220, 60}, {255, 180, 0}, {255, 130, 0},
+                                {255, 80, 0},    {220, 40, 0},   {160, 15, 0},  {100, 0, 0}};
+  uint32_t head = (now_ms * 3 * uint32_t(n) / 1000) % n;  // 3 turns per second
+  for (uint32_t k = 0; k < 8 && k < n; k++) out[(head + n - k) % n] = kComet[k];
+}

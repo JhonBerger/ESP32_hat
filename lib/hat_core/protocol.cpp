@@ -109,6 +109,8 @@ bool parse_command(const char* json, size_t len, Command& out) {
     c.drive_speed = float(v);
   } else if (strcmp(t, "stop") == 0) {
     c.type = CmdType::Stop;
+  } else if (strcmp(t, "turbo") == 0) {
+    c.type = CmdType::Turbo;
   } else if (strcmp(t, "ping") == 0) {
     c.type = CmdType::Ping;
   } else {

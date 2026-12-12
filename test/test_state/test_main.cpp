@@ -110,17 +110,17 @@ void test_encode_status() {
   state_init(s);
   DriveStatus d{false, 0.0f, 0.0f, 3.7f};
   static char buf[2048];
-  size_t n = encode_status(s, d, false, 2, buf, sizeof buf);
+  size_t n = encode_status(s, d, false, 2, buf, sizeof buf, 0);
   TEST_ASSERT_GREATER_THAN(0, n);
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"t\":\"status\""));
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"mode\":\"rainbow\""));
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"color\":\"#FF8C00\""));
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"en\":false"));
   TEST_ASSERT_NULL(strstr(buf, "\"pixels\""));
-  size_t n2 = encode_status(s, d, true, 2, buf, sizeof buf);
+  size_t n2 = encode_status(s, d, true, 2, buf, sizeof buf, 0);
   TEST_ASSERT_GREATER_THAN(n, n2);
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"pixels\":[\"#000000\""));
-  TEST_ASSERT_EQUAL_UINT32(0, encode_status(s, d, false, 2, buf, 10));
+  TEST_ASSERT_EQUAL_UINT32(0, encode_status(s, d, false, 2, buf, 10, 0));
 }
 
 void test_encode_status_vbat_unknown() {
@@ -128,8 +128,122 @@ void test_encode_status_vbat_unknown() {
   state_init(s);
   DriveStatus d{false, 0.0f, 0.0f, NAN};
   char buf[1024];
-  TEST_ASSERT_GREATER_THAN(0, encode_status(s, d, false, 0, buf, sizeof buf));
+  TEST_ASSERT_GREATER_THAN(0, encode_status(s, d, false, 0, buf, sizeof buf, 0));
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"vbat\":null"));
+}
+
+static Command turbo_cmd() {
+  Command c{};
+  c.type = CmdType::Turbo;
+  return c;
+}
+
+void test_turbo_ignored_when_drive_off() {
+  HatState s;
+  state_init(s);
+  state_apply(s, turbo_cmd(), 100);
+  TEST_ASSERT_FALSE(state_turbo_active(s, 101));
+  TEST_ASSERT_EQUAL_UINT32(0, s.turbo_until_ms);
+  TEST_ASSERT_EQUAL_UINT32(100, s.last_rx_ms);  // still feeds the watchdog
+}
+
+void test_turbo_target_is_1_5x() {
+  HatState s;
+  state_init(s);
+  state_apply(s, drive_cmd(true, 2.0f), 0);
+  TEST_ASSERT_EQUAL_FLOAT(2.0f, state_drive_target(s, 10));
+  state_apply(s, turbo_cmd(), 10);
+  TEST_ASSERT_TRUE(state_turbo_active(s, 11));
+  TEST_ASSERT_EQUAL_FLOAT(3.0f, state_drive_target(s, 11));
+}
+
+void test_turbo_clamped() {
+  HatState s;
+  state_init(s);
+  state_apply(s, drive_cmd(true, 5.0f), 0);
+  state_apply(s, turbo_cmd(), 0);
+  TEST_ASSERT_EQUAL_FLOAT(6.0f, state_drive_target(s, 1));
+}
+
+void test_turbo_ends_after_turbo_ms() {
+  HatState s;
+  state_init(s);
+  state_apply(s, drive_cmd(true, 2.0f), 0);
+  state_apply(s, turbo_cmd(), 1000);
+  TEST_ASSERT_TRUE(state_turbo_active(s, 1000 + TURBO_MS - 1));
+  TEST_ASSERT_FALSE(state_turbo_active(s, 1000 + TURBO_MS));
+  TEST_ASSERT_EQUAL_FLOAT(2.0f, state_drive_target(s, 1000 + TURBO_MS));
+}
+
+void test_stop_ends_turbo() {
+  HatState s;
+  state_init(s);
+  state_apply(s, drive_cmd(true, 2.0f), 0);
+  state_apply(s, turbo_cmd(), 0);
+  Command c{};
+  c.type = CmdType::Stop;
+  state_apply(s, c, 10);
+  TEST_ASSERT_FALSE(state_turbo_active(s, 11));
+}
+
+void test_drive_off_ends_turbo() {
+  HatState s;
+  state_init(s);
+  state_apply(s, drive_cmd(true, 2.0f), 0);
+  state_apply(s, turbo_cmd(), 0);
+  state_apply(s, drive_cmd(false, 2.0f), 10);
+  TEST_ASSERT_FALSE(state_turbo_active(s, 11));
+}
+
+void test_watchdog_ends_turbo() {
+  HatState s;
+  state_init(s);
+  state_apply(s, drive_cmd(true, 2.0f), 0);
+  state_apply(s, turbo_cmd(), 0);
+  TEST_ASSERT_TRUE(state_watchdog(s, 2001));
+  TEST_ASSERT_FALSE(state_turbo_active(s, 2002));
+}
+
+void test_turbo_repress_restarts() {
+  HatState s;
+  state_init(s);
+  state_apply(s, drive_cmd(true, 2.0f), 0);
+  state_apply(s, turbo_cmd(), 1000);
+  state_apply(s, turbo_cmd(), 3500);
+  TEST_ASSERT_TRUE(state_turbo_active(s, 1000 + TURBO_MS + 100));
+  TEST_ASSERT_FALSE(state_turbo_active(s, 3500 + TURBO_MS));
+}
+
+void test_turbo_negative_speed() {
+  HatState s;
+  state_init(s);
+  state_apply(s, drive_cmd(true, -2.0f), 0);
+  state_apply(s, turbo_cmd(), 0);
+  TEST_ASSERT_EQUAL_FLOAT(-3.0f, state_drive_target(s, 1));
+  state_apply(s, drive_cmd(true, -5.0f), 2);
+  TEST_ASSERT_EQUAL_FLOAT(-6.0f, state_drive_target(s, 3));
+}
+
+void test_turbo_wrap() {
+  HatState s;
+  state_init(s);
+  state_apply(s, drive_cmd(true, 2.0f), 0xFFFFFF00u);
+  state_apply(s, turbo_cmd(), 0xFFFFFF00u);
+  TEST_ASSERT_TRUE(state_turbo_active(s, 0x00000100u));
+  TEST_ASSERT_FALSE(state_turbo_active(s, 0xFFFFFF00u + TURBO_MS));
+}
+
+void test_status_has_turbo() {
+  HatState s;
+  state_init(s);
+  state_apply(s, drive_cmd(true, 2.0f), 0);
+  DriveStatus d{true, 2.0f, 2.0f, 3.7f};
+  char buf[1024];
+  encode_status(s, d, false, 1, buf, sizeof buf, 5);
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"turbo\":false"));
+  state_apply(s, turbo_cmd(), 10);
+  encode_status(s, d, false, 1, buf, sizeof buf, 20);
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"turbo\":true"));
 }
 
 int main(int, char**) {
@@ -144,5 +258,16 @@ int main(int, char**) {
   RUN_TEST(test_uint32_wrap);
   RUN_TEST(test_encode_status);
   RUN_TEST(test_encode_status_vbat_unknown);
+  RUN_TEST(test_turbo_ignored_when_drive_off);
+  RUN_TEST(test_turbo_target_is_1_5x);
+  RUN_TEST(test_turbo_clamped);
+  RUN_TEST(test_turbo_ends_after_turbo_ms);
+  RUN_TEST(test_stop_ends_turbo);
+  RUN_TEST(test_drive_off_ends_turbo);
+  RUN_TEST(test_watchdog_ends_turbo);
+  RUN_TEST(test_turbo_repress_restarts);
+  RUN_TEST(test_turbo_negative_speed);
+  RUN_TEST(test_turbo_wrap);
+  RUN_TEST(test_status_has_turbo);
   return UNITY_END();
 }

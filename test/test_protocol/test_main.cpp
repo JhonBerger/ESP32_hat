@@ -77,6 +77,13 @@ void test_hex_color_roundtrip() {
   TEST_ASSERT_EQUAL_STRING("#0A0B0C", out);
 }
 
+void test_parse_turbo() {
+  Command c{};
+  const char* j = "{\"t\":\"turbo\"}";
+  TEST_ASSERT_TRUE(parse_command(j, strlen(j), c));
+  TEST_ASSERT_EQUAL(CmdType::Turbo, c.type);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_parse_light_full);
@@ -86,5 +93,6 @@ int main(int, char**) {
   RUN_TEST(test_parse_stop_ping);
   RUN_TEST(test_reject_bad_input);
   RUN_TEST(test_hex_color_roundtrip);
+  RUN_TEST(test_parse_turbo);
   return UNITY_END();
 }

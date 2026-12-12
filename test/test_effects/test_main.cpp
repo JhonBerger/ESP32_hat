@@ -74,6 +74,49 @@ void test_pulse_bounded() {
   }
 }
 
+static int brightest(const Rgb* o, int n) {
+  int best = 0, bv = -1;
+  for (int i = 0; i < n; i++) {
+    int v = o[i].r + o[i].g + o[i].b;
+    if (v > bv) { bv = v; best = i; }
+  }
+  return best;
+}
+
+void test_turbo_comet_moves_and_stays_inside() {
+  Rgb a[LED_COUNT], b[LED_COUNT];
+  effects_render_turbo(0, a, LED_COUNT);
+  effects_render_turbo(40, b, LED_COUNT);
+  int ha = brightest(a, LED_COUNT), hb = brightest(b, LED_COUNT);
+  TEST_ASSERT_TRUE(ha >= 0 && ha < LED_COUNT);
+  TEST_ASSERT_NOT_EQUAL(ha, hb);
+  TEST_ASSERT_EQUAL_UINT8(255, a[ha].r);
+  TEST_ASSERT_EQUAL_UINT8(255, a[ha].g);
+  TEST_ASSERT_EQUAL_UINT8(255, a[ha].b);
+  // 3 turns per second: after 1/3 s the head is back.
+  Rgb c[LED_COUNT];
+  effects_render_turbo(1000, c, LED_COUNT);
+  TEST_ASSERT_EQUAL(ha, brightest(c, LED_COUNT));
+  for (uint32_t t = 0; t < 700; t += 13) {
+    effects_render_turbo(t, a, LED_COUNT);
+    int h = brightest(a, LED_COUNT);
+    TEST_ASSERT_TRUE(h >= 0 && h < LED_COUNT);
+  }
+}
+
+void test_turbo_background_dim_red() {
+  Rgb a[LED_COUNT];
+  effects_render_turbo(0, a, LED_COUNT);
+  int h = brightest(a, LED_COUNT);
+  int far = (h + LED_COUNT / 2) % LED_COUNT;
+  TEST_ASSERT_EQUAL_UINT8(25, a[far].r);
+  TEST_ASSERT_EQUAL_UINT8(0, a[far].g);
+  TEST_ASSERT_EQUAL_UINT8(0, a[far].b);
+  int lit = 0;
+  for (int i = 0; i < LED_COUNT; i++) if (a[i].r > 25 || a[i].g || a[i].b) lit++;
+  TEST_ASSERT_EQUAL(8, lit);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_solid_all_equal);
@@ -81,5 +124,7 @@ int main(int, char**) {
   RUN_TEST(test_chase_moves);
   RUN_TEST(test_rainbow_spread);
   RUN_TEST(test_pulse_bounded);
+  RUN_TEST(test_turbo_comet_moves_and_stays_inside);
+  RUN_TEST(test_turbo_background_dim_red);
   return UNITY_END();
 }

@@ -1,4 +1,7 @@
 // Phone page for the Niklas hat. WebSocket JSON protocol, see README.
+// Flip to -1 once the hat is assembled if the camper on screen runs the wrong way.
+const CAR_DIR = 1;
+
 (function () {
   'use strict';
   var LED_COUNT = 36;      // must match LED_COUNT in include/config.h
@@ -10,6 +13,13 @@
   var lastSent = {};       // control id -> ms of last send
   var dots = [];
   var enOn = false, dirNeg = false, curMode = 'rainbow';
+  var TURBO_MS = 3000;     // must match TURBO_MS
+  // light state of the last status, drawn by the animation loop
+  var light = { mode: 'rainbow', color: [255, 140, 0], bri: 80, speed: 5 };
+  var pixels = [];
+  for (var p = 0; p < LED_COUNT; p++) pixels.push([0, 0, 0]);
+  var turboOn = false, turboEnd = 0;
+  var carAngle = 0, carAct = 0, carFace = 1;
 
   // ring of dots
   var ring = $('ring');
@@ -23,11 +33,105 @@
     ring.appendChild(d);
     dots.push(d);
   }
+  var camper = document.createElement('div');
+  camper.id = 'camper';
+  camper.innerHTML = '<svg viewBox="0 0 32 20" width="32" height="20">' +
+    '<rect x="1" y="2" width="30" height="13" rx="4" fill="#f5f5f5" stroke="#999"/>' +
+    '<rect x="19" y="5" width="8" height="5" rx="1.5" fill="#4fc3f7"/>' +
+    '<rect x="5" y="5" width="9" height="5" rx="1" fill="#4fc3f7"/>' +
+    '<circle cx="9" cy="16" r="3" fill="#333"/><circle cx="23" cy="16" r="3" fill="#333"/></svg>';
+  ring.appendChild(camper);
+
+  function hexRgb(h) {
+    return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)];
+  }
+
+  // JS port of effects_render / effects_render_turbo (lib/hat_core/effects.cpp).
+  function scaleC(c, num, den) {
+    return [Math.floor(c[0] * num / den), Math.floor(c[1] * num / den), Math.floor(c[2] * num / den)];
+  }
+  function hsv(h) {
+    var region = Math.floor(h / 43);
+    var rem = (h - region * 43) * 6;
+    var q = 255 - rem;
+    switch (region) {
+      case 0: return [255, rem, 0];
+      case 1: return [q, 255, 0];
+      case 2: return [0, 255, rem];
+      case 3: return [0, q, 255];
+      case 4: return [rem, 0, 255];
+      default: return [255, 0, q];
+    }
+  }
+  function renderEffect(l, now, out, n) {
+    var i, speed = l.speed < 1 ? 1 : l.speed;
+    now = Math.floor(now);
+    if (l.mode === 'solid') {
+      for (i = 0; i < n; i++) out[i] = l.color;
+    } else if (l.mode === 'custom') {
+      for (i = 0; i < n; i++) out[i] = pixels[i];
+    } else if (l.mode === 'chase') {
+      for (i = 0; i < n; i++) out[i] = [0, 0, 0];
+      var head = Math.floor(now * speed / 100) % n;
+      out[head] = l.color;
+      for (var k = 1; k <= 4; k++) {
+        var idx = (head + n - k % n) % n;
+        if (idx !== head) out[idx] = scaleC(l.color, 5 - k, 5);
+      }
+    } else if (l.mode === 'rainbow') {
+      for (i = 0; i < n; i++) {
+        out[i] = hsv((Math.floor(i * 256 / n) + Math.floor(now * speed / 20)) & 0xFF);
+      }
+    } else if (l.mode === 'pulse') {
+      var period = Math.floor(4000 / speed);
+      if (period === 0) period = 1;
+      var ph = Math.floor((now % period) * 1000 / period);
+      var tri = ph < 500 ? ph * 2 : (1000 - ph) * 2;
+      var c = scaleC(l.color, 100 + Math.floor(tri * 900 / 1000), 1000);
+      for (i = 0; i < n; i++) out[i] = c;
+    }
+  }
+  var COMET = [[255, 255, 255], [255, 220, 60], [255, 180, 0], [255, 130, 0],
+               [255, 80, 0], [220, 40, 0], [160, 15, 0], [100, 0, 0]];
+  function renderTurbo(now, out, n) {
+    var i;
+    for (i = 0; i < n; i++) out[i] = [25, 0, 0];
+    var head = Math.floor(Math.floor(now) * 3 * n / 1000) % n;
+    for (var k = 0; k < 8 && k < n; k++) out[(head + n - k) % n] = COMET[k];
+  }
+
+  var frame = [], shown = [], lastT = 0;
+  function animate(t) {
+    var dt = Math.min(0.1, (t - (lastT || t)) / 1000);
+    lastT = t;
+    var bri = light.bri;
+    if (turboOn && t >= turboEnd) turboOn = false;   // status clears it for real
+    if (turboOn) { renderTurbo(t, frame, LED_COUNT); bri = 255; }
+    else renderEffect(light, t, frame, LED_COUNT);
+    for (var i = 0; i < LED_COUNT; i++) {
+      var c = frame[i] || [0, 0, 0];
+      var s = 'rgb(' + Math.floor(c[0] * bri / 256) + ',' + Math.floor(c[1] * bri / 256) + ',' +
+              Math.floor(c[2] * bri / 256) + ')';
+      if (shown[i] !== s) { shown[i] = s; dots[i].style.background = s; }
+    }
+    // camper: the arm speed is the camper speed (direct drive)
+    carAngle += CAR_DIR * carAct * dt;
+    if (carAct !== 0) carFace = (CAR_DIR * carAct) >= 0 ? 1 : -1;
+    var deg = carAngle * 180 / Math.PI;
+    camper.style.left = (50 + 53 * Math.sin(carAngle)) + '%';
+    camper.style.top = (50 - 53 * Math.cos(carAngle)) + '%';
+    camper.style.transform = 'translate(-50%,-50%) rotate(' + deg + 'deg) scaleX(' + carFace + ')';
+    if (turboOn) {
+      $('turbo').textContent = 'TURBO ' + Math.max(0, (turboEnd - t) / 1000).toFixed(1) + ' s';
+    }
+    requestAnimationFrame(animate);
+  }
   ring.addEventListener('click', function (e) {
     var t = e.target;
     if (t.className.indexOf('dot') < 0) return;
     var c = $('color').value;
-    t.style.background = c;
+    pixels[parseInt(t.dataset.i, 10)] = hexRgb(c);
+    light.mode = 'custom'; showMode('custom');
     send({ t: 'pixel', i: parseInt(t.dataset.i, 10), color: c });
   });
 
@@ -87,10 +191,22 @@
     $('dsp').value = 0; $('dspv').textContent = '0.0 rad/s';
     send({ t: 'stop' });
   });
+  $('turbo').addEventListener('click', function () {
+    if (!enOn) return;
+    turboOn = true; turboEnd = performance.now() + TURBO_MS;
+    send({ t: 'turbo' });
+  });
 
   function showEn() {
     $('en').textContent = enOn ? 'Drive on' : 'Drive off';
     $('en').className = enOn ? 'on' : '';
+    if (typeof showTurbo === 'function') showTurbo();
+  }
+  function showTurbo() {
+    var b = $('turbo');
+    b.disabled = !enOn;
+    b.className = turboOn ? 'pulse' : '';
+    if (!turboOn) b.textContent = 'TURBO';
   }
   function showDir() { $('dir').textContent = dirNeg ? 'Reverse' : 'Forward'; }
   function showMode(m) {
@@ -102,15 +218,22 @@
 
   function onStatus(s) {
     var L = s.light || {};
-    if (L.mode) showMode(L.mode);
+    if (L.mode) { showMode(L.mode); light.mode = L.mode; }
+    if (L.color) light.color = hexRgb(L.color);
+    if (typeof L.bri === 'number') light.bri = L.bri;
+    if (typeof L.speed === 'number') light.speed = L.speed;
     if (L.color && !touching.color) $('color').value = L.color.toLowerCase();
     if (typeof L.bri === 'number' && !touching.bri) { $('bri').value = L.bri; $('briv').textContent = L.bri; }
     if (typeof L.speed === 'number' && !touching.spd) { $('spd').value = L.speed; $('spdv').textContent = L.speed; }
     if (s.pixels) {
-      for (var i = 0; i < dots.length && i < s.pixels.length; i++) dots[i].style.background = s.pixels[i];
+      for (var i = 0; i < LED_COUNT && i < s.pixels.length; i++) pixels[i] = hexRgb(s.pixels[i]);
     }
     var D = s.drive || {};
     enOn = !!D.en; showEn();
+    carAct = (typeof D.act === 'number') ? D.act : 0;
+    if (s.turbo && !turboOn) { turboOn = true; turboEnd = performance.now() + TURBO_MS; }
+    if (!s.turbo) { turboOn = false; }
+    showTurbo();
     if (typeof D.set === 'number') {
       dirNeg = D.set < 0 || (D.set === 0 && dirNeg);
       showDir();
@@ -138,5 +261,6 @@
     ws.onerror = function () { try { ws.close(); } catch (x) {} };
   }
   setInterval(function () { send({ t: 'ping' }); }, 500);
+  requestAnimationFrame(animate);
   connect();
 })();

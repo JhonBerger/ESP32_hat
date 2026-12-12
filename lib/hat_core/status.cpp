@@ -6,7 +6,7 @@
 #include "protocol.h"
 
 size_t encode_status(const HatState& s, const DriveStatus& d, bool with_pixels,
-                     uint8_t clients, char* buf, size_t cap) {
+                     uint8_t clients, char* buf, size_t cap, uint32_t now_ms) {
   JsonDocument doc;
   char hex[8];
   doc["t"] = "status";
@@ -31,6 +31,7 @@ size_t encode_status(const HatState& s, const DriveStatus& d, bool with_pixels,
     dr["vbat"] = nullptr;
   else
     dr["vbat"] = d.vbat;
+  doc["turbo"] = state_turbo_active(s, now_ms);
   doc["clients"] = clients;
   if (cap == 0 || measureJson(doc) + 1 > cap) return 0;
   return serializeJson(doc, buf, cap);

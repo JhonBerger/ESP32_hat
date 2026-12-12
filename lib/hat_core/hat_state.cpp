@@ -9,6 +9,7 @@ void state_init(HatState& s) {
   s.drive = {false, 0.0f};
   s.last_rx_ms = 0;
   s.pixels_dirty = false;
+  s.turbo_until_ms = 0;
 }
 
 void state_apply(HatState& s, const Command& c, uint32_t now_ms) {
@@ -30,9 +31,14 @@ void state_apply(HatState& s, const Command& c, uint32_t now_ms) {
     case CmdType::Drive:
       s.drive.en = c.drive_en;
       s.drive.speed = c.drive_speed;
+      if (!c.drive_en) s.turbo_until_ms = 0;
       break;
     case CmdType::Stop:
       s.drive = {false, 0.0f};
+      s.turbo_until_ms = 0;
+      break;
+    case CmdType::Turbo:
+      if (s.drive.en) s.turbo_until_ms = now_ms + TURBO_MS;
       break;
     default:
       break;
@@ -43,5 +49,19 @@ bool state_watchdog(HatState& s, uint32_t now_ms) {
   if (!s.drive.en) return false;
   if (uint32_t(now_ms - s.last_rx_ms) <= WATCHDOG_MS) return false;
   s.drive = {false, 0.0f};
+  s.turbo_until_ms = 0;
   return true;
+}
+
+bool state_turbo_active(const HatState& s, uint32_t now_ms) {
+  if (s.turbo_until_ms == 0) return false;
+  return int32_t(s.turbo_until_ms - now_ms) > 0;
+}
+
+float state_drive_target(const HatState& s, uint32_t now_ms) {
+  float v = s.drive.speed;
+  if (state_turbo_active(s, now_ms)) v *= TURBO_FACTOR;
+  if (v > DRIVE_MAX_RAD_S) v = DRIVE_MAX_RAD_S;
+  if (v < -DRIVE_MAX_RAD_S) v = -DRIVE_MAX_RAD_S;
+  return v;
 }

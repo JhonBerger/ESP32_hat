@@ -20,6 +20,7 @@ struct HatState {
   DriveTarget drive;
   uint32_t last_rx_ms;
   bool pixels_dirty;
+  uint32_t turbo_until_ms;  // 0 = off
 };
 
 void state_init(HatState& s);
@@ -27,3 +28,7 @@ void state_init(HatState& s);
 void state_apply(HatState& s, const Command& c, uint32_t now_ms);
 // Returns true if it just disabled the drive.
 bool state_watchdog(HatState& s, uint32_t now_ms);
+// True while turbo runs (wrap-safe).
+bool state_turbo_active(const HatState& s, uint32_t now_ms);
+// Speed to command: drive.speed, times TURBO_FACTOR during turbo, clamped to +-DRIVE_MAX_RAD_S.
+float state_drive_target(const HatState& s, uint32_t now_ms);
