@@ -1,0 +1,37 @@
+#include "status.h"
+
+#include <ArduinoJson.h>
+#include <math.h>
+
+#include "protocol.h"
+
+size_t encode_status(const HatState& s, const DriveStatus& d, bool with_pixels,
+                     uint8_t clients, char* buf, size_t cap) {
+  JsonDocument doc;
+  char hex[8];
+  doc["t"] = "status";
+  JsonObject light = doc["light"].to<JsonObject>();
+  light["mode"] = light_mode_name(s.light.mode);
+  format_hex_color(s.light.color, hex);
+  light["color"] = hex;  // copied into the document
+  light["bri"] = s.light.bri;
+  light["speed"] = s.light.speed;
+  if (with_pixels) {
+    JsonArray px = doc["pixels"].to<JsonArray>();
+    for (int i = 0; i < LED_COUNT; i++) {
+      format_hex_color(s.light.pixels[i], hex);
+      px.add(hex);
+    }
+  }
+  JsonObject dr = doc["drive"].to<JsonObject>();
+  dr["en"] = d.en;
+  dr["set"] = d.set_rad_s;
+  dr["act"] = d.act_rad_s;
+  if (isnan(d.vbat))
+    dr["vbat"] = nullptr;
+  else
+    dr["vbat"] = d.vbat;
+  doc["clients"] = clients;
+  if (cap == 0 || measureJson(doc) + 1 > cap) return 0;
+  return serializeJson(doc, buf, cap);
+}

@@ -1,0 +1,148 @@
+#include <unity.h>
+#include <string.h>
+#include "hat_state.h"
+#include "status.h"
+
+void setUp() {}
+void tearDown() {}
+
+static Command drive_cmd(bool en, float sp) {
+  Command c{};
+  c.type = CmdType::Drive;
+  c.drive_en = en;
+  c.drive_speed = sp;
+  return c;
+}
+
+void test_defaults() {
+  HatState s;
+  state_init(s);
+  TEST_ASSERT_EQUAL(LightMode::Rainbow, s.light.mode);
+  TEST_ASSERT_EQUAL_UINT8(255, s.light.color.r);
+  TEST_ASSERT_EQUAL_UINT8(140, s.light.color.g);
+  TEST_ASSERT_EQUAL_UINT8(0, s.light.color.b);
+  TEST_ASSERT_EQUAL_UINT8(80, s.light.bri);
+  TEST_ASSERT_EQUAL_UINT8(5, s.light.speed);
+  TEST_ASSERT_EQUAL_UINT8(0, s.light.pixels[LED_COUNT - 1].r);
+  TEST_ASSERT_FALSE(s.drive.en);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, s.drive.speed);
+}
+
+void test_apply_light_partial() {
+  HatState s;
+  state_init(s);
+  Command c{};
+  c.type = CmdType::Light;
+  c.has_bri = true;
+  c.bri = 10;
+  state_apply(s, c, 100);
+  TEST_ASSERT_EQUAL_UINT8(10, s.light.bri);
+  TEST_ASSERT_EQUAL(LightMode::Rainbow, s.light.mode);
+  TEST_ASSERT_EQUAL_UINT8(5, s.light.speed);
+  TEST_ASSERT_EQUAL_UINT32(100, s.last_rx_ms);
+}
+
+void test_pixel_sets_custom() {
+  HatState s;
+  state_init(s);
+  Command c{};
+  c.type = CmdType::Pixel;
+  c.pixel = 7;
+  c.color = {1, 2, 3};
+  state_apply(s, c, 5);
+  TEST_ASSERT_EQUAL(LightMode::Custom, s.light.mode);
+  TEST_ASSERT_EQUAL_UINT8(2, s.light.pixels[7].g);
+  TEST_ASSERT_TRUE(s.pixels_dirty);
+}
+
+void test_stop_disables() {
+  HatState s;
+  state_init(s);
+  state_apply(s, drive_cmd(true, 3.0f), 0);
+  Command c{};
+  c.type = CmdType::Stop;
+  state_apply(s, c, 10);
+  TEST_ASSERT_FALSE(s.drive.en);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, s.drive.speed);
+}
+
+void test_watchdog_stops_drive() {
+  HatState s;
+  state_init(s);
+  state_apply(s, drive_cmd(true, 3.0f), 0);
+  TEST_ASSERT_FALSE(state_watchdog(s, 1999));
+  TEST_ASSERT_TRUE(s.drive.en);
+  TEST_ASSERT_TRUE(state_watchdog(s, 2001));
+  TEST_ASSERT_FALSE(s.drive.en);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, s.drive.speed);
+  TEST_ASSERT_FALSE(state_watchdog(s, 2500));
+}
+
+void test_ping_feeds_watchdog() {
+  HatState s;
+  state_init(s);
+  state_apply(s, drive_cmd(true, 3.0f), 0);
+  Command p{};
+  p.type = CmdType::Ping;
+  state_apply(s, p, 1500);
+  TEST_ASSERT_FALSE(state_watchdog(s, 3000));
+  TEST_ASSERT_TRUE(s.drive.en);
+}
+
+void test_last_command_wins() {
+  HatState s;
+  state_init(s);
+  state_apply(s, drive_cmd(true, 3.0f), 0);
+  state_apply(s, drive_cmd(true, -2.0f), 1);
+  TEST_ASSERT_EQUAL_FLOAT(-2.0f, s.drive.speed);
+}
+
+void test_uint32_wrap() {
+  HatState s;
+  state_init(s);
+  state_apply(s, drive_cmd(true, 1.0f), 0xFFFFFF00u);
+  TEST_ASSERT_FALSE(state_watchdog(s, 0x00000100u));
+  TEST_ASSERT_TRUE(s.drive.en);
+}
+
+void test_encode_status() {
+  HatState s;
+  state_init(s);
+  DriveStatus d{false, 0.0f, 0.0f, 3.7f};
+  static char buf[2048];
+  size_t n = encode_status(s, d, false, 2, buf, sizeof buf);
+  TEST_ASSERT_GREATER_THAN(0, n);
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"t\":\"status\""));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"mode\":\"rainbow\""));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"color\":\"#FF8C00\""));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"en\":false"));
+  TEST_ASSERT_NULL(strstr(buf, "\"pixels\""));
+  size_t n2 = encode_status(s, d, true, 2, buf, sizeof buf);
+  TEST_ASSERT_GREATER_THAN(n, n2);
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"pixels\":[\"#000000\""));
+  TEST_ASSERT_EQUAL_UINT32(0, encode_status(s, d, false, 2, buf, 10));
+}
+
+void test_encode_status_vbat_unknown() {
+  HatState s;
+  state_init(s);
+  DriveStatus d{false, 0.0f, 0.0f, NAN};
+  char buf[1024];
+  TEST_ASSERT_GREATER_THAN(0, encode_status(s, d, false, 0, buf, sizeof buf));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"vbat\":null"));
+}
+
+int main(int, char**) {
+  UNITY_BEGIN();
+  RUN_TEST(test_defaults);
+  RUN_TEST(test_apply_light_partial);
+  RUN_TEST(test_pixel_sets_custom);
+  RUN_TEST(test_stop_disables);
+  RUN_TEST(test_watchdog_stops_drive);
+  RUN_TEST(test_ping_feeds_watchdog);
+  RUN_TEST(test_last_command_wins);
+  RUN_TEST(test_uint32_wrap);
+  RUN_TEST(test_encode_status);
+  RUN_TEST(test_encode_status_vbat_unknown);
+  return UNITY_END();
+}
