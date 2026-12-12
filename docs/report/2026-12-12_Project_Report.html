@@ -225,7 +225,27 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <div class="opt"><h3>(c) Car control mode</h3>
 <p>Speed slider (the page sets a speed and a direction) or preset positions with the encoder (the car goes to a stored place on the track).<br>The slider needs only <code>drive_set_speed()</code>. Presets need the encoder to work reliably and a position loop from Pascal.</p></div>
 
-<h2>8. Software status</h2>
+<h2 style="break-before:page">8. Phone control page</h2>
+<p>The phone joins the WiFi network <b>ESP-NM</b> of the controller (Seeed XIAO ESP32S3). Android and iPhone then open the page by themselves in a sign-in window. If they do not, type http://192.168.4.1 in the browser. Screenshots taken on 2026-12-12 with an Android phone. The orange numbers match the table below.</p>
+<figure style="margin:0"><img src="img/2026-12-12_phone_page.jpg" alt="Phone control page, top and bottom half" style="width:100%;max-width:760px;border:1px solid #ccc;border-radius:4px"></figure>
+<table>
+<tr><th>#</th><th>Control</th><th>What it does</th><th>Path to the hardware</th></tr>
+<tr><td>1</td><td>Sign-in window "In ESP-NM anmelden"</td><td>Opens the page after joining the WiFi</td><td>WiFi access point of the controller XIAO ESP32S3, address 192.168.4.1</td></tr>
+<tr><td>2</td><td>LED ring (36 dots)</td><td>Tap a dot to paint one LED with the chosen colour (mode Custom)</td><td>LED ring WS2812B, data from pin D0 through the level shifter 74AHCT125</td></tr>
+<tr><td>3</td><td>Colour</td><td>Colour of the Solid, Chase and Pulse effects and of painted dots</td><td>LED ring, pin D0</td></tr>
+<tr><td>4</td><td>Brightness 0 to 255</td><td>Brightness of the whole ring</td><td>LED ring; the firmware caps the current at 900 mA</td></tr>
+<tr><td>5</td><td>Solid, Chase, Rainbow, Pulse, Custom</td><td>Light effect</td><td>LED ring, pin D0</td></tr>
+<tr><td>6</td><td>Effect speed 1 to 10</td><td>How fast Chase, Rainbow and Pulse move</td><td>LED ring, pin D0</td></tr>
+<tr><td>7</td><td>Drive on / Drive off</td><td>Switches the motor on or off</td><td>Enable pin EN of the motor driver SimpleFOC Mini, pin D9</td></tr>
+<tr><td>8</td><td>Forward / Reverse</td><td>Direction of the camper on the track</td><td>Sign of the target speed of the motor control</td></tr>
+<tr><td>9</td><td>Speed 0 to 6 rad/s</td><td>Target speed of the magnet arm</td><td>Motor control (Pascal), phase PWM on D1, D3, D8 to IN1, IN2, IN3 of the motor driver, then motor HT2205</td></tr>
+<tr><td>10</td><td>Set / Actual</td><td>Set = target sent by the phone; Actual = measured speed</td><td>Actual comes from the encoder AS5600. Today a simulated drive answers, so Actual is 0 while the drive is off</td></tr>
+<tr><td>11</td><td>Battery</td><td>Battery voltage</td><td>Pin VCC/11 of the motor driver to pin D10. Shows "-" because nothing is wired yet</td></tr>
+<tr><td>12</td><td>STOP</td><td>Stops the motor at once (drive off, speed 0)</td><td>Same as 7. The motor also stops by itself 2 s after the last message from the phone</td></tr>
+</table>
+<p class="fix">Known issue: the ring preview (2) shows only painted dots. In the Solid, Chase, Rainbow and Pulse modes it stays black although the real ring lights up.</p>
+
+<h2>9. Software status</h2>
 <p>Firmware glue and the phone page are done (commits 2c01249 and 681895c). Jhonattan tested the phone page on 2026-12-12 and it passed. Not tested yet: the LED ring output, the 900 mA limit, and the drive with the real motor (Pascal). Plan and steps: <a href="../claude/2026-12-12-plan.md">docs/claude/2026-12-12-plan.md</a>.</p>
 </main>
 </body>
