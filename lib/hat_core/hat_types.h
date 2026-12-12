@@ -1,0 +1,29 @@
+#pragma once
+#include <stddef.h>
+#include <stdint.h>
+
+struct Rgb {
+  uint8_t r, g, b;
+};
+
+enum class LightMode : uint8_t { Solid, Chase, Rainbow, Pulse, Custom };
+enum class CmdType : uint8_t { None, Light, Pixel, Drive, Stop, Ping };
+
+struct DriveStatus {
+  bool en;
+  float set_rad_s;
+  float act_rad_s;
+  float vbat;  // NAN if unknown
+};
+
+struct Command {
+  CmdType type;
+  bool has_mode, has_color, has_bri, has_speed;
+  LightMode mode;
+  Rgb color;
+  uint8_t bri;
+  uint8_t speed;
+  uint16_t pixel;
+  bool drive_en;
+  float drive_speed;
+};
