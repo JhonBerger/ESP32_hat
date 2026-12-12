@@ -1,0 +1,44 @@
+# Hardware facts (collected 2026-12-12)
+
+Status: V = verified from a source, ? = not found / not verified, ! = conflict or risk.
+
+## controller Seeed XIAO ESP32S3
+- V Pin map D0=GPIO1, D1=2, D2=3, D3=4, D4=5, D5=6, D6=43, D7=44, D8=7, D9=8, D10=9 (Seeed wiki).
+- V Strapping pins: GPIO0, GPIO3 (D2), GPIO45, GPIO46. Avoid D2.
+- V 3V3 pin: output of the on-board regulator, up to 700 mA (Seeed wiki).
+- ! 5V pin = USB VBUS. Seeed: an external 5 V source on this pin needs a diode (anode at source, cathode at 5V pin). Add a Schottky diode (e.g. 1N5817/SS14) from the regulator output to the 5V pin.
+- ADC1 is on GPIO1..GPIO10 (ESP32-S3 datasheet, local PDF esp32-s3_datasheet.pdf).
+
+## motor driver SimpleFOC Mini v2.3 (DRV8316)
+Sources: https://docs.simplefoc.com/mini_v23_connect_hardware, https://github.com/simplefoc/SimpleFOCMini, https://www.makerfabs.com/simplefocmini.html
+- V Header (11 pins, order as in the docs table): GND, GND, EN, IN3, IN2, IN1, 3.3V (output, max 20 mA, not an input), CS3, CS2, CS1, VCC/11. No nFAULT/nSLEEP/nRESET on v2.3. Physical left-right order ? (check on the board photo).
+- V Motor terminals M1, M2, M3; power terminals + / -.
+- ! Supply: "5-35 V" (GitHub, Makerfabs) but "8-35 V" (docs v2.3 page). A 2S LiPo gives 6.0-8.4 V. Risk if the 8 V minimum is real.
+- V Peak 8 A; for motors with phase resistance > 1 Ohm (gimbal motors are fine). Continuous rating ?.
+- V Current sense: 3x low side, CS1..CS3, 150 mV/A. Not used (no ADC pins left, voltage mode is enough for a gimbal motor).
+- V VCC/11 pin: supply voltage / 11 (47k/4.7k divider). Use it for the battery voltage instead of an own divider: 8.4 V -> 0.76 V.
+- V SimpleFOC code: `BLDCDriver3PWM driver(IN1, IN2, IN3, EN);`. EN tied to 3.3 V = always enabled. Enable polarity ? (assume active high).
+- V Board 24 x 25 mm, 4 x M2 holes (21 x 20 mm), holes on GND.
+- ? Logic level (3.3 V assumed; DRV8316 inputs accept 3.3 V logic).
+
+## voltage regulator Pololu D24V5F5 (5 V, 500 mA)
+Source: https://www.pololu.com/product/2843
+- V Input 5.1-36 V, output 5 V up to 500 mA, quiescent 200 uA.
+- V Pins SHDN, VIN, GND, VOUT. SHDN has a 100 kOhm pull-up to VIN: leave open = enabled.
+- ! No reverse-voltage protection: the LiPo connector polarity must be right.
+- ! The local file PO2851.pdf is the user's guide of the D24V50F5 (5 A version, pins EN/VIN/GND/GND/VOUT, with reverse protection), not of the ordered D24V5F5.
+
+## motor HT2205 gimbal with encoder AS5600
+- ? KV, pole pairs, phase resistance, rated voltage/current: AliExpress page gave no data. Typical gimbal 2204/2205 motors: 7 pole pairs, about 10 Ohm per phase (not verified for this motor).
+- ? AS5600 board pinout and pull-ups: check on the delivered board (photo encoder.avif).
+
+## battery LiPo 2S 7.4 V 300 mAh Gens ace
+- ? C rating, size, weight: Amazon page did not load (503). Connector JST-SYP and balancer JST-XH (shopping list).
+- 2S range: 6.0 V empty (3.0 V/cell, do not go below about 6.4 V), 8.4 V full.
+
+## battery VARTA 20000 (power bank)
+- ? Exact model, current per USB-A port, auto-off at low load.
+
+## level shifter 74AHCT125, LED ring WS2812B
+- V 74xx125 DIP-14 pinout: 1 1OE, 2 1A, 3 1Y, 4 2OE, 5 2A, 6 2Y, 7 GND, 8 3Y, 9 3A, 10 3OE, 11 4Y, 12 4A, 13 4OE, 14 VCC.
+- ? LED count 36 (Bernd) or 38 (render).
