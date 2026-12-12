@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Niklas hat</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Niklas hat</h1>
+  <span id="link" class="bad">connecting...</span>
+</header>
+
+<section class="card">
+  <h2>Lights</h2>
+  <div id="ring" aria-label="LED ring"></div>
+  <label class="row">Colour <input type="color" id="color" value="#ff8c00"></label>
+  <label class="row">Brightness <span id="briv">80</span></label>
+  <input type="range" id="bri" min="0" max="255" value="80">
+  <div class="btns" id="modes">
+    <button data-mode="solid">Solid</button>
+    <button data-mode="chase">Chase</button>
+    <button data-mode="rainbow">Rainbow</button>
+    <button data-mode="pulse">Pulse</button>
+    <button data-mode="custom">Custom</button>
+  </div>
+  <label class="row">Effect speed <span id="spdv">5</span></label>
+  <input type="range" id="spd" min="1" max="10" value="5">
+  <p class="hint">Tap a dot in the ring to paint it with the chosen colour.</p>
+</section>
+
+<section class="card">
+  <h2>Car</h2>
+  <div class="btns two">
+    <button id="en">Drive off</button>
+    <button id="dir">Forward</button>
+  </div>
+  <label class="row">Speed <span id="dspv">0.0 rad/s</span></label>
+  <input type="range" id="dsp" min="0" max="6" step="0.1" value="0">
+  <div class="row"><span>Set</span><span id="dset">-</span></div>
+  <div class="row"><span>Actual</span><span id="dact">-</span></div>
+  <div class="row"><span>Battery</span><span id="dbat">-</span></div>
+  <button id="stop">STOP</button>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
