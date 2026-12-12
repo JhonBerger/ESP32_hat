@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Niklas PhD hat: project overview (2026-12-12)</title>
+<style>
+:root{--ok:#d9f2de;--okb:#1b9a3a;--unk:#ffe8c7;--unkb:#e07b00;--risk:#fbd5d5;--riskb:#d62828;--dec:#fff6bf;--decb:#c9a400;--grey:#777}
+*{box-sizing:border-box}
+body{font-family:"Segoe UI",Arial,sans-serif;color:#222;line-height:1.45;margin:0;background:#fff}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:1.7rem;margin:.2em 0}
+h2{font-size:1.3rem;border-bottom:2px solid #ccc;padding-bottom:4px;margin-top:2em;break-after:avoid}
+h3{font-size:1.05rem;margin-bottom:.3em}
+.sub{color:var(--grey);margin-top:0}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:.6em 0}
+th,td{border:1px solid #ccc;padding:5px 7px;vertical-align:top;text-align:left}
+th{background:#f1f1f1}
+tr{break-inside:avoid}
+td.ok{background:var(--ok);border-left:5px solid var(--okb)}
+td.unk{background:var(--unk);border-left:5px solid var(--unkb)}
+td.risk{background:var(--risk);border-left:5px solid var(--riskb)}
+.legend span{display:inline-block;padding:2px 9px;margin-right:8px;border-radius:3px;font-size:.85rem}
+.l-ok{background:var(--ok)}.l-unk{background:var(--unk)}.l-risk{background:var(--risk)}.l-dec{background:var(--dec)}
+.renders{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.renders figure{margin:0;flex:0 1 auto}
+.renders img{height:200px;width:auto;max-width:100%;border:1px solid #ccc;border-radius:4px}
+figcaption{font-size:.8rem;color:var(--grey)}
+.thumb{position:relative;width:96px}
+.thumb img{width:96px;height:auto;display:block;border:1px solid #ddd;border-radius:3px;background:#fff}
+.thumb em{position:absolute;right:2px;top:2px;background:#eee;color:#777;border:1px solid #bbb;border-radius:8px;font-size:.58rem;padding:0 5px;font-style:normal}
+.wide{overflow-x:auto;border:1px solid #ddd;border-radius:4px}
+.wide img{display:block;width:100%;min-width:900px;height:auto}
+ul.pts{list-style:none;padding:0}
+ul.pts li{padding:7px 10px;margin:6px 0;border-left:6px solid;border-radius:3px}
+li.unk{background:var(--unk);border-color:var(--unkb)}
+li.risk{background:var(--risk);border-color:var(--riskb)}
+.opt{background:var(--dec);border-left:6px solid var(--decb);border-radius:3px;padding:6px 12px;margin:10px 0}
+.opt h3{margin-top:.3em}
+code{background:#f3f3f3;padding:0 3px;border-radius:2px}
+.fix{font-size:.85rem;color:#444}
+@media (max-width:640px){main{padding:10px}table{font-size:.8rem}h1{font-size:1.4rem}}
+@media print{main{max-width:none;padding:0}.wide{overflow:visible;border:0}.wide img{min-width:0}a{color:#222;text-decoration:none}h2{margin-top:1.2em}}
+@page{size:A4;margin:12mm}
+</style>
+</head>
+<body>
+<main>
+<h1>Niklas PhD hat: project overview</h1>
+<p class="sub">Status of 2026-12-12. Hardware facts: <code>docs/claude/2026-12-12_hardware_facts.md</code>. Design: <code>docs/claude/2026-12-12-design.md</code>.</p>
+
+<h2>1. Project at a glance</h2>
+<p>The hat is a gift for Niklas Monzen's PhD. A motor in the hat centre turns an arm with a magnet, and the magnet pulls a toy camper with a boat trailer around a track. An LED ring (WS2812B) runs under the hat plate.</p>
+<table>
+<tr><th>Who</th><th>What</th></tr>
+<tr><td>Jhonattan</td><td>Phone page and the communication firmware on the controller</td></tr>
+<tr><td>Pascal Seitter</td><td>Drive and FOC control of the motor</td></tr>
+<tr><td>Bernd</td><td>LED ring hardware</td></tr>
+<tr><td>Thomas Sageder</td><td>Shopping list</td></tr>
+</table>
+<p>Control: the controller (Seeed XIAO ESP32S3) opens its own WiFi network <b>NiklasHat</b>. A phone joins it and opens the page at <b>192.168.4.1</b> in any browser (iPhone and Android, nothing to install). The page controls the lights (colour, brightness, effects, single LEDs) and the car (start/stop, speed, direction, stop button). The car stops by itself if no phone message arrives for 2 s.</p>
+<div class="renders">
+<figure><img src="img/hat1.jpg" alt="Render of the hat, view 1"><figcaption>Render hat1</figcaption></figure>
+<figure><img src="img/hat2.jpg" alt="Render of the hat, view 2"><figcaption>Render hat2</figcaption></figure>
+<figure><img src="img/hat3.jpg" alt="Render of the hat, view 3"><figcaption>Render hat3</figcaption></figure>
+</div>
+
+<h2>2. Parts list</h2>
+<p class="legend">Status: <span class="l-ok">verified</span><span class="l-unk">not verified / unknown</span><span class="l-risk">conflict or risk</span></p>
+<table>
+<tr><th>Picture</th><th>Element</th><th>Role in the hat</th><th>Key specs</th><th>Source</th><th>Status</th></tr>
+
+<tr><td><div class="thumb"><img src="img/ill_bank.svg" alt=""><em>photo missing</em></div></td>
+<td><b>battery VARTA 20000 (power bank)</b><br>BAT1</td>
+<td>Powers the LED ring and the 74AHCT125 over a USB-A cable (5 V)</td>
+<td>Power bank about 1 A, so the firmware limits the LED current to 900 mA</td>
+<td>Shopping list</td>
+<td class="unk">Exact model, current per USB-A port and auto-off at low load are not known</td></tr>
+
+<tr><td><div class="thumb"><img src="img/battery.jpg" alt="Gens ace LiPo 2S 300 mAh"></div></td>
+<td><b>battery LiPo 2S 7.4 V 300 mAh Gens ace</b><br>BAT2</td>
+<td>Powers motor driver and (through the regulator) the controller</td>
+<td>2S1P, 2.22 Wh, 45C, JST-SYP power plug and JST-XH balancer plug (label in the photo). 6.0 V empty (do not go below about 6.4 V), 8.4 V full</td>
+<td>Shopping list (Amazon page did not load), photo baterry.avif</td>
+<td class="ok">Label read from the photo. Size and weight not known</td></tr>
+
+<tr><td><div class="thumb"><img src="img/ill_reg.svg" alt=""><em>photo missing</em></div></td>
+<td><b>voltage regulator Pololu D24V5F5</b><br>U3</td>
+<td>Makes 5 V for the controller from the LiPo</td>
+<td>Input 5.1-36 V, output 5 V up to 500 mA, 200 &micro;A quiescent. Pins SHDN, VIN, GND, VOUT. SHDN has a 100 k&Omega; pull-up: open means enabled</td>
+<td><a href="https://www.pololu.com/product/2843">pololu.com/product/2843</a></td>
+<td class="risk">No reverse-polarity protection. The local PDF PO2851 is the D24V50F5 guide, not this part</td></tr>
+
+<tr><td><div class="thumb"><img src="img/ill_xiao.svg" alt=""><em>photo missing</em></div></td>
+<td><b>controller Seeed XIAO ESP32S3</b><br>U1</td>
+<td>WiFi access point, web page, LED data, drive signals</td>
+<td>11 pins D0-D10, 3V3 pin gives up to 700 mA. The 5V pin is USB VBUS: an external 5 V source needs a diode</td>
+<td>Seeed wiki, ESP32-S3 datasheet (local PDF)</td>
+<td class="ok">Pin map verified. The diode risk is handled by D1</td></tr>
+
+<tr><td><div class="thumb"><img src="img/simplefocmini.jpg" alt="SimpleFOC Mini v2.3"></div></td>
+<td><b>motor driver SimpleFOC Mini v2.3 (DRV8316)</b><br>U4</td>
+<td>Drives the three motor phases (voltage mode, FOC code by Pascal)</td>
+<td>Peak 8 A, 3 low-side current sensors (not used), board 24 x 25 mm. Header GND, GND, EN, IN3, IN2, IN1, 3.3V, CS3, CS2, CS1, VCC/11. VCC/11 is the supply voltage divided by 11</td>
+<td><a href="https://docs.simplefoc.com/mini_v23_connect_hardware">SimpleFOC docs</a>, <a href="https://github.com/simplefoc/SimpleFOCMini">GitHub</a>, <a href="https://www.makerfabs.com/simplefocmini.html">Makerfabs</a></td>
+<td class="risk">Supply minimum: 5 V (GitHub, Makerfabs) or 8 V (docs). The 2S LiPo gives 6.0-8.4 V</td></tr>
+
+<tr><td><div class="thumb"><img src="img/ill_motor.svg" alt=""><em>photo missing</em></div></td>
+<td><b>motor HT2205 gimbal</b><br>M1</td>
+<td>Turns the arm with the magnet</td>
+<td>Typical 2204/2205 gimbal motor: 7 pole pairs, about 10 &Omega; per phase (typical values, not verified for this motor)</td>
+<td>AliExpress page (no data)</td>
+<td class="unk">KV, pole pairs, resistance, rated voltage and current unknown</td></tr>
+
+<tr><td><div class="thumb"><img src="img/encoder.jpg" alt="Gimbal motor and encoder board"></div></td>
+<td><b>encoder AS5600</b><br>U5</td>
+<td>Reads the motor shaft angle (magnet on the shaft) over I2C</td>
+<td>Module with I2C (SDA, SCL) and a DIR pin as drawn in the schematic</td>
+<td>Photo encoder.avif</td>
+<td class="unk">Board pinout and pull-ups not checked. The photo shows only 3 wires (black, red, white)</td></tr>
+
+<tr><td><div class="thumb"><img src="img/ill_dip.svg" alt=""><em>photo missing</em></div></td>
+<td><b>level shifter 74AHCT125</b><br>U2</td>
+<td>Lifts the 3.3 V LED data signal to 5 V</td>
+<td>DIP-14, quad buffer. 1A to 1Y is used, the other three channels are unused with inputs tied to GND and OE tied to 5 V</td>
+<td>74xx125 pinout</td>
+<td class="ok">Pinout verified</td></tr>
+
+<tr><td><div class="thumb"><img src="img/ill_ring.svg" alt=""><em>photo missing</em></div></td>
+<td><b>LED ring WS2812B</b><br>LED1..LED36</td>
+<td>Light effects under the hat plate</td>
+<td>5 V, one data line, LEDs in series. Set in firmware as <code>LED_COUNT</code></td>
+<td>Bernd, render</td>
+<td class="unk">36 LEDs (Bernd) or 38 (render)</td></tr>
+
+<tr><td><div class="thumb"><img src="img/ill_phone.svg" alt=""><em>photo missing</em></div></td>
+<td><b>phone (browser)</b></td>
+<td>Joins WiFi NiklasHat and shows the page at 192.168.4.1</td>
+<td>No app, no internet. Niklas probably has an iPhone</td>
+<td>Design document</td>
+<td class="ok">Decided</td></tr>
+
+<tr><td>-</td>
+<td><b>Schottky diode 1N5817</b><br>D1</td>
+<td>Lets the 5 V from U3 feed the 5V pin of U1 while USB-C is also plugged in (anode at regulator, cathode at XIAO)</td>
+<td>Seeed: an external 5 V source on the 5V pin needs a diode</td>
+<td>Seeed wiki</td>
+<td class="unk">Added to the design on 2026-12-12. Not checked against the shopping list, value not checked</td></tr>
+
+<tr><td>-</td><td><b>capacitor 1000 &micro;F / 10 V</b><br>C1</td><td>Buffer at the LED ring input</td><td>Electrolytic, + to 5V_LED</td><td>Design</td><td class="unk">Design value, not checked against the ring current</td></tr>
+<tr><td>-</td><td><b>capacitor 100 nF</b><br>C2</td><td>Decoupling of the 74AHCT125 supply</td><td>Ceramic, VCC to GND</td><td>Design</td><td class="unk">Design value</td></tr>
+<tr><td>-</td><td><b>capacitor 100 nF</b><br>C3</td><td>Filter on the battery-voltage signal VBAT_SENSE</td><td>Ceramic, VBAT_SENSE to GND</td><td>Design</td><td class="unk">Design value</td></tr>
+<tr><td>-</td><td><b>resistor 330 &Omega;</b><br>R1</td><td>In series with the LED data line, before LED1 DIN</td><td>Between 1Y of U2 and DIN of LED1</td><td>Design</td><td class="unk">Design value</td></tr>
+<tr><td>-</td><td><b>switch SW1</b></td><td>Power switch in the + line of the LiPo</td><td>Model not chosen</td><td>Design</td><td class="unk">Model and current rating not chosen</td></tr>
+</table>
+<p class="fix">Pictures marked "photo missing" are drawings, not photos of the delivered part.</p>
+
+<h2>3. Circuit schematic</h2>
+<p>Changes of 2026-12-12: D1 between the regulator and the XIAO 5V pin; the SHDN pin of U3 is verified; the header of U4 follows the SimpleFOC docs; the voltage divider R2/R3 is gone because VCC/11 of U4 already divides the supply (8.4 V gives 0.76 V).</p>
+<div class="wide"><img src="../wiring/2026-12-12_schematic.svg" alt="Circuit schematic"></div>
+<h3>Nets</h3>
+<table>
+<tr><th>Net</th><th>Connects</th><th>Voltage</th></tr>
+<tr><td>5V_LED</td><td>BAT1 +, U2 VCC and OE pins 4, 10, 13, C1, C2, 5 V pins of LED1..LED36</td><td>5 V</td></tr>
+<tr><td>VBAT</td><td>BAT2 + through SW1, U3 VIN, U4 + terminal</td><td>6.0-8.4 V</td></tr>
+<tr><td>5V_REG</td><td>U3 VOUT, D1 anode</td><td>5 V</td></tr>
+<tr><td>5V_CTRL</td><td>D1 cathode, U1 5V pin</td><td>5 V minus the diode drop</td></tr>
+<tr><td>3V3</td><td>U1 3V3 (output), U5 VCC, optional pull-ups R4/R5 (4.7 k&Omega;)</td><td>3.3 V</td></tr>
+<tr><td>LED_DATA_3V3</td><td>U1 D0, U2 1A</td><td>3.3 V logic</td></tr>
+<tr><td>LED data 5 V</td><td>U2 1Y, R1, DIN of LED1, then LED to LED</td><td>5 V logic</td></tr>
+<tr><td>PWM_A, PWM_B, PWM_C</td><td>U1 D1, D3, D8 to U4 IN1, IN2, IN3</td><td>3.3 V logic</td></tr>
+<tr><td>DRV_EN</td><td>U1 D9, U4 EN</td><td>3.3 V logic</td></tr>
+<tr><td>I2C_SDA, I2C_SCL</td><td>U1 D4, D5 to U5 SDA, SCL</td><td>3.3 V logic</td></tr>
+<tr><td>VBAT_SENSE</td><td>U4 VCC/11, U1 D10, C3 to GND</td><td>up to 0.76 V</td></tr>
+<tr><td>M1, M2, M3</td><td>U4 motor terminals to the three phases of the motor HT2205 gimbal</td><td>motor drive</td></tr>
+<tr><td>GND</td><td>BAT1 -, BAT2 -, all grounds, tied together at one star point</td><td>0 V</td></tr>
+</table>
+
+<h2>4. Block diagram with photos</h2>
+<div class="wide"><img src="../wiring/2026-12-12_block_diagram_photos.svg" alt="Block diagram with photos"></div>
+<p class="fix">Blocks with a grey "photo missing" tag show a drawing.</p>
+
+<h2>5. Pin assignment of the controller Seeed XIAO ESP32S3</h2>
+<table>
+<tr><th>D pin</th><th>GPIO</th><th>Function</th><th>Connected to</th><th>Note</th></tr>
+<tr><td>D0</td><td>1</td><td>LED data (3.3 V)</td><td>U2 1A</td><td>Pin map checked against the Seeed wiki. Bernd may still change it</td></tr>
+<tr><td>D1</td><td>2</td><td>PWM_A</td><td>U4 IN1</td><td></td></tr>
+<tr><td>D2</td><td>3</td><td>not used</td><td>-</td><td>Strapping pin, avoided on purpose</td></tr>
+<tr><td>D3</td><td>4</td><td>PWM_B</td><td>U4 IN2</td><td></td></tr>
+<tr><td>D4</td><td>5</td><td>I2C_SDA</td><td>U5 SDA</td><td></td></tr>
+<tr><td>D5</td><td>6</td><td>I2C_SCL</td><td>U5 SCL</td><td></td></tr>
+<tr><td>D6</td><td>43</td><td>free</td><td>-</td><td>Also the default UART TX</td></tr>
+<tr><td>D7</td><td>44</td><td>free</td><td>-</td><td>Also the default UART RX</td></tr>
+<tr><td>D8</td><td>7</td><td>PWM_C</td><td>U4 IN3</td><td></td></tr>
+<tr><td>D9</td><td>8</td><td>DRV_EN</td><td>U4 EN</td><td>Enable polarity of the driver not verified, active high assumed</td></tr>
+<tr><td>D10</td><td>9</td><td>VBAT_SENSE</td><td>U4 VCC/11</td><td>On ADC1 (GPIO1..GPIO10)</td></tr>
+<tr><td>5V</td><td>-</td><td>5 V in</td><td>D1 cathode</td><td>Also USB VBUS</td></tr>
+<tr><td>3V3</td><td>-</td><td>3.3 V out</td><td>U5 VCC</td><td>Up to 700 mA</td></tr>
+<tr><td>GND</td><td>-</td><td>ground</td><td>star point</td><td></td></tr>
+</table>
+
+<h2>6. Open points and risks</h2>
+<p class="legend"><span class="l-unk">unknown</span><span class="l-risk">conflict or risk</span></p>
+<ul class="pts">
+<li class="risk"><b>No reverse-polarity protection on the regulator.</b> A wrongly plugged LiPo connector destroys U3. Resolves with: check the JST-SYP plug polarity with a meter before the first connection, or add protection.</li>
+<li class="risk"><b>Driver supply minimum.</b> 5 V (GitHub, Makerfabs) against 8 V (docs v2.3 page); the 2S LiPo gives 6.0-8.4 V. Resolves with: the DRV8316 datasheet, a test on the real board at 6 V, ask Pascal. The board photo shows a supply marking ending in "-35V".</li>
+<li class="risk"><b>Local PDF PO2851 is the wrong regulator.</b> It is the guide of the D24V50F5 (5 A, with reverse protection). Resolves with: use the product page of the D24V5F5 only.</li>
+<li class="risk"><b>Two 5 V sources into the XIAO.</b> Handled with D1 in the design. Resolves with: buy and solder D1 with the anode at the regulator.</li>
+<li class="risk"><b>Encoder photo shows 3 wires.</b> The schematic assumes I2C with four connections. Resolves with: look at the delivered board, ask Pascal which output (I2C, analog, PWM) he uses.</li>
+<li class="unk"><b>Motor HT2205 data.</b> KV, pole pairs, phase resistance, rated voltage and current are unknown. Resolves with: ask Pascal, or measure the phase resistance.</li>
+<li class="unk"><b>Encoder AS5600 pinout and pull-ups.</b> Resolves with: the delivered board. R4 and R5 (4.7 k&Omega;) are optional in the schematic.</li>
+<li class="unk"><b>LiPo size and weight.</b> The Amazon page did not load. Resolves with: the delivered battery or the product page.</li>
+<li class="unk"><b>Power bank.</b> Exact model, current per USB-A port and auto-off at low load. Resolves with: the label on the device, a test with the LED ring at low brightness.</li>
+<li class="unk"><b>LED count.</b> 36 (Bernd) or 38 (render). Resolves with: ask Bernd, then set <code>LED_COUNT</code>.</li>
+<li class="unk"><b>Driver header, physical pin order.</b> The order of the docs table is used, the order on the board is not confirmed. Resolves with: the board photo and the silkscreen.</li>
+<li class="unk"><b>Driver enable polarity and logic level.</b> Active high and 3.3 V logic are assumed. Resolves with: the DRV8316 datasheet or a first test.</li>
+<li class="unk"><b>Driver continuous current.</b> Only the 8 A peak is known. Resolves with: the DRV8316 datasheet, then compare with the motor current.</li>
+</ul>
+
+<h2>7. Options to decide</h2>
+<div class="opt"><h3>(a) Where the controller sits</h3>
+<p>Top box (next to the LED ring and the power bank) or base (next to the driver).<br>Recommendation: <b>base</b>. The PWM and I2C wires to the driver and the encoder stay short, and the regulator is there too. Only the LED data wire (3.3 V into the level shifter) gets longer.</p></div>
+<div class="opt"><h3>(b) What powers the controller</h3>
+<p>LiPo through the regulator (as drawn) or the power bank.<br>LiPo: the controller runs as long as the LiPo lasts, and the power bank only carries the LEDs. The regulator has no reverse protection.<br>Power bank: one source less and no regulator, but many power banks switch off at low load, and the controller draws little.<br>The schematic currently uses the LiPo.</p></div>
+<div class="opt"><h3>(c) Car control mode</h3>
+<p>Speed slider (the page sets a speed and a direction) or preset positions with the encoder (the car goes to a stored place on the track).<br>The slider needs only <code>drive_set_speed()</code>. Presets need the encoder to work reliably and a position loop from Pascal.</p></div>
+
+<h2>8. Software status</h2>
+<p>The firmware is in progress. The phone page comes next. Plan and steps: <a href="../claude/2026-12-12-plan.md">docs/claude/2026-12-12-plan.md</a>.</p>
+</main>
+</body>
+</html>

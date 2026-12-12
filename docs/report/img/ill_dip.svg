@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="110" viewBox="0 0 160 110" font-family="Segoe UI, Arial, sans-serif">
+<defs><marker id="a_red" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#d62828"/></marker><marker id="a_brn" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#a0541a"/></marker><marker id="a_blk" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#111111"/></marker><marker id="a_blu" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#1d5fd1"/></marker><marker id="a_grn" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#1b9a3a"/></marker><marker id="a_pur" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#7b2cbf"/></marker></defs>
+<rect width="160" height="110" fill="#fff"/>
+<rect x="40" y="39" width="80" height="32" rx="2" fill="#222" stroke="#000" stroke-width="1.5" />
+<path d="M40,50 a5,5 0 0 1 0,10" fill="none" stroke="#aaa" stroke-width="1.2" stroke-linecap="round"/>
+<rect x="44.0" y="31" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="44.0" y="71" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="55.5" y="31" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="55.5" y="71" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="67.0" y="31" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="67.0" y="71" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="78.5" y="31" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="78.5" y="71" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="90.0" y="31" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="90.0" y="71" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="101.5" y="31" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="101.5" y="71" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="113.0" y="31" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="113.0" y="71" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<text x="80" y="59" font-size="9" fill="#ddd" text-anchor="middle">74AHCT125</text>
+</svg>

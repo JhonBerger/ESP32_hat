@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="110" viewBox="0 0 160 110" font-family="Segoe UI, Arial, sans-serif">
+<defs><marker id="a_red" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#d62828"/></marker><marker id="a_brn" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#a0541a"/></marker><marker id="a_blk" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#111111"/></marker><marker id="a_blu" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#1d5fd1"/></marker><marker id="a_grn" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#1b9a3a"/></marker><marker id="a_pur" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#7b2cbf"/></marker></defs>
+<rect width="160" height="110" fill="#fff"/>
+<rect x="30" y="25" width="100" height="60" rx="10" fill="#3c4a5a" stroke="#222" stroke-width="1.5" />
+<rect x="130" y="45" width="14" height="20" rx="0" fill="#c8c8c8" stroke="#555" stroke-width="1" />
+<rect x="133" y="50" width="8" height="10" rx="0" fill="#555" stroke="none" stroke-width="1.5" />
+<circle cx="44" cy="71" r="3.5" fill="#3ddc5a" stroke="none" stroke-width="1.5"/>
+<circle cx="56" cy="71" r="3.5" fill="#3ddc5a" stroke="none" stroke-width="1.5"/>
+<circle cx="68" cy="71" r="3.5" fill="#3ddc5a" stroke="none" stroke-width="1.5"/>
+<circle cx="80" cy="71" r="3.5" fill="#555" stroke="none" stroke-width="1.5"/>
+<text x="42" y="47" font-size="13" fill="#fff" font-weight="bold">20000</text>
+</svg>

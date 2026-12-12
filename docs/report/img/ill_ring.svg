@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="110" viewBox="0 0 160 110" font-family="Segoe UI, Arial, sans-serif">
+<defs><marker id="a_red" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#d62828"/></marker><marker id="a_brn" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#a0541a"/></marker><marker id="a_blk" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#111111"/></marker><marker id="a_blu" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#1d5fd1"/></marker><marker id="a_grn" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#1b9a3a"/></marker><marker id="a_pur" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#7b2cbf"/></marker></defs>
+<rect width="160" height="110" fill="#fff"/>
+<circle cx="80" cy="55" r="38" fill="#eee" stroke="#999" stroke-width="1"/>
+<circle cx="110.0" cy="55.0" r="6" fill="#ff3b30" stroke="#444" stroke-width="0.8"/>
+<circle cx="105.98076211353316" cy="70.0" r="6" fill="#ff9500" stroke="#444" stroke-width="0.8"/>
+<circle cx="95.0" cy="80.98076211353316" r="6" fill="#ffd60a" stroke="#444" stroke-width="0.8"/>
+<circle cx="80.0" cy="85.0" r="6" fill="#34c759" stroke="#444" stroke-width="0.8"/>
+<circle cx="65.0" cy="80.98076211353316" r="6" fill="#00c7be" stroke="#444" stroke-width="0.8"/>
+<circle cx="54.01923788646684" cy="70.0" r="6" fill="#32ade6" stroke="#444" stroke-width="0.8"/>
+<circle cx="50.0" cy="55.00000000000001" r="6" fill="#5856d6" stroke="#444" stroke-width="0.8"/>
+<circle cx="54.01923788646684" cy="40.00000000000001" r="6" fill="#af52de" stroke="#444" stroke-width="0.8"/>
+<circle cx="64.99999999999999" cy="29.019237886466847" r="6" fill="#ff2d55" stroke="#444" stroke-width="0.8"/>
+<circle cx="80.0" cy="25.0" r="6" fill="#ff9500" stroke="#444" stroke-width="0.8"/>
+<circle cx="95.0" cy="29.019237886466843" r="6" fill="#34c759" stroke="#444" stroke-width="0.8"/>
+<circle cx="105.98076211353316" cy="39.999999999999986" r="6" fill="#32ade6" stroke="#444" stroke-width="0.8"/>
+</svg>
