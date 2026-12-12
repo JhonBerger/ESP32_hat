@@ -95,7 +95,7 @@ s.text(1658,226,'phone (browser)',11,'middle',bold=True)
 s.path(f'M{ax+8},{ay-52} Q1520,60 1626,128',stroke=PUR,sw=2.2,dash='7 5')
 for r in (14,24,34):
     s.path(f'M{ax-r*0.8},{ay-48-r*0.6} A{r},{r} 0 0 1 {ax+r*0.8},{ay-48-r*0.6}',stroke=PUR,sw=1.8,dash='4 3')
-s.text(1340,92,'WiFi AP NiklasHat, 192.168.4.1',12,fill=PUR,bold=True)
+s.text(1340,92,'WiFi AP ESP-NM, 192.168.4.1',12,fill=PUR,bold=True)
 # notes
 s.rect(1130,572,420,168,fill='#f8f8f8',stroke='#888',sw=1.2,rx=4)
 s.text(1142,590,'Notes',12,bold=True)

@@ -112,7 +112,7 @@ ax,ay=590,430
 s.line([(ax,ay),(ax,ay-24)],PUR,2.5); s.line([(ax-9,ay-38),(ax,ay-24),(ax+9,ay-38)],PUR,2.5)
 for r in (22,36,50):
     s.path(f'M{ax-r*0.7},{ay-24-r*0.7} A{r},{r} 0 0 1 {ax+r*0.7},{ay-24-r*0.7}',stroke=PUR,sw=2,dash='5 4')
-s.text(610,328,'WiFi AP NiklasHat, 192.168.4.1',12,'middle',fill=PUR,bold=True,halo=True)
+s.text(610,328,'WiFi AP ESP-NM, 192.168.4.1',12,'middle',fill=PUR,bold=True,halo=True)
 # arrows
 def lab(x,y,t,c=BLK,anchor='middle',rot=None): s.text(x,y,t,12.5,anchor,fill=c,bold=True,halo=True,rot=rot)
 # bank -> shifter

@@ -58,7 +58,7 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <tr><td>Bernd</td><td>LED ring hardware</td></tr>
 <tr><td>Thomas Sageder</td><td>Shopping list</td></tr>
 </table>
-<p>Control: the controller (Seeed XIAO ESP32S3) opens its own WiFi network <b>NiklasHat</b>. A phone joins it and opens the page at <b>192.168.4.1</b> in any browser (iPhone and Android, nothing to install). The page controls the lights (colour, brightness, effects, single LEDs) and the car (start/stop, speed, direction, stop button). The car stops by itself if no phone message arrives for 2 s.</p>
+<p>Control: the controller (Seeed XIAO ESP32S3) opens its own WiFi network <b>ESP-NM</b>. A phone joins it and opens the page at <b>192.168.4.1</b> in any browser (iPhone and Android, nothing to install). The page controls the lights (colour, brightness, effects, single LEDs) and the car (start/stop, speed, direction, stop button). The car stops by itself if no phone message arrives for 2 s.</p>
 <div class="renders">
 <figure><img src="img/hat1.jpg" alt="Render of the hat, view 1"><figcaption>Render hat1</figcaption></figure>
 <figure><img src="img/hat2.jpg" alt="Render of the hat, view 2"><figcaption>Render hat2</figcaption></figure>
@@ -135,7 +135,7 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 
 <tr><td><div class="thumb"><img src="img/ill_phone.svg" alt=""><em>photo missing</em></div></td>
 <td><b>phone (browser)</b></td>
-<td>Joins WiFi NiklasHat and shows the page at 192.168.4.1</td>
+<td>Joins WiFi ESP-NM and shows the page at 192.168.4.1</td>
 <td>No app, no internet. Niklas probably has an iPhone</td>
 <td>Design document</td>
 <td class="ok">Decided</td></tr>
@@ -226,7 +226,7 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <p>Speed slider (the page sets a speed and a direction) or preset positions with the encoder (the car goes to a stored place on the track).<br>The slider needs only <code>drive_set_speed()</code>. Presets need the encoder to work reliably and a position loop from Pascal.</p></div>
 
 <h2>8. Software status</h2>
-<p>The firmware is in progress. The phone page comes next. Plan and steps: <a href="../claude/2026-12-12-plan.md">docs/claude/2026-12-12-plan.md</a>.</p>
+<p>Firmware glue and the phone page are done (commits 2c01249 and 681895c). Jhonattan tested the phone page on 2026-12-12 and it passed. Not tested yet: the LED ring output, the 900 mA limit, and the drive with the real motor (Pascal). Plan and steps: <a href="../claude/2026-12-12-plan.md">docs/claude/2026-12-12-plan.md</a>.</p>
 </main>
 </body>
 </html>
