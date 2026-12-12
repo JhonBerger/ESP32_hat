@@ -1,5 +1,5 @@
-// WiFi test for the controller Seeed XIAO ESP32S3.
-// Opens the access point "NiklasHat-Test" and serves one test page at
+﻿// WiFi test for the controller Seeed XIAO ESP32S3.
+// Opens the access point "ESP-NM" and serves one test page at
 // http://192.168.4.1 . The page toggles the on-board user LED, shows uptime,
 // free heap, chip temperature, connected phones and the round-trip time, and
 // echoes a slider and a colour back so the phone-to-board path can be checked.
@@ -9,8 +9,13 @@
 #include <WiFi.h>
 #include <WebServer.h>
 #include <ESPmDNS.h>
+#include <DNSServer.h>
 
-static const char* AP_SSID = "NiklasHat-Test";
+// Captive portal: every DNS name resolves to the board, so the phone shows
+// "sign in to network" and opens the page by itself after joining the WiFi.
+DNSServer dns;
+
+static const char* AP_SSID = "ESP-NM";
 static const char* AP_PASS = "NiklasPhD2026";
 static const int USER_LED = LED_BUILTIN;  // GPIO21 on the XIAO ESP32S3, active low
 
@@ -69,7 +74,7 @@ function show(s){
  document.getElementById('up').textContent=s.uptime_s+' s';
  document.getElementById('cl').textContent=s.clients;
  document.getElementById('heap').textContent=(s.heap/1024).toFixed(0)+' kB';
- document.getElementById('temp').textContent=s.temp_c.toFixed(1)+' °C';
+ document.getElementById('temp').textContent=s.temp_c.toFixed(1)+' Â°C';
  document.getElementById('req').textContent=s.requests;
  document.getElementById('echo').textContent=s.speed+'  '+s.color;
 }
@@ -118,7 +123,18 @@ static void log_request() {
   for (int i = 0; i < server.args(); i++) {
     Serial.printf(" %s=%s", server.argName(i).c_str(), server.arg(i).c_str());
   }
-  Serial.printf("  from %s\n", server.client().remoteIP().toString().c_str());
+  Serial.printf("  host=%s from %s ua=%.60s\n", server.hostHeader().c_str(),
+                server.client().remoteIP().toString().c_str(), server.header("User-Agent").c_str());
+}
+
+// Any request for another host (connectivity checks of Android/iOS, or a
+// page the phone tries to open) is redirected to our page.
+static bool redirect_to_portal() {
+  String host = server.hostHeader();
+  if (host == "192.168.4.1" || host == "hat.local") return false;
+  server.sendHeader("Location", "http://192.168.4.1/", true);
+  server.send(302, "text/plain", "");
+  return true;
 }
 
 void setup() {
@@ -133,9 +149,15 @@ void setup() {
   Serial.printf("AP %s (%s): %s, IP %s\n", AP_SSID, AP_PASS, ok ? "up" : "FAILED",
                 WiFi.softAPIP().toString().c_str());
   if (MDNS.begin("hat")) Serial.println("mDNS: http://hat.local");
+  dns.setErrorReplyCode(DNSReplyCode::NoError);
+  dns.start(53, "*", WiFi.softAPIP());
+  Serial.println("DNS: all names -> 192.168.4.1 (captive portal)");
 
+  const char* hdrs[] = {"User-Agent"};
+  server.collectHeaders(hdrs, 1);
   server.on("/", HTTP_GET, [] {
     log_request();
+    if (redirect_to_portal()) return;
     server.send_P(200, "text/html", PAGE);
   });
   server.on("/api/status", HTTP_GET, [] { send_status(); });
@@ -160,13 +182,16 @@ void setup() {
   });
   server.onNotFound([] {
     log_request();
-    server.send(404, "text/plain", "not found");
+    if (redirect_to_portal()) return;
+    server.sendHeader("Location", "http://192.168.4.1/", true);
+    server.send(302, "text/plain", "");
   });
   server.begin();
   Serial.println("HTTP server ready");
 }
 
 void loop() {
+  dns.processNextRequest();
   server.handleClient();
   static uint32_t t_blink = 0, t_info = 0;
   static uint8_t last_clients = 0;
