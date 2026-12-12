@@ -1,4 +1,5 @@
 ﻿<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="980" viewBox="0 0 1500 980" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<!-- SUPERSEDED 2026-12-12 by 2026-12-12_block_diagram.svg and 2026-12-12_schematic.svg -->
   <defs>
     <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#555"/></marker>
   </defs>
