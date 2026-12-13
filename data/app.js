@@ -27,15 +27,15 @@ const CAR_DIR = 1;
     var d = document.createElement('div');
     d.className = 'dot';
     var a = (i / LED_COUNT) * 2 * Math.PI - Math.PI / 2;
-    d.style.left = (50 + 44 * Math.cos(a)) + '%';
-    d.style.top = (50 + 44 * Math.sin(a)) + '%';
+    d.style.left = (50 + 45 * Math.cos(a)) + '%';
+    d.style.top = (50 + 45 * Math.sin(a)) + '%';
     d.dataset.i = i;
     ring.appendChild(d);
     dots.push(d);
   }
   var camper = document.createElement('div');
   camper.id = 'camper';
-  camper.innerHTML = '<svg viewBox="0 0 32 20" width="32" height="20">' +
+  camper.innerHTML = '<svg viewBox="0 0 32 20">' +
     '<rect x="1" y="2" width="30" height="13" rx="4" fill="#f5f5f5" stroke="#999"/>' +
     '<rect x="19" y="5" width="8" height="5" rx="1.5" fill="#4fc3f7"/>' +
     '<rect x="5" y="5" width="9" height="5" rx="1" fill="#4fc3f7"/>' +
@@ -122,7 +122,7 @@ const CAR_DIR = 1;
     camper.style.top = (50 - 53 * Math.cos(carAngle)) + '%';
     camper.style.transform = 'translate(-50%,-50%) rotate(' + deg + 'deg) scaleX(' + carFace + ')';
     if (turboOn) {
-      $('turbo').textContent = 'TURBO ' + Math.max(0, (turboEnd - t) / 1000).toFixed(1) + ' s';
+      $('tsec').textContent = Math.max(0, (turboEnd - t) / 1000).toFixed(1) + 's';
     }
     requestAnimationFrame(animate);
   }
@@ -181,14 +181,14 @@ const CAR_DIR = 1;
     if (m) sendLight({ mode: m, color: $('color').value });
   });
   $('dsp').addEventListener('input', function () {
-    $('dspv').textContent = parseFloat($('dsp').value).toFixed(1) + ' rad/s';
     throttled('dsp', sendDrive);
   });
-  $('en').addEventListener('click', function () { enOn = !enOn; showEn(); sendDrive(); });
-  $('dir').addEventListener('click', function () { dirNeg = !dirNeg; showDir(); sendDrive(); });
+  $('en').addEventListener('click', function () { enOn = true; showEn(); sendDrive(); });
+  $('rev').addEventListener('click', function () { dirNeg = true; showDir(); sendDrive(); });
+  $('fwd').addEventListener('click', function () { dirNeg = false; showDir(); sendDrive(); });
   $('stop').addEventListener('click', function () {
     enOn = false; showEn();
-    $('dsp').value = 0; $('dspv').textContent = '0.0 rad/s';
+    $('dsp').value = 0;
     send({ t: 'stop' });
   });
   $('turbo').addEventListener('click', function () {
@@ -198,23 +198,25 @@ const CAR_DIR = 1;
   });
 
   function showEn() {
-    $('en').textContent = enOn ? 'Drive on' : 'Drive off';
-    $('en').className = enOn ? 'on' : '';
+    $('en').className = 'ic' + (enOn ? ' on' : '');
     if (typeof showTurbo === 'function') showTurbo();
   }
   function showTurbo() {
     var b = $('turbo');
     b.disabled = !enOn;
-    b.className = turboOn ? 'pulse' : '';
-    if (!turboOn) b.textContent = 'TURBO';
+    b.className = 'ic' + (turboOn ? ' pulse' : '');
+    if (!turboOn) $('tsec').textContent = '';
   }
-  function showDir() { $('dir').textContent = dirNeg ? 'Reverse' : 'Forward'; }
+  function showDir() {
+    $('rev').className = 'ic' + (dirNeg ? ' on' : '');
+    $('fwd').className = 'ic' + (dirNeg ? '' : ' on');
+  }
   function showMode(m) {
     curMode = m;
     var b = $('modes').children;
     for (var i = 0; i < b.length; i++) b[i].className = b[i].dataset.mode === m ? 'on' : '';
   }
-  function fmt(v) { return (typeof v === 'number') ? v.toFixed(2) + ' rad/s' : '-'; }
+  function fmt(v) { return (typeof v === 'number') ? v.toFixed(2) : '-'; }
 
   function onStatus(s) {
     var L = s.light || {};
@@ -239,12 +241,11 @@ const CAR_DIR = 1;
       showDir();
       if (!touching.dsp) {
         $('dsp').value = Math.min(DRIVE_MAX, Math.abs(D.set));
-        $('dspv').textContent = Math.abs(D.set).toFixed(1) + ' rad/s';
       }
     }
     $('dset').textContent = fmt(D.set);
     $('dact').textContent = fmt(D.act);
-    $('dbat').textContent = (typeof D.vbat === 'number') ? D.vbat.toFixed(1) + ' V' : '-';
+    $('dbat').textContent = (typeof D.vbat === 'number') ? 'Battery ' + D.vbat.toFixed(1) + ' V' : 'Battery -';
   }
 
   function setLink(ok, text) {
@@ -262,5 +263,6 @@ const CAR_DIR = 1;
   }
   setInterval(function () { send({ t: 'ping' }); }, 500);
   requestAnimationFrame(animate);
+  showDir(); showEn();
   connect();
 })();
