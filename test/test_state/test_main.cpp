@@ -147,14 +147,14 @@ void test_turbo_ignored_when_drive_off() {
   TEST_ASSERT_EQUAL_UINT32(100, s.last_rx_ms);  // still feeds the watchdog
 }
 
-void test_turbo_target_is_1_5x() {
+void test_turbo_target_is_2x() {
   HatState s;
   state_init(s);
   state_apply(s, drive_cmd(true, 2.0f), 0);
   TEST_ASSERT_EQUAL_FLOAT(2.0f, state_drive_target(s, 10));
   state_apply(s, turbo_cmd(), 10);
   TEST_ASSERT_TRUE(state_turbo_active(s, 11));
-  TEST_ASSERT_EQUAL_FLOAT(3.0f, state_drive_target(s, 11));
+  TEST_ASSERT_EQUAL_FLOAT(4.0f, state_drive_target(s, 11));
 }
 
 void test_turbo_clamped() {
@@ -219,7 +219,7 @@ void test_turbo_negative_speed() {
   state_init(s);
   state_apply(s, drive_cmd(true, -2.0f), 0);
   state_apply(s, turbo_cmd(), 0);
-  TEST_ASSERT_EQUAL_FLOAT(-3.0f, state_drive_target(s, 1));
+  TEST_ASSERT_EQUAL_FLOAT(-4.0f, state_drive_target(s, 1));
   state_apply(s, drive_cmd(true, -5.0f), 2);
   TEST_ASSERT_EQUAL_FLOAT(-6.0f, state_drive_target(s, 3));
 }
@@ -259,7 +259,7 @@ int main(int, char**) {
   RUN_TEST(test_encode_status);
   RUN_TEST(test_encode_status_vbat_unknown);
   RUN_TEST(test_turbo_ignored_when_drive_off);
-  RUN_TEST(test_turbo_target_is_1_5x);
+  RUN_TEST(test_turbo_target_is_2x);
   RUN_TEST(test_turbo_clamped);
   RUN_TEST(test_turbo_ends_after_turbo_ms);
   RUN_TEST(test_stop_ends_turbo);

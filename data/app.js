@@ -35,12 +35,14 @@ const CAR_DIR = 1;
   }
   var camper = document.createElement('div');
   camper.id = 'camper';
-  camper.innerHTML = '<svg viewBox="0 0 32 20">' +
-    '<rect x="1" y="2" width="30" height="13" rx="4" fill="#f5f5f5" stroke="#999"/>' +
-    '<rect x="19" y="5" width="8" height="5" rx="1.5" fill="#4fc3f7"/>' +
-    '<rect x="5" y="5" width="9" height="5" rx="1" fill="#4fc3f7"/>' +
-    '<circle cx="9" cy="16" r="3" fill="#333"/><circle cx="23" cy="16" r="3" fill="#333"/></svg>';
-  ring.appendChild(camper);
+  camper.innerHTML = '<svg viewBox="0 0 46 26">' +
+    '<path d="M2 4h30c6 0 10 3 12 9l1 5v3H2z" fill="#f5f5f5" stroke="#8a8a8a" stroke-width="1"/>' +
+    '<rect x="6" y="7" width="9" height="6" rx="1" fill="#4fc3f7"/>' +
+    '<rect x="18" y="7" width="9" height="6" rx="1" fill="#4fc3f7"/>' +
+    '<path d="M30 7h4c3 0 5 2 6 5h-10z" fill="#4fc3f7"/>' +
+    '<path d="M29 6v14" stroke="#8a8a8a" stroke-width="1"/>' +
+    '<circle cx="12" cy="21" r="4" fill="#111"/><circle cx="35" cy="21" r="4" fill="#111"/>' +
+    '<circle cx="12" cy="21" r="1.5" fill="#777"/><circle cx="35" cy="21" r="1.5" fill="#777"/></svg>';  ring.appendChild(camper);
 
   function hexRgb(h) {
     return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)];
@@ -118,8 +120,8 @@ const CAR_DIR = 1;
     carAngle += CAR_DIR * carAct * dt;
     if (carAct !== 0) carFace = (CAR_DIR * carAct) >= 0 ? 1 : -1;
     var deg = carAngle * 180 / Math.PI;
-    camper.style.left = (50 + 53 * Math.sin(carAngle)) + '%';
-    camper.style.top = (50 - 53 * Math.cos(carAngle)) + '%';
+    camper.style.left = (50 + 57 * Math.sin(carAngle)) + '%';
+    camper.style.top = (50 - 57 * Math.cos(carAngle)) + '%';
     camper.style.transform = 'translate(-50%,-50%) rotate(' + deg + 'deg) scaleX(' + carFace + ')';
     if (turboOn) {
       $('tsec').textContent = Math.max(0, (turboEnd - t) / 1000).toFixed(1) + 's';
@@ -181,15 +183,16 @@ const CAR_DIR = 1;
     if (m) sendLight({ mode: m, color: $('color').value });
   });
   $('dsp').addEventListener('input', function () {
+    showDsp();
     throttled('dsp', sendDrive);
   });
   $('rev').addEventListener('click', function () { dirNeg = true; showDir(); sendDrive(); });
   $('fwd').addEventListener('click', function () { dirNeg = false; showDir(); sendDrive(); });
   // One button: Play while the car stands, Pause while it drives.
-  // Pause sends stop; the speed slider keeps its value so Play resumes at it.
+  // Play sets the speed to 1 rad/s; Pause sends stop and sets the slider to 0.
   $('run').addEventListener('click', function () {
-    if (enOn) { enOn = false; showEn(); send({ t: 'stop' }); }
-    else { enOn = true; showEn(); sendDrive(); }
+    if (enOn) { enOn = false; showEn(); $('dsp').value = 0; showDsp(); send({ t: 'stop' }); }
+    else { enOn = true; showEn(); $('dsp').value = 1; showDsp(); sendDrive(); }
   });
   $('turbo').addEventListener('click', function () {
     if (!enOn) return;
@@ -202,8 +205,8 @@ const CAR_DIR = 1;
     r.className = 'ic' + (enOn ? ' pause' : '');
     r.setAttribute('aria-label', enOn ? 'Stop' : 'Drive on');
     r.title = enOn ? 'Stop' : 'Drive on';
-    $('icPlay').hidden = enOn;
-    $('icPause').hidden = !enOn;
+    $('icPlay').style.display = enOn ? 'none' : '';
+    $('icPause').style.display = enOn ? '' : 'none';
     if (typeof showTurbo === 'function') showTurbo();
   }
   function showTurbo() {
@@ -212,6 +215,7 @@ const CAR_DIR = 1;
     b.className = 'ic' + (turboOn ? ' pulse' : '');
     if (!turboOn) $('tsec').textContent = '';
   }
+  function showDsp() { $('dspv').textContent = parseFloat($('dsp').value).toFixed(1); }
   function showDir() {
     $('rev').className = 'ic' + (dirNeg ? ' on' : '');
     $('fwd').className = 'ic' + (dirNeg ? '' : ' on');
@@ -245,7 +249,7 @@ const CAR_DIR = 1;
       dirNeg = D.set < 0 || (D.set === 0 && dirNeg);
       showDir();
       if (!touching.dsp) {
-        $('dsp').value = Math.min(DRIVE_MAX, Math.abs(D.set));
+        $('dsp').value = Math.min(DRIVE_MAX, Math.abs(D.set)); showDsp();
       }
     }
     $('dset').textContent = fmt(D.set);

@@ -13,4 +13,4 @@
 #define STATUS_MS 200
 #define DRIVE_MAX_RAD_S 6.0f
 #define TURBO_MS 3000        // turbo duration, restarted by every press
-#define TURBO_FACTOR 1.5f    // speed multiplier during turbo (still clamped)
+#define TURBO_FACTOR 2.0f    // turbo doubles the set speed, capped at DRIVE_MAX_RAD_S

@@ -19,7 +19,7 @@
     </button>
     <button id="run" class="ic" aria-label="Drive on" title="Drive on">
       <svg id="icPlay" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>
-      <svg id="icPause" viewBox="0 0 24 24" hidden><path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z" fill="currentColor"/></svg>
+      <svg id="icPause" viewBox="0 0 24 24" style="display:none"><path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z" fill="currentColor"/></svg>
     </button>
     <button id="fwd" class="ic" aria-label="Forward" title="Forward">
       <svg viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -29,10 +29,13 @@
       <span id="tsec"></span>
     </button>
   </div>
-  <div class="drow">
-    <div class="lcd"><label>&omega;<sub>ref</sub></label><b id="dset">-</b><i>rad/s</i></div>
-    <div class="lcd"><label>&omega;</label><b id="dact">-</b><i>rad/s</i></div>
+  <div class="lcds">
+    <div class="lcd"><label>&omega;<sub>ref</sub>, rad/s</label><b id="dset">-</b></div>
+    <div class="lcd"><label>&omega;, rad/s</label><b id="dact">-</b></div>
+  </div>
+  <div class="crow">
     <input type="range" id="dsp" min="0" max="6" step="0.1" value="0" aria-label="Speed">
+    <span id="dspv" class="small">0.0</span>
   </div>
 </section>
 
@@ -56,6 +59,12 @@
     <span id="spdv" class="small">5</span>
   </div>
   <p class="hint">Tap a dot to paint it.</p>
+</section>
+
+<section class="card greet">
+  <p class="gt">Herzlichen Glückwunsch zur Promotion, Dr. Niklas Monzen!</p>
+  <p class="gs">Alles Gute für den nächsten Weg - dein LMRES-Team</p>
+  <img src="lmres.png" alt="LMRES" width="120">
 </section>
 
 <script src="app.js"></script>
