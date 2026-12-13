@@ -183,13 +183,13 @@ const CAR_DIR = 1;
   $('dsp').addEventListener('input', function () {
     throttled('dsp', sendDrive);
   });
-  $('en').addEventListener('click', function () { enOn = true; showEn(); sendDrive(); });
   $('rev').addEventListener('click', function () { dirNeg = true; showDir(); sendDrive(); });
   $('fwd').addEventListener('click', function () { dirNeg = false; showDir(); sendDrive(); });
-  $('stop').addEventListener('click', function () {
-    enOn = false; showEn();
-    $('dsp').value = 0;
-    send({ t: 'stop' });
+  // One button: Play while the car stands, Pause while it drives.
+  // Pause sends stop; the speed slider keeps its value so Play resumes at it.
+  $('run').addEventListener('click', function () {
+    if (enOn) { enOn = false; showEn(); send({ t: 'stop' }); }
+    else { enOn = true; showEn(); sendDrive(); }
   });
   $('turbo').addEventListener('click', function () {
     if (!enOn) return;
@@ -198,7 +198,12 @@ const CAR_DIR = 1;
   });
 
   function showEn() {
-    $('en').className = 'ic' + (enOn ? ' on' : '');
+    var r = $('run');
+    r.className = 'ic' + (enOn ? ' pause' : '');
+    r.setAttribute('aria-label', enOn ? 'Stop' : 'Drive on');
+    r.title = enOn ? 'Stop' : 'Drive on';
+    $('icPlay').hidden = enOn;
+    $('icPause').hidden = !enOn;
     if (typeof showTurbo === 'function') showTurbo();
   }
   function showTurbo() {

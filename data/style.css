@@ -20,11 +20,12 @@ input[type=range] { width: 100%; height: 40px; margin: 0; }
 input[type=color] { width: 56px; height: 40px; flex: none; border: 0; background: none; padding: 0; }
 button { border: 0; border-radius: 10px; color: #fff; background: #444; }
 button.on { background: #2e7d32; }
-.icons { display: grid; grid-template-columns: repeat(5, 48px); justify-content: space-between; }
+.icons { display: grid; grid-template-columns: repeat(4, 48px); justify-content: space-between; }
 .ic { position: relative; width: 48px; height: 48px; padding: 8px; display: flex; align-items: center; justify-content: center; }
 .ic svg { width: 100%; height: 100%; }
-#stop { background: #5a2020; color: #ff8a80; }
-#stop:active { background: #8e0000; }
+#run { background: #2e7d32; }
+#run.pause { background: #5a2020; color: #ff8a80; }
+#run.pause:active { background: #8e0000; }
 #turbo { background: #ef6c00; }
 #turbo:disabled { background: #3a3a3a; color: #777; }
 #turbo.pulse { animation: turbopulse 0.5s ease-in-out infinite alternate; }
