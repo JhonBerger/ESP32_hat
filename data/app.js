@@ -193,6 +193,15 @@ const CAR_DIR = 1;
     $('spdv').textContent = $('spd').value;
     throttled('spd', function () { sendLight({ speed: parseInt($('spd').value, 10) }); });
   });
+  var chaseRev = false;
+  function showCrev() {
+    $('crev').textContent = chaseRev ? 'Reversed' : 'Normal';
+    $('crev').className = chaseRev ? 'on' : '';
+  }
+  $('crev').addEventListener('click', function () {
+    chaseRev = !chaseRev; showCrev();
+    send({ t: 'config', chase_rev: chaseRev });
+  });
   $('modes').addEventListener('click', function (e) {
     var m = e.target.dataset && e.target.dataset.mode;
     if (m) sendLight({ mode: m, color: $('color').value });
@@ -244,6 +253,7 @@ const CAR_DIR = 1;
 
   function onStatus(s) {
     var L = s.light || {};
+    if (s.config && typeof s.config.chase_rev === 'boolean') { chaseRev = s.config.chase_rev; showCrev(); }
     if (L.mode) { showMode(L.mode); light.mode = L.mode; }
     if (L.color) light.color = hexRgb(L.color);
     if (typeof L.bri === 'number') light.bri = L.bri;

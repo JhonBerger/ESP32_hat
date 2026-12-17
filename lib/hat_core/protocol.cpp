@@ -111,6 +111,13 @@ bool parse_command(const char* json, size_t len, Command& out) {
     c.type = CmdType::Stop;
   } else if (strcmp(t, "turbo") == 0) {
     c.type = CmdType::Turbo;
+  } else if (strcmp(t, "config") == 0) {
+    c.type = CmdType::Config;
+    if (!doc["chase_rev"].isNull()) {
+      if (!doc["chase_rev"].is<bool>()) return false;
+      c.chase_rev = doc["chase_rev"].as<bool>();
+      c.has_chase_rev = true;
+    }
   } else if (strcmp(t, "ping") == 0) {
     c.type = CmdType::Ping;
   } else {

@@ -54,6 +54,13 @@ button.on { background: #2e7d32; }
 #camper { position: absolute; width: 46px; height: 26px; pointer-events: none; z-index: 2; transform-origin: center; }
 #camper svg { display: block; width: 46px; height: 26px; }
 
+.cfg { margin-top: 6px; border-top: 1px solid #2a2f3a; padding-top: 4px; }
+.cfg summary { color: #aaa; font-size: 0.8em; cursor: pointer; padding: 4px 0; }
+.cfg .crow { justify-content: space-between; }
+.cfg .crow span.small { width: auto; text-align: left; }
+#crev { min-width: 96px; min-height: 36px; font-size: 12px; }
+#crev.on { background: #ef6c00; }
+
 .greet { text-align: center; padding: 10px 8px; }
 .greet p { margin: 0; }
 .gt { font-size: 1.05em; font-weight: bold; line-height: 1.25; }

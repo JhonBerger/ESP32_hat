@@ -39,13 +39,14 @@ Phone to ESP-LEDs: JSON text frames on the WebSocket `/ws`.
 
 | Direction | Message | Meaning |
 |---|---|---|
-| phone to hat | `{"t":"light","mode":"solid\|chase\|rainbow\|pulse\|custom","color":"#RRGGBB","bri":0..255,"speed":1..10}` | LED effect, every field optional |
+| phone to hat | `{"t":"light","mode":"solid\|chase\|rainbow\|pulse\|custom\|off","color":"#RRGGBB","bri":0..255,"speed":1..10}` | LED effect, every field optional; mode `off` = all dark. Chase follows the sign of the drive speed |
 | phone to hat | `{"t":"pixel","i":0..LED_COUNT-1,"color":"#RRGGBB"}` | one LED, sets mode `custom` |
 | phone to hat | `{"t":"drive","en":true\|false,"speed":float}` | speed in rad/s, sign is direction, clamped to +-`DRIVE_MAX_RAD_S` |
 | phone to hat | `{"t":"stop"}` | `en` false, speed 0 |
 | phone to hat | `{"t":"turbo"}` | speed x `TURBO_FACTOR` (2, capped at `DRIVE_MAX_RAD_S`) for `TURBO_MS` (3 s) with a comet on the ring; ignored while the drive is off, a new press restarts the 3 s, stop, drive off and the watchdog end it |
+| phone to hat | `{"t":"config","chase_rev":true\|false}` | Chase runs against the drive direction; saved in NVS on ESP-LEDs (survives power-off), page: section Settings |
 | phone to hat | `{"t":"ping"}` | keeps the watchdog alive |
-| hat to phone | `{"t":"status","light":{"mode","color","bri","speed"},"pixels":[...],"drive":{"en","set","act","vbat","link"},"turbo":bool,"clients":n}` | every `STATUS_MS` and on connect; `pixels` only on connect and after a pixel change |
+| hat to phone | `{"t":"status","light":{"mode","color","bri","speed"},"pixels":[...],"drive":{"en","set","act","vbat","link"},"turbo":bool,"config":{"chase_rev"},"clients":n}` | every `STATUS_MS` and on connect; `pixels` only on connect and after a pixel change |
 
 In the status, `en` and `set` are what the phone asked for. `act` and `vbat` come from ESP-motor and are 0 and null while the link is down. `link` is true while ESP-motor answers; when it is false the page shows "Motor not connected" instead of the battery text.
 

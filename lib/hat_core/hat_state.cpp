@@ -20,6 +20,7 @@ void state_init(HatState& s) {
   s.last_rx_ms = 0;
   s.pixels_dirty = false;
   s.turbo_until_ms = 0;
+  s.chase_rev = false;
 }
 
 void state_apply(HatState& s, const Command& c, uint32_t now_ms) {
@@ -50,6 +51,13 @@ void state_apply(HatState& s, const Command& c, uint32_t now_ms) {
       s.drive = {false, 0.0f};
       s.turbo_until_ms = 0;
       break;
+    case CmdType::Config:
+      if (c.has_chase_rev && c.chase_rev != s.chase_rev) {
+        s.chase_rev = c.chase_rev;
+        chase_anchor(s.light, now_ms);  // turn the light around at once, where it is
+        s.light.chase_dir = s.light.chase_dir < 0 ? 1 : -1;
+      }
+      break;
     case CmdType::Turbo:
       if (s.drive.en) s.turbo_until_ms = now_ms + TURBO_MS;
       break;
@@ -59,7 +67,7 @@ void state_apply(HatState& s, const Command& c, uint32_t now_ms) {
 }
 
 void state_follow_drive(HatState& s, uint32_t now_ms) {
-  float v = s.drive.speed * CHASE_DIR_SIGN;
+  float v = s.drive.speed * CHASE_DIR_SIGN * (s.chase_rev ? -1 : 1);
   if (v == 0.0f) return;
   int8_t want = v < 0 ? -1 : 1;
   int8_t have = s.light.chase_dir < 0 ? -1 : 1;

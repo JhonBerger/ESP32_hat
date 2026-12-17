@@ -34,6 +34,7 @@ size_t encode_status(const HatState& s, const DriveStatus& d, bool with_pixels,
   else
     dr["vbat"] = d.vbat;
   doc["turbo"] = state_turbo_active(s, now_ms);
+  doc["config"]["chase_rev"] = s.chase_rev;
   doc["clients"] = clients;
   if (cap == 0 || measureJson(doc) + 1 > cap) return 0;
   return serializeJson(doc, buf, cap);

@@ -26,6 +26,7 @@ struct HatState {
   uint32_t last_rx_ms;
   bool pixels_dirty;
   uint32_t turbo_until_ms;  // 0 = off
+  bool chase_rev;           // setting: chase against the drive direction (saved in NVS by main)
 };
 
 void state_init(HatState& s);
@@ -36,6 +37,7 @@ bool state_watchdog(HatState& s, uint32_t now_ms);
 // True while turbo runs (wrap-safe).
 bool state_turbo_active(const HatState& s, uint32_t now_ms);
 // Chase follows the car: direction = sign of drive.speed times CHASE_DIR_SIGN,
+// inverted when chase_rev is set,
 // kept while the speed is 0. Call on every loop pass.
 void state_follow_drive(HatState& s, uint32_t now_ms);
 // Speed to command: drive.speed, times TURBO_FACTOR during turbo, clamped to +-DRIVE_MAX_RAD_S.

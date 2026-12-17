@@ -74,6 +74,10 @@ void test_reject_bad_input() {
   TEST_ASSERT_TRUE(parse("{\"t\":\"light\",\"mode\":\"off\"}", c));
   TEST_ASSERT_EQUAL(LightMode::Off, c.mode);
   TEST_ASSERT_EQUAL_STRING("off", light_mode_name(LightMode::Off));
+  TEST_ASSERT_TRUE(parse("{\"t\":\"config\",\"chase_rev\":true}", c));
+  TEST_ASSERT_EQUAL(CmdType::Config, c.type);
+  TEST_ASSERT_TRUE(c.has_chase_rev && c.chase_rev);
+  TEST_ASSERT_FALSE(parse("{\"t\":\"config\",\"chase_rev\":1}", c));
 }
 
 void test_hex_color_roundtrip() {

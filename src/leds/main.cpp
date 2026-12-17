@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <Preferences.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/queue.h>
 
@@ -11,6 +12,8 @@
 #include "status.h"
 
 static HatState state;
+static Preferences prefs;  // NVS namespace "hat": settings that survive power-off
+static bool saved_chase_rev = false;
 static QueueHandle_t cmd_queue;
 static Rgb frame[LED_COUNT];
 
@@ -19,6 +22,9 @@ void setup() {
   delay(1500);
   Serial.println("ESP-LEDs boot");
   state_init(state);
+  prefs.begin("hat", false);
+  state.chase_rev = saved_chase_rev = prefs.getBool("chase_rev", false);
+  Serial.printf("setting chase_rev = %d\n", state.chase_rev);
   cmd_queue = xQueueCreate(16, sizeof(Command));
   leds_begin();
   net_begin(cmd_queue);
@@ -32,6 +38,11 @@ void loop() {
   Command cmd;
   while (xQueueReceive(cmd_queue, &cmd, 0) == pdTRUE) {
     state_apply(state, cmd, now);
+  }
+  if (state.chase_rev != saved_chase_rev) {
+    prefs.putBool("chase_rev", state.chase_rev);
+    saved_chase_rev = state.chase_rev;
+    Serial.printf("setting chase_rev = %d saved\n", state.chase_rev);
   }
   state_follow_drive(state, now);
   if (state_watchdog(state, now)) {

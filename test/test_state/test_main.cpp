@@ -289,6 +289,42 @@ void test_chase_speed_change_no_jump() {
   TEST_ASSERT_EQUAL_INT32(before, effects_chase_pos(s.light, 1234, LED_COUNT));
 }
 
+static Command config_cmd(bool rev) {
+  Command c{};
+  c.type = CmdType::Config;
+  c.has_chase_rev = true;
+  c.chase_rev = rev;
+  return c;
+}
+
+void test_chase_rev_turns_light_at_once_and_inverts_follow() {
+  HatState s;
+  state_init(s);
+  state_apply(s, drive_cmd(true, 2.0f), 0);
+  state_follow_drive(s, 0);
+  int8_t normal = s.light.chase_dir;
+  int32_t before = effects_chase_pos(s.light, 300, LED_COUNT);
+  state_apply(s, config_cmd(true), 300);
+  TEST_ASSERT_TRUE(s.chase_rev);
+  TEST_ASSERT_EQUAL_INT8(-normal, s.light.chase_dir);                            // turned at once
+  TEST_ASSERT_EQUAL_INT32(before, effects_chase_pos(s.light, 300, LED_COUNT));  // no jump
+  state_follow_drive(s, 310);
+  TEST_ASSERT_EQUAL_INT8(-normal, s.light.chase_dir);  // stays inverted while driving forward
+  state_apply(s, drive_cmd(true, -2.0f), 320);
+  state_follow_drive(s, 320);
+  TEST_ASSERT_EQUAL_INT8(normal, s.light.chase_dir);
+}
+
+void test_status_has_config() {
+  HatState s;
+  state_init(s);
+  state_apply(s, config_cmd(true), 0);
+  char buf[1024];
+  DriveStatus d{false, 0.0f, 0.0f, 3.7f, true};
+  TEST_ASSERT_TRUE(encode_status(s, d, false, 1, buf, sizeof(buf), 0) > 0);
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"config\":{\"chase_rev\":true}"));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_defaults);
@@ -315,5 +351,7 @@ int main(int, char**) {
   RUN_TEST(test_chase_follows_drive_direction_without_jump);
   RUN_TEST(test_chase_keeps_direction_when_stopped);
   RUN_TEST(test_chase_speed_change_no_jump);
+  RUN_TEST(test_chase_rev_turns_light_at_once_and_inverts_follow);
+  RUN_TEST(test_status_has_config);
   return UNITY_END();
 }

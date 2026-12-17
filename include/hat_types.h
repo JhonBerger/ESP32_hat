@@ -7,7 +7,7 @@ struct Rgb {
 };
 
 enum class LightMode : uint8_t { Solid, Chase, Rainbow, Pulse, Custom, Off };
-enum class CmdType : uint8_t { None, Light, Pixel, Drive, Stop, Ping, Turbo };
+enum class CmdType : uint8_t { None, Light, Pixel, Drive, Stop, Ping, Turbo, Config };
 
 struct DriveStatus {
   bool en;
@@ -27,4 +27,6 @@ struct Command {
   uint16_t pixel;
   bool drive_en;
   float drive_speed;
+  bool has_chase_rev;
+  bool chase_rev;  // Config: chase runs against the drive direction
 };
