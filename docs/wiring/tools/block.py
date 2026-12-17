@@ -2,13 +2,13 @@ import sys, os, base64, io; HERE=os.path.dirname(os.path.abspath(__file__)); sys
 MODE=sys.argv[1] if len(sys.argv)>1 else 'plain'   # plain | photos | thumbs
 IMG=os.path.join(HERE,'..','..','report','img')
 from common import *
-s=S(1600,1000)
-s.text(20,32,'Niklas PhD hat and magnet toy car: block diagram (2026-12-12)',22,bold=True)
+s=S(1880,1170)
+s.text(20,32,'Niklas PhD hat and magnet toy car: block diagram (2026-12-17, two controllers)',22,bold=True)
 # zones
-s.rect(10,60,490,900,fill='#e8f1fb',stroke='#7aa6d6',sw=2,rx=14,dash='8 5')
-s.text(25,84,'under the hat plate',16,bold=True,fill='#2a5d9a')
-s.rect(715,60,880,900,fill='#fdf1e0',stroke='#d9a25c',sw=2,rx=14,dash='8 5')
-s.text(730,84,'hat base / centre',16,bold=True,fill='#9a5d12')
+s.rect(10,60,690,900,fill='#e8f1fb',stroke='#7aa6d6',sw=2,rx=14,dash='8 5')
+s.text(25,84,'under the hat plate: ESP-LEDs',16,bold=True,fill='#2a5d9a')
+s.rect(930,60,935,900,fill='#fdf1e0',stroke='#d9a25c',sw=2,rx=14,dash='8 5')
+s.text(945,84,'hat base / centre: ESP-motor',16,bold=True,fill='#9a5d12')
 
 def block(x,y,w,h,l1,l2,l3=None,ill=None):
     s.rect(x,y,w,h,fill='#fff',stroke='#333',sw=2,rx=10)
@@ -58,7 +58,7 @@ def ill_dip(cx,cy):
     s.path(f'M{cx-40},{cy-5} a5,5 0 0 1 0,10',stroke='#aaa',sw=1.2)
     for i in range(7):
         x=cx-34+i*11.5; s.rect(x-2,cy-24,4,8,fill='#bbb',stroke='none'); s.rect(x-2,cy+16,4,8,fill='#bbb',stroke='none')
-    s.text(cx,cy+4,'74AHCT125',9,'middle',fill='#ddd')
+    s.text(cx,cy+4,'SN74HCT14N',9,'middle',fill='#ddd')
 def ill_ring(cx,cy):
     import math
     cols=['#ff3b30','#ff9500','#ffd60a','#34c759','#00c7be','#32ade6','#5856d6','#af52de','#ff2d55','#ff9500','#34c759','#32ade6']
@@ -93,61 +93,68 @@ def blk(x,y,w,h,l1,l2,l3,k,f):
     block(x,y,w,h,l1,l2,l3,pick(k,f))
     if PHOTOS and k not in ph: tag(x,y,w)
 blk(70,110,W,H,'battery','VARTA 20000 (power bank)','5 V via USB-A cable','bank',ill_bank)
-blk(70,410,W,H,'level shifter','74AHCT125 (DIP-14)','"LED box", with R1 330 \u03a9','dip',ill_dip)
-blk(70,710,W,H,'LED ring','WS2812B x36',None,'ring',ill_ring)
-blk(520,100,180,190,'phone','(browser)',None,'phone',ill_phone)
-blk(480,430,220,260,'controller','Seeed XIAO ESP32S3',None,'xiao',ill_xiao)
-blk(800,110,W,H,'battery','LiPo 2S 7.4 V 300 mAh Gens ace','switch SW1 in + line','lipo',ill_lipo)
-blk(800,380,W,H,'voltage regulator','Pololu D24V5F5',None,'reg',ill_reg)
-blk(1060,380,W,H,'motor driver','SimpleFOC Mini v2.3 (DRV8316)',None,'driver',ill_driver)
-blk(1370,380,220,H,'motor','HT2205 gimbal','3 phases','motor',ill_motor)
-blk(1370,680,220,H,'encoder','AS5600 (module)','magnet on the motor shaft','enc',ill_enc)
-# XIAO extras
-s.text(610,646,'',1)
-s.rect(488,552,204,44,fill='#fff7e6',stroke=ORG,sw=1.2,rx=6,dash='4 3')
-s.text(590,567,'location to decide',11,'middle',fill=ORG,bold=True)
-s.text(590,582,'(short wires to driver preferred)',10.5,'middle',fill=ORG)
-# antenna and waves
-ax,ay=590,430
-s.line([(ax,ay),(ax,ay-24)],PUR,2.5); s.line([(ax-9,ay-38),(ax,ay-24),(ax+9,ay-38)],PUR,2.5)
-for r in (22,36,50):
-    s.path(f'M{ax-r*0.7},{ay-24-r*0.7} A{r},{r} 0 0 1 {ax+r*0.7},{ay-24-r*0.7}',stroke=PUR,sw=2,dash='5 4')
-s.text(610,328,'WiFi AP ESP-NM, 192.168.4.1',12,'middle',fill=PUR,bold=True,halo=True)
-# arrows
+blk(70,410,W,H,'level shifter','SN74HCT14N (DIP-14)','with R1 330 \u03a9, D2, C1, built by Bernd','dip',ill_dip)
+blk(70,710,W,H,'LED ring','WS2812B x38',None,'ring',ill_ring)
+blk(460,430,220,260,'controller ESP-LEDs','Seeed XIAO ESP32S3',None,'xiao',ill_xiao)
+blk(720,100,190,190,'phone','(browser)',None,'phone',ill_phone)
+blk(960,380,220,260,'controller ESP-motor','Seeed XIAO ESP32S3',None,'xiao',ill_xiao)
+blk(1270,110,W,H,'battery','LiPo 2S 7.4 V 300 mAh Gens ace','switch SW1 in + line','lipo',ill_lipo)
+blk(1270,380,W,H,'voltage regulator','Pololu D24V5F5',None,'reg',ill_reg)
+blk(1590,380,W,H,'motor driver','SimpleFOC Mini v2.3 (DRV8316)',None,'driver',ill_driver)
+blk(1590,700,W,H,'motor','HT2205 gimbal','3 phases','motor',ill_motor)
+blk(1270,700,W,H,'encoder','AS5600 (module)','magnet on the motor shaft','enc',ill_enc)
+def ant(ax,ay):
+    s.line([(ax,ay),(ax,ay-24)],PUR,2.5); s.line([(ax-9,ay-38),(ax,ay-24),(ax+9,ay-38)],PUR,2.5)
+    for r in (22,36,50):
+        s.path(f'M{ax-r*0.7},{ay-24-r*0.7} A{r},{r} 0 0 1 {ax+r*0.7},{ay-24-r*0.7}',stroke=PUR,sw=2,dash='5 4')
+ant(640,430); ant(1000,380)
+def tri(x,y,ux,uy,c):  # arrow head with tip at (x,y), pointing against (ux,uy)
+    nx,ny=-uy,ux; p=[(x,y),(x+12*ux+5*nx,y+12*uy+5*ny),(x+12*ux-5*nx,y+12*uy-5*ny)]
+    s.path('M'+' L'.join(f'{a},{b}' for a,b in p)+' Z',fill=c,stroke=c,sw=1)
 def lab(x,y,t,c=BLK,anchor='middle',rot=None): s.text(x,y,t,12.5,anchor,fill=c,bold=True,halo=True,rot=rot)
 # bank -> shifter
-s.line([(170,300),(170,410)],RED,3,arrow=True); lab(176,360,'5 V',RED,'start')
+s.line([(190,300),(190,410)],RED,3,arrow=True); lab(196,360,'5 V',RED,'start')
 # bank -> ring
 s.line([(70,210),(45,210),(45,810),(70,810)],RED,3,arrow=True); lab(34,520,'5 V',RED,rot=-90)
+# bank -> D2 -> ESP-LEDs
+s.line([(310,160),(510,160),(510,288)],RED,3); lab(410,150,'5 V',RED)
+s.path('M501,288 L519,288 L510,312 Z',fill='#fff',stroke=BLK,sw=2); s.line([(500,314),(520,314)],BLK,2.5)
+s.line([(510,314),(510,430)],RED,3,arrow=True)
+lab(494,300,'D2 1N5819',BLK,'end')
+s.text(494,318,'keeps USB-C from feeding',10.5,'end',fill='#555',halo=True); s.text(494,332,'the power bank (flashing)',10.5,'end',fill='#555',halo=True)
 # shifter -> ring
-s.line([(170,600),(170,710)],BLU,3,arrow=True); lab(176,650,'LED data 5 V',BLU,'start'); lab(176,666,'(via R1 330 \u03a9)',BLU,'start')
-# XIAO -> shifter
-s.line([(480,505),(310,505)],BLU,3,arrow=True); lab(395,495,'LED data 3.3 V (D0)',BLU)
-# reg -> D1 -> XIAO
-s.line([(800,505),(765,505)],RED,3); s.path('M765,496 L765,514 L741,505 Z',fill='#fff',stroke=BLK,sw=2); s.line([(739,495),(739,515)],BLK,2.5)
-s.line([(739,505),(700,505)],RED,3,arrow=True); lab(750,482,'D1 1N5817',BLK); lab(750,530,'5 V',RED)
+s.line([(190,600),(190,710)],BLU,3,arrow=True); lab(196,650,'LED data 5 V',BLU,'start'); lab(196,666,'(via R1 330 \u03a9)',BLU,'start')
+# ESP-LEDs -> shifter
+s.line([(460,505),(310,505)],BLU,3,arrow=True); lab(385,495,'LED data 3.3 V (D1)',BLU)
+# phone <-> ESP-LEDs (WiFi)
+s.line([(790,290),(790,460),(682,460)],PUR,3,dash='6 4'); tri(682,460,1,0,PUR); tri(790,290,0,1,PUR)
+lab(798,360,'WiFi AP ESP-NM',PUR,'start'); lab(798,378,'192.168.4.1',PUR,'start')
+# ESP-LEDs <-> ESP-motor (ESP-NOW)
+s.line([(682,600),(958,600)],PUR,3,dash='6 4'); tri(682,600,1,0,PUR); tri(958,600,-1,0,PUR)
+lab(820,584,'ESP-NOW (radio)',PUR); lab(820,622,'channel 1',PUR)
+# reg -> D1 -> ESP-motor
+s.line([(1270,475),(1235,475)],RED,3); s.path('M1235,466 L1235,484 L1211,475 Z',fill='#fff',stroke=BLK,sw=2); s.line([(1209,465),(1209,485)],BLK,2.5)
+s.line([(1209,475),(1180,475)],RED,3,arrow=True); lab(1224,452,'D1 1N5817',BLK); lab(1224,502,'5 V',RED)
 # lipo -> reg, driver
-s.line([(920,300),(920,380)],BRN,3,arrow=True); lab(926,345,'7.4 V',BRN,'start')
-s.line([(1040,205),(1180,205),(1180,380)],BRN,3,arrow=True); lab(1110,195,'7.4 V (VBAT)',BRN)
-# XIAO -> driver PWM
-s.line([(640,690),(640,710),(1180,710),(1180,580)],BLU,3,arrow=True); lab(860,700,'PWM A/B/C + EN',BLU); s.text(930,704,'(pin order: check)',12.5,fill=ORG,bold=True)
+s.line([(1390,300),(1390,380)],BRN,3,arrow=True); lab(1396,345,'7.4 V',BRN,'start')
+s.line([(1510,205),(1710,205),(1710,380)],BRN,3,arrow=True); lab(1610,195,'7.4 V (VBAT)',BRN)
+# ESP-motor -> driver PWM
+s.line([(1110,640),(1110,665),(1640,665),(1640,570)],BLU,3,arrow=True); lab(1300,655,'PWM A/B/C + EN',BLU); s.text(1400,655,'(pin order: check)',12.5,fill=ORG,bold=True,halo=True)
 # driver -> motor
-s.line([(1300,480),(1370,480)],BLK,5,arrow=True); lab(1335,466,'phases',BLK); 
+s.line([(1770,570),(1770,700)],BLK,5,arrow=True); lab(1778,640,'phases',BLK,'start')
 # motor -> encoder
-s.line([(1480,580),(1480,680)],'#888' and BLK,2,dash='4 3',arrow=True); lab(1486,636,'magnet on shaft',BLK,'start')
-# I2C
-s.line([(560,690),(560,785),(1370,785)],GRN,3,arrow=True); lab(950,775,'I2C (SDA, SCL), 3.3 V',GRN)
-# vbat sense
-s.line([(1180,380),(1180,330),(1640,330)],'#fff',0) if False else None
-# phone arrow label
+s.line([(1590,795),(1512,795)],BLK,2,dash='4 3',arrow=True); lab(1550,770,'magnet',BLK); lab(1550,786,'on shaft',BLK)
+# I2C both ways
+s.line([(1030,640),(1030,795),(1268,795)],GRN,3,arrow=True); tri(1030,640,0,1,GRN); lab(1150,785,'I2C (SDA, SCL), 3.3 V',GRN)
 # legend
-lx,ly=740,806
-s.rect(lx,ly,560,150,fill='#fff',stroke='#999',sw=1.2,rx=6)
+lx,ly=10,985
+s.rect(lx,ly,1100,165,fill='#fff',stroke='#999',sw=1.2,rx=6)
 s.text(lx+12,ly+20,'Legend',13,bold=True)
-items=[(RED,'5 V nets',None),(BRN,'VBAT 7.4 V',None),(BLK,'GND / motor phases',None),(BLU,'digital signals',None),(GRN,'I2C',None),(PUR,'WiFi',"5 4")]
+items=[(RED,'5 V nets',None),(BRN,'VBAT 7.4 V',None),(BLK,'motor phases / mechanical',None),(BLU,'digital signals',None),(GRN,'I2C',None),(PUR,'WiFi / ESP-NOW radio',"5 4")]
 for i,(c,t,d) in enumerate(items):
-    x=lx+14+(i%2)*270; y=ly+40+(i//2)*22
+    x=lx+14+(i%3)*340; y=ly+42+(i//3)*24
     s.line([(x,y),(x+40,y)],c,3,dash=d); s.text(x+50,y+4,t,12)
-s.text(lx+14,ly+140,'orange text = not verified against datasheets',12,fill=ORG,bold=True)
-s.text(lx+14,ly+122,'Common GND: power bank - and LiPo - are tied together (not drawn here)',11,fill='#555')
-s.save(os.path.join(HERE,'..','2026-12-12_block_diagram_photos.svg' if PHOTOS else '2026-12-12_block_diagram.svg'))
+s.text(lx+14,ly+104,'Two separate grounds (power bank side, LiPo side), not connected',12.5,bold=True)
+s.text(lx+14,ly+124,'No wire between the two controllers; they talk by radio (ESP-NOW).  Diode symbol: triangle and bar, bar = cathode.',11,fill='#555')
+s.text(lx+14,ly+148,'orange text = not verified against datasheets',12,fill=ORG,bold=True)
+s.save(os.path.join(HERE,'..','2026-12-17_block_diagram_photos.svg' if PHOTOS else '2026-12-17_block_diagram.svg'))

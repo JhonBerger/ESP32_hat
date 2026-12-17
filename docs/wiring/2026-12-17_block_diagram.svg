@@ -1,0 +1,240 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1880" height="1170" viewBox="0 0 1880 1170" font-family="Segoe UI, Arial, sans-serif">
+<defs><marker id="a_red" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#d62828"/></marker><marker id="a_brn" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#a0541a"/></marker><marker id="a_blk" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#111111"/></marker><marker id="a_blu" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#1d5fd1"/></marker><marker id="a_grn" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#1b9a3a"/></marker><marker id="a_pur" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#7b2cbf"/></marker></defs>
+<rect width="1880" height="1170" fill="#fff"/>
+<text x="20" y="32" font-size="22" fill="#222" font-weight="bold">Niklas PhD hat and magnet toy car: block diagram (2026-12-17, two controllers)</text>
+<rect x="10" y="60" width="690" height="900" rx="14" fill="#e8f1fb" stroke="#7aa6d6" stroke-width="2" stroke-dasharray="8 5" />
+<text x="25" y="84" font-size="16" fill="#2a5d9a" font-weight="bold">under the hat plate: ESP-LEDs</text>
+<rect x="930" y="60" width="935" height="900" rx="14" fill="#fdf1e0" stroke="#d9a25c" stroke-width="2" stroke-dasharray="8 5" />
+<text x="945" y="84" font-size="16" fill="#9a5d12" font-weight="bold">hat base / centre: ESP-motor</text>
+<rect x="70" y="110" width="240" height="190" rx="10" fill="#fff" stroke="#333" stroke-width="2" />
+<rect x="140.0" y="148" width="100" height="60" rx="10" fill="#3c4a5a" stroke="#222" stroke-width="1.5" />
+<rect x="240.0" y="168" width="14" height="20" rx="0" fill="#c8c8c8" stroke="#555" stroke-width="1" />
+<rect x="243.0" y="173" width="8" height="10" rx="0" fill="#555" stroke="none" stroke-width="1.5" />
+<circle cx="154.0" cy="194" r="3.5" fill="#3ddc5a" stroke="none" stroke-width="1.5"/>
+<circle cx="166.0" cy="194" r="3.5" fill="#3ddc5a" stroke="none" stroke-width="1.5"/>
+<circle cx="178.0" cy="194" r="3.5" fill="#3ddc5a" stroke="none" stroke-width="1.5"/>
+<circle cx="190.0" cy="194" r="3.5" fill="#555" stroke="none" stroke-width="1.5"/>
+<text x="152.0" y="170" font-size="13" fill="#fff" font-weight="bold">20000</text>
+<text x="190.0" y="248" font-size="13" fill="#555" text-anchor="middle">battery</text>
+<text x="190.0" y="266" font-size="14" fill="#222" text-anchor="middle" font-weight="bold">VARTA 20000 (power bank)</text>
+<text x="190.0" y="284" font-size="11" fill="#555" text-anchor="middle">5 V via USB-A cable</text>
+<rect x="70" y="410" width="240" height="190" rx="10" fill="#fff" stroke="#333" stroke-width="2" />
+<rect x="150.0" y="462" width="80" height="32" rx="2" fill="#222" stroke="#000" stroke-width="1.5" />
+<path d="M150.0,473 a5,5 0 0 1 0,10" fill="none" stroke="#aaa" stroke-width="1.2" stroke-linecap="round"/>
+<rect x="154.0" y="454" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="154.0" y="494" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="165.5" y="454" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="165.5" y="494" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="177.0" y="454" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="177.0" y="494" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="188.5" y="454" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="188.5" y="494" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="200.0" y="454" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="200.0" y="494" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="211.5" y="454" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="211.5" y="494" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="223.0" y="454" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<rect x="223.0" y="494" width="4" height="8" rx="0" fill="#bbb" stroke="none" stroke-width="1.5" />
+<text x="190.0" y="482" font-size="9" fill="#ddd" text-anchor="middle">SN74HCT14N</text>
+<text x="190.0" y="548" font-size="13" fill="#555" text-anchor="middle">level shifter</text>
+<text x="190.0" y="566" font-size="14" fill="#222" text-anchor="middle" font-weight="bold">SN74HCT14N (DIP-14)</text>
+<text x="190.0" y="584" font-size="11" fill="#555" text-anchor="middle">with R1 330 Ω, D2, C1, built by Bernd</text>
+<rect x="70" y="710" width="240" height="190" rx="10" fill="#fff" stroke="#333" stroke-width="2" />
+<circle cx="190.0" cy="778" r="38" fill="#eee" stroke="#999" stroke-width="1"/>
+<circle cx="220.0" cy="778.0" r="6" fill="#ff3b30" stroke="#444" stroke-width="0.8"/>
+<circle cx="215.98076211353316" cy="793.0" r="6" fill="#ff9500" stroke="#444" stroke-width="0.8"/>
+<circle cx="205.0" cy="803.9807621135332" r="6" fill="#ffd60a" stroke="#444" stroke-width="0.8"/>
+<circle cx="190.0" cy="808.0" r="6" fill="#34c759" stroke="#444" stroke-width="0.8"/>
+<circle cx="175.0" cy="803.9807621135332" r="6" fill="#00c7be" stroke="#444" stroke-width="0.8"/>
+<circle cx="164.01923788646684" cy="793.0" r="6" fill="#32ade6" stroke="#444" stroke-width="0.8"/>
+<circle cx="160.0" cy="778.0" r="6" fill="#5856d6" stroke="#444" stroke-width="0.8"/>
+<circle cx="164.01923788646684" cy="763.0" r="6" fill="#af52de" stroke="#444" stroke-width="0.8"/>
+<circle cx="175.0" cy="752.0192378864668" r="6" fill="#ff2d55" stroke="#444" stroke-width="0.8"/>
+<circle cx="190.0" cy="748.0" r="6" fill="#ff9500" stroke="#444" stroke-width="0.8"/>
+<circle cx="205.0" cy="752.0192378864668" r="6" fill="#34c759" stroke="#444" stroke-width="0.8"/>
+<circle cx="215.98076211353316" cy="763.0" r="6" fill="#32ade6" stroke="#444" stroke-width="0.8"/>
+<text x="190.0" y="848" font-size="13" fill="#555" text-anchor="middle">LED ring</text>
+<text x="190.0" y="866" font-size="14" fill="#222" text-anchor="middle" font-weight="bold">WS2812B x38</text>
+<rect x="460" y="430" width="220" height="260" rx="10" fill="#fff" stroke="#333" stroke-width="2" />
+<rect x="530.0" y="472" width="80" height="52" rx="4" fill="#1f2a44" stroke="#000" stroke-width="1.5" />
+<rect x="524.0" y="490" width="14" height="16" rx="0" fill="#cfcfcf" stroke="#666" stroke-width="1" />
+<rect x="562.0" y="484" width="34" height="26" rx="0" fill="#bbb" stroke="#666" stroke-width="1" />
+<circle cx="538.0" cy="476" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="538.0" cy="520" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="549.0" cy="476" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="549.0" cy="520" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="560.0" cy="476" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="560.0" cy="520" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="571.0" cy="476" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="571.0" cy="520" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="582.0" cy="476" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="582.0" cy="520" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="593.0" cy="476" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="593.0" cy="520" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="604.0" cy="476" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="604.0" cy="520" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<text x="570.0" y="638" font-size="13" fill="#555" text-anchor="middle">controller ESP-LEDs</text>
+<text x="570.0" y="656" font-size="14" fill="#222" text-anchor="middle" font-weight="bold">Seeed XIAO ESP32S3</text>
+<rect x="720" y="100" width="190" height="190" rx="10" fill="#fff" stroke="#333" stroke-width="2" />
+<rect x="791.0" y="128" width="48" height="80" rx="7" fill="#222" stroke="#000" stroke-width="1.5" />
+<rect x="796.0" y="136" width="38" height="62" rx="2" fill="#bfe3ff" stroke="none" stroke-width="1.5" />
+<circle cx="815.0" cy="203" r="3" fill="#666" stroke="none" stroke-width="1.5"/>
+<text x="815.0" y="168" font-size="8" fill="#245" text-anchor="middle">192.168</text>
+<text x="815.0" y="178" font-size="8" fill="#245" text-anchor="middle">.4.1</text>
+<text x="815.0" y="238" font-size="13" fill="#555" text-anchor="middle">phone</text>
+<text x="815.0" y="256" font-size="14" fill="#222" text-anchor="middle" font-weight="bold">(browser)</text>
+<rect x="960" y="380" width="220" height="260" rx="10" fill="#fff" stroke="#333" stroke-width="2" />
+<rect x="1030.0" y="422" width="80" height="52" rx="4" fill="#1f2a44" stroke="#000" stroke-width="1.5" />
+<rect x="1024.0" y="440" width="14" height="16" rx="0" fill="#cfcfcf" stroke="#666" stroke-width="1" />
+<rect x="1062.0" y="434" width="34" height="26" rx="0" fill="#bbb" stroke="#666" stroke-width="1" />
+<circle cx="1038.0" cy="426" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="1038.0" cy="470" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="1049.0" cy="426" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="1049.0" cy="470" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="1060.0" cy="426" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="1060.0" cy="470" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="1071.0" cy="426" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="1071.0" cy="470" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="1082.0" cy="426" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="1082.0" cy="470" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="1093.0" cy="426" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="1093.0" cy="470" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="1104.0" cy="426" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<circle cx="1104.0" cy="470" r="2" fill="#d9b44a" stroke="#d9b44a" stroke-width="1"/>
+<text x="1070.0" y="588" font-size="13" fill="#555" text-anchor="middle">controller ESP-motor</text>
+<text x="1070.0" y="606" font-size="14" fill="#222" text-anchor="middle" font-weight="bold">Seeed XIAO ESP32S3</text>
+<rect x="1270" y="110" width="240" height="190" rx="10" fill="#fff" stroke="#333" stroke-width="2" />
+<rect x="1342.0" y="154" width="92" height="48" rx="5" fill="#2f56b8" stroke="#1a2f6a" stroke-width="1.5" />
+<rect x="1354.0" y="168" width="50" height="20" rx="0" fill="#e8eefc" stroke="none" stroke-width="1.5" />
+<text x="1379.0" y="183" font-size="11" fill="#222" text-anchor="middle" font-weight="bold">7.4 V</text>
+<polyline points="1434.0,170 1456.0,170" fill="none" stroke="#d62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1434.0,186 1456.0,186" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1456.0" y="164" width="12" height="28" rx="0" fill="#eee" stroke="#555" stroke-width="1" />
+<text x="1390.0" y="248" font-size="13" fill="#555" text-anchor="middle">battery</text>
+<text x="1390.0" y="266" font-size="14" fill="#222" text-anchor="middle" font-weight="bold">LiPo 2S 7.4 V 300 mAh Gens ace</text>
+<text x="1390.0" y="284" font-size="11" fill="#555" text-anchor="middle">switch SW1 in + line</text>
+<rect x="1270" y="380" width="240" height="190" rx="10" fill="#fff" stroke="#333" stroke-width="2" />
+<rect x="1352.0" y="420" width="76" height="56" rx="3" fill="#2e9e4f" stroke="#16622d" stroke-width="1.5" />
+<rect x="1378.0" y="436" width="26" height="18" rx="0" fill="#222" stroke="none" stroke-width="1.5" />
+<rect x="1360.0" y="426" width="14" height="14" rx="0" fill="#bbb" stroke="#666" stroke-width="1" />
+<rect x="1410.0" y="426" width="12" height="8" rx="0" fill="#c9a24a" stroke="none" stroke-width="1.5" />
+<circle cx="1358.0" cy="456" r="2.5" fill="#ddd" stroke="#ddd" stroke-width="1"/>
+<circle cx="1422.0" cy="456" r="2.5" fill="#ddd" stroke="#ddd" stroke-width="1"/>
+<circle cx="1358.0" cy="464" r="2.5" fill="#ddd" stroke="#ddd" stroke-width="1"/>
+<circle cx="1422.0" cy="464" r="2.5" fill="#ddd" stroke="#ddd" stroke-width="1"/>
+<circle cx="1358.0" cy="472" r="2.5" fill="#ddd" stroke="#ddd" stroke-width="1"/>
+<circle cx="1422.0" cy="472" r="2.5" fill="#ddd" stroke="#ddd" stroke-width="1"/>
+<text x="1390.0" y="518" font-size="13" fill="#555" text-anchor="middle">voltage regulator</text>
+<text x="1390.0" y="536" font-size="14" fill="#222" text-anchor="middle" font-weight="bold">Pololu D24V5F5</text>
+<rect x="1590" y="380" width="240" height="190" rx="10" fill="#fff" stroke="#333" stroke-width="2" />
+<rect x="1658.0" y="418" width="104" height="60" rx="4" fill="#262a3a" stroke="#000" stroke-width="1.5" />
+<rect x="1670.0" y="422" width="24" height="18" rx="0" fill="#2c6fd6" stroke="#123" stroke-width="1" />
+<circle cx="1682.0" cy="431" r="5" fill="#ddd" stroke="#444" stroke-width="1"/>
+<rect x="1700.0" y="422" width="24" height="18" rx="0" fill="#2c6fd6" stroke="#123" stroke-width="1" />
+<circle cx="1712.0" cy="431" r="5" fill="#ddd" stroke="#444" stroke-width="1"/>
+<rect x="1730.0" y="422" width="24" height="18" rx="0" fill="#2c6fd6" stroke="#123" stroke-width="1" />
+<circle cx="1742.0" cy="431" r="5" fill="#ddd" stroke="#444" stroke-width="1"/>
+<rect x="1696.0" y="450" width="28" height="18" rx="0" fill="#111" stroke="#666" stroke-width="1" />
+<text x="1710.0" y="518" font-size="13" fill="#555" text-anchor="middle">motor driver</text>
+<text x="1710.0" y="536" font-size="14" fill="#222" text-anchor="middle" font-weight="bold">SimpleFOC Mini v2.3 (DRV8316)</text>
+<rect x="1590" y="700" width="240" height="190" rx="10" fill="#fff" stroke="#333" stroke-width="2" />
+<circle cx="1710.0" cy="764" r="34" fill="#9aa3ad" stroke="#333" stroke-width="2"/>
+<circle cx="1710.0" cy="764" r="22" fill="#c9d0d6" stroke="#555" stroke-width="1.5"/>
+<circle cx="1710.0" cy="764" r="6" fill="#444" stroke="none" stroke-width="1.5"/>
+<path d="M1700.0,796 q-10,12 -22,20" fill="none" stroke="#e6c200" stroke-width="3" stroke-linecap="round"/>
+<path d="M1710.0,796 q0,12 0,20" fill="none" stroke="#2aa84a" stroke-width="3" stroke-linecap="round"/>
+<path d="M1720.0,796 q10,12 22,20" fill="none" stroke="#2a62d6" stroke-width="3" stroke-linecap="round"/>
+<text x="1710.0" y="838" font-size="13" fill="#555" text-anchor="middle">motor</text>
+<text x="1710.0" y="856" font-size="14" fill="#222" text-anchor="middle" font-weight="bold">HT2205 gimbal</text>
+<text x="1710.0" y="874" font-size="11" fill="#555" text-anchor="middle">3 phases</text>
+<rect x="1270" y="700" width="240" height="190" rx="10" fill="#fff" stroke="#333" stroke-width="2" />
+<rect x="1338.0" y="746" width="58" height="44" rx="3" fill="#2e9e4f" stroke="#16622d" stroke-width="1.5" />
+<rect x="1352.0" y="760" width="20" height="16" rx="0" fill="#222" stroke="none" stroke-width="1.5" />
+<circle cx="1344.0" cy="752" r="2.5" fill="#ddd" stroke="#ddd" stroke-width="1"/>
+<circle cx="1344.0" cy="762" r="2.5" fill="#ddd" stroke="#ddd" stroke-width="1"/>
+<circle cx="1344.0" cy="772" r="2.5" fill="#ddd" stroke="#ddd" stroke-width="1"/>
+<circle cx="1420.0" cy="768" r="20" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<path d="M1420.0,748 A20,20 0 0 1 1420.0,788 Z" fill="#d62828" stroke="none" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M1420.0,748 A20,20 0 0 0 1420.0,788 Z" fill="#2a62d6" stroke="none" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="1420.0" cy="768" r="20" fill="none" stroke="#333" stroke-width="1.5"/>
+<text x="1412.0" y="772" font-size="9" fill="#fff">N</text>
+<text x="1423.0" y="772" font-size="9" fill="#fff">S</text>
+<text x="1390.0" y="838" font-size="13" fill="#555" text-anchor="middle">encoder</text>
+<text x="1390.0" y="856" font-size="14" fill="#222" text-anchor="middle" font-weight="bold">AS5600 (module)</text>
+<text x="1390.0" y="874" font-size="11" fill="#555" text-anchor="middle">magnet on the motor shaft</text>
+<polyline points="640,430 640,406" fill="none" stroke="#7b2cbf" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="631,392 640,406 649,392" fill="none" stroke="#7b2cbf" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M624.6,390.6 A22,22 0 0 1 655.4,390.6" fill="none" stroke="#7b2cbf" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>
+<path d="M614.8,380.8 A36,36 0 0 1 665.2,380.8" fill="none" stroke="#7b2cbf" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>
+<path d="M605.0,371.0 A50,50 0 0 1 675.0,371.0" fill="none" stroke="#7b2cbf" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>
+<polyline points="1000,380 1000,356" fill="none" stroke="#7b2cbf" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="991,342 1000,356 1009,342" fill="none" stroke="#7b2cbf" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M984.6,340.6 A22,22 0 0 1 1015.4,340.6" fill="none" stroke="#7b2cbf" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>
+<path d="M974.8,330.8 A36,36 0 0 1 1025.2,330.8" fill="none" stroke="#7b2cbf" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>
+<path d="M965.0,321.0 A50,50 0 0 1 1035.0,321.0" fill="none" stroke="#7b2cbf" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>
+<polyline points="190,300 190,410" fill="none" stroke="#d62828" stroke-width="3" marker-end="url(#a_red)" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="196" y="360" font-size="12.5" fill="#d62828" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">5 V</text>
+<polyline points="70,210 45,210 45,810 70,810" fill="none" stroke="#d62828" stroke-width="3" marker-end="url(#a_red)" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="34" y="520" font-size="12.5" fill="#d62828" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4" transform="rotate(-90 34 520)">5 V</text>
+<polyline points="310,160 510,160 510,288" fill="none" stroke="#d62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="410" y="150" font-size="12.5" fill="#d62828" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">5 V</text>
+<path d="M501,288 L519,288 L510,312 Z" fill="#fff" stroke="#111111" stroke-width="2" stroke-linecap="round"/>
+<polyline points="500,314 520,314" fill="none" stroke="#111111" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="510,314 510,430" fill="none" stroke="#d62828" stroke-width="3" marker-end="url(#a_red)" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="494" y="300" font-size="12.5" fill="#111111" text-anchor="end" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">D2 1N5819</text>
+<text x="494" y="318" font-size="10.5" fill="#555" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="4">keeps USB-C from feeding</text>
+<text x="494" y="332" font-size="10.5" fill="#555" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="4">the power bank (flashing)</text>
+<polyline points="190,600 190,710" fill="none" stroke="#1d5fd1" stroke-width="3" marker-end="url(#a_blu)" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="196" y="650" font-size="12.5" fill="#1d5fd1" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">LED data 5 V</text>
+<text x="196" y="666" font-size="12.5" fill="#1d5fd1" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">(via R1 330 Ω)</text>
+<polyline points="460,505 310,505" fill="none" stroke="#1d5fd1" stroke-width="3" marker-end="url(#a_blu)" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="385" y="495" font-size="12.5" fill="#1d5fd1" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">LED data 3.3 V (D1)</text>
+<polyline points="790,290 790,460 682,460" fill="none" stroke="#7b2cbf" stroke-width="3" stroke-dasharray="6 4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M682,460 L694,465 L694,455 Z" fill="#7b2cbf" stroke="#7b2cbf" stroke-width="1" stroke-linecap="round"/>
+<path d="M790,290 L785,302 L795,302 Z" fill="#7b2cbf" stroke="#7b2cbf" stroke-width="1" stroke-linecap="round"/>
+<text x="798" y="360" font-size="12.5" fill="#7b2cbf" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">WiFi AP ESP-NM</text>
+<text x="798" y="378" font-size="12.5" fill="#7b2cbf" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">192.168.4.1</text>
+<polyline points="682,600 958,600" fill="none" stroke="#7b2cbf" stroke-width="3" stroke-dasharray="6 4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M682,600 L694,605 L694,595 Z" fill="#7b2cbf" stroke="#7b2cbf" stroke-width="1" stroke-linecap="round"/>
+<path d="M958,600 L946,595 L946,605 Z" fill="#7b2cbf" stroke="#7b2cbf" stroke-width="1" stroke-linecap="round"/>
+<text x="820" y="584" font-size="12.5" fill="#7b2cbf" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">ESP-NOW (radio)</text>
+<text x="820" y="622" font-size="12.5" fill="#7b2cbf" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">channel 1</text>
+<polyline points="1270,475 1235,475" fill="none" stroke="#d62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1235,466 L1235,484 L1211,475 Z" fill="#fff" stroke="#111111" stroke-width="2" stroke-linecap="round"/>
+<polyline points="1209,465 1209,485" fill="none" stroke="#111111" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1209,475 1180,475" fill="none" stroke="#d62828" stroke-width="3" marker-end="url(#a_red)" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1224" y="452" font-size="12.5" fill="#111111" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">D1 1N5817</text>
+<text x="1224" y="502" font-size="12.5" fill="#d62828" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">5 V</text>
+<polyline points="1390,300 1390,380" fill="none" stroke="#a0541a" stroke-width="3" marker-end="url(#a_brn)" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1396" y="345" font-size="12.5" fill="#a0541a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">7.4 V</text>
+<polyline points="1510,205 1710,205 1710,380" fill="none" stroke="#a0541a" stroke-width="3" marker-end="url(#a_brn)" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1610" y="195" font-size="12.5" fill="#a0541a" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">7.4 V (VBAT)</text>
+<polyline points="1110,640 1110,665 1640,665 1640,570" fill="none" stroke="#1d5fd1" stroke-width="3" marker-end="url(#a_blu)" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1300" y="655" font-size="12.5" fill="#1d5fd1" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">PWM A/B/C + EN</text>
+<text x="1400" y="655" font-size="12.5" fill="#e07b00" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">(pin order: check)</text>
+<polyline points="1770,570 1770,700" fill="none" stroke="#111111" stroke-width="5" marker-end="url(#a_blk)" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1778" y="640" font-size="12.5" fill="#111111" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">phases</text>
+<polyline points="1590,795 1512,795" fill="none" stroke="#111111" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#a_blk)" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1550" y="770" font-size="12.5" fill="#111111" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">magnet</text>
+<text x="1550" y="786" font-size="12.5" fill="#111111" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">on shaft</text>
+<polyline points="1030,640 1030,795 1268,795" fill="none" stroke="#1b9a3a" stroke-width="3" marker-end="url(#a_grn)" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1030,640 L1025,652 L1035,652 Z" fill="#1b9a3a" stroke="#1b9a3a" stroke-width="1" stroke-linecap="round"/>
+<text x="1150" y="785" font-size="12.5" fill="#1b9a3a" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">I2C (SDA, SCL), 3.3 V</text>
+<rect x="10" y="985" width="1100" height="165" rx="6" fill="#fff" stroke="#999" stroke-width="1.2" />
+<text x="22" y="1005" font-size="13" fill="#222" font-weight="bold">Legend</text>
+<polyline points="24,1027 64,1027" fill="none" stroke="#d62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="74" y="1031" font-size="12" fill="#222">5 V nets</text>
+<polyline points="364,1027 404,1027" fill="none" stroke="#a0541a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="414" y="1031" font-size="12" fill="#222">VBAT 7.4 V</text>
+<polyline points="704,1027 744,1027" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="754" y="1031" font-size="12" fill="#222">motor phases / mechanical</text>
+<polyline points="24,1051 64,1051" fill="none" stroke="#1d5fd1" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="74" y="1055" font-size="12" fill="#222">digital signals</text>
+<polyline points="364,1051 404,1051" fill="none" stroke="#1b9a3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="414" y="1055" font-size="12" fill="#222">I2C</text>
+<polyline points="704,1051 744,1051" fill="none" stroke="#7b2cbf" stroke-width="3" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="754" y="1055" font-size="12" fill="#222">WiFi / ESP-NOW radio</text>
+<text x="24" y="1089" font-size="12.5" fill="#222" font-weight="bold">Two separate grounds (power bank side, LiPo side), not connected</text>
+<text x="24" y="1109" font-size="11" fill="#555">No wire between the two controllers; they talk by radio (ESP-NOW).  Diode symbol: triangle and bar, bar = cathode.</text>
+<text x="24" y="1133" font-size="12" fill="#e07b00" font-weight="bold">orange text = not verified against datasheets</text>
+</svg>

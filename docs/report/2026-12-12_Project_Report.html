@@ -101,7 +101,7 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 
 <tr><td><div class="thumb"><img src="img/ill_bank.svg" alt=""><em>photo missing</em></div></td>
 <td><b>battery VARTA 20000 (power bank)</b><br>BAT1</td>
-<td>Powers the LED ring and the 74AHCT125 over a USB-A cable (5 V)</td>
+<td>Powers ESP-LEDs, the SN74HCT14N and the LED ring over a USB-A cable (5 V, net 5V_BANK)</td>
 <td>Power bank about 1 A, so the firmware limits the LED current to 900 mA</td>
 <td>Shopping list</td>
 <td class="unk">Exact model, current per USB-A port and auto-off at low load are not known</td></tr>
@@ -121,11 +121,11 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <td class="risk">No reverse-polarity protection. The local PDF PO2851 is the D24V50F5 guide, not this part</td></tr>
 
 <tr><td><div class="thumb"><img src="img/ill_xiao.svg" alt=""><em>photo missing</em></div></td>
-<td><b>controller Seeed XIAO ESP32S3</b><br>U1 = ESP-motor; a second one is ESP-LEDs</td>
+<td><b>controller Seeed XIAO ESP32S3</b><br>U1 = ESP-motor, U6 = ESP-LEDs</td>
 <td>ESP-motor: drive signals, encoder, battery voltage. ESP-LEDs: WiFi access point, web page, LED data</td>
 <td>11 pins D0-D10, 3V3 pin gives up to 700 mA. The 5V pin is USB VBUS: an external 5 V source needs a diode</td>
 <td>Seeed wiki, ESP32-S3 datasheet (local PDF)</td>
-<td class="ok">Pin map verified. The diode risk is handled by D1</td></tr>
+<td class="ok">Pin map verified. The diode risk is handled by D1 (ESP-motor) and D2 (ESP-LEDs)</td></tr>
 
 <tr><td><div class="thumb"><img src="img/simplefocmini.jpg" alt="SimpleFOC Mini v2.3"></div></td>
 <td><b>motor driver SimpleFOC Mini v2.3 (DRV8316)</b><br>U4</td>
@@ -149,11 +149,11 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <td class="unk">Board pinout and pull-ups not checked. The photo shows only 3 wires (black, red, white)</td></tr>
 
 <tr><td><div class="thumb"><img src="img/ill_dip.svg" alt=""><em>photo missing</em></div></td>
-<td><b>level shifter 74AHCT125</b><br>U2</td>
-<td>Lifts the 3.3 V LED data signal to 5 V. Bernd's built board uses a SN74HCT14N instead (two inverters in series, not inverting overall)</td>
-<td>DIP-14, quad buffer. 1A to 1Y is used, the other three channels are unused with inputs tied to GND and OE tied to 5 V</td>
-<td>74xx125 pinout</td>
-<td class="ok">Pinout verified</td></tr>
+<td><b>level shifter SN74HCT14N</b><br>U2</td>
+<td>Lifts the 3.3 V LED data signal of ESP-LEDs to 5 V</td>
+<td>DIP-14, six Schmitt-trigger inverters. Two in series (1A to 1Y, then 2A to 2Y), so the signal is not inverted overall; input high from 2.0 V. Unused inputs 5, 9, 11, 13 to GND, outputs 6, 8, 10, 12 open. Replaces the 74AHCT125 of the first design (not available in DIP)</td>
+<td>TI SCLS225G, Bernd's build</td>
+<td class="ok">Built and working with the ring (2026-12-17)</td></tr>
 
 <tr><td><div class="thumb"><img src="img/ill_ring.svg" alt=""><em>photo missing</em></div></td>
 <td><b>LED ring WS2812B</b><br>LED1..LED38</td>
@@ -176,38 +176,46 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <td>Seeed wiki</td>
 <td class="unk">Added to the design on 2026-12-12. Not checked against the shopping list, value not checked</td></tr>
 
-<tr><td>-</td><td><b>capacitor 1000 &micro;F / 10 V</b><br>C1</td><td>Buffer at the LED ring input</td><td>Electrolytic, + to 5V_LED</td><td>Design</td><td class="unk">Design value, not checked against the ring current</td></tr>
-<tr><td>-</td><td><b>capacitor 100 nF</b><br>C2</td><td>Decoupling of the 74AHCT125 supply</td><td>Ceramic, VCC to GND</td><td>Design</td><td class="unk">Design value</td></tr>
+<tr><td>-</td>
+<td><b>Schottky diode 1N5819</b><br>D2</td>
+<td>Feeds the 5V pin of ESP-LEDs (U6) from the power bank and keeps USB-C from feeding the power bank while flashing (anode at the power bank, cathode at the XIAO)</td>
+<td>DO-41</td>
+<td>Bernd's build</td>
+<td class="ok">Built (2026-12-17)</td></tr>
+
+<tr><td>-</td><td><b>capacitor 1000 &micro;F / 10 V</b><br>C1</td><td>Buffer of the 5 V supply of the ring, on the board of ESP-LEDs</td><td>Electrolytic, + to 5V_BANK</td><td>Bernd's build</td><td class="ok">Built (2026-12-17)</td></tr>
+<tr><td>-</td><td><b>capacitor 100 nF</b><br>C2</td><td>Decoupling of the SN74HCT14N supply</td><td>Ceramic, pin 14 to pin 7</td><td>Bernd's build</td><td class="ok">Built (2026-12-17)</td></tr>
 <tr><td>-</td><td><b>capacitor 100 nF</b><br>C3</td><td>Filter on the battery-voltage signal VBAT_SENSE</td><td>Ceramic, VBAT_SENSE to GND</td><td>Design</td><td class="unk">Design value</td></tr>
-<tr><td>-</td><td><b>resistor 330 &Omega;</b><br>R1</td><td>In series with the LED data line, before LED1 DIN</td><td>Between 1Y of U2 and DIN of LED1</td><td>Design</td><td class="unk">Design value</td></tr>
+<tr><td>-</td><td><b>resistor 330 &Omega;</b><br>R1</td><td>In series with the LED data line, before LED1 DIN</td><td>Between 2Y (pin 4) of U2 and DIN of LED1</td><td>Bernd's build</td><td class="ok">Built (2026-12-17)</td></tr>
 <tr><td>-</td><td><b>switch SW1</b></td><td>Power switch in the + line of the LiPo</td><td>Model not chosen</td><td>Design</td><td class="unk">Model and current rating not chosen</td></tr>
 </table>
 <p class="fix">Pictures marked "photo missing" are drawings, not photos of the delivered part.</p>
 
 <h2>3. Circuit schematic</h2>
-<p class="fix">The schematic and the block diagram (section 4) are from 2026-12-12 and still show one controller. The drive part (LiPo, regulator, driver, motor, encoder) is still valid and is now ESP-motor. The LED part (power bank, level shifter, ring) now sits on ESP-LEDs as built by Bernd: data on D1 instead of D0, SN74HCT14N instead of the 74AHCT125, 38 LEDs; see his documentation in the Berndole-LED folder.</p>
-<p>Changes of 2026-12-12: D1 between the regulator and the XIAO 5V pin; the SHDN pin of U3 is verified; the header of U4 follows the SimpleFOC docs; the voltage divider R2/R3 is gone because VCC/11 of U4 already divides the supply (8.4 V gives 0.76 V).</p>
-<div class="wide"><img src="../wiring/2026-12-12_schematic.svg" alt="Circuit schematic"></div>
-<h3>Nets</h3>
+<p>Redrawn on 2026-12-17 for the two controllers. The frame <b>ESP-LEDs</b> shows Bernd's control box: power bank, D2, C1, SN74HCT14N, R1 and the ring. The frame <b>ESP-motor</b> shows the drive part as designed on 2026-12-12 (D1 between the regulator and the XIAO 5V pin, SHDN of U3 open, header of U4 as in the SimpleFOC docs, battery voltage from VCC/11 of U4). The two parts share no wire and no ground; they talk by radio.</p>
+<div class="wide"><img src="../wiring/2026-12-17_schematic.svg" alt="Circuit schematic, two controllers"></div>
+<h3 style="break-before:page">Nets</h3>
 <table>
-<tr><th>Net</th><th>Connects</th><th>Voltage</th></tr>
-<tr><td>5V_LED</td><td>BAT1 +, U2 VCC and OE pins 4, 10, 13, C1, C2, 5 V pins of LED1..LED36</td><td>5 V</td></tr>
-<tr><td>VBAT</td><td>BAT2 + through SW1, U3 VIN, U4 + terminal</td><td>6.0-8.4 V</td></tr>
+<tr><th>Board</th><th>Net</th><th>Connects</th><th>Voltage</th></tr>
+<tr><td rowspan="5">ESP-LEDs</td><td>5V_BANK</td><td>BAT1 + (USB-A VBUS), C1 +, U2 pin 14, C2, 5 V pins of LED1..LED38 (red wire), D2 anode</td><td>5 V</td></tr>
+<tr><td>5V_XIAO</td><td>D2 cathode, U6 5V pin</td><td>5 V minus the diode drop</td></tr>
+<tr><td>LED_DATA_3V3</td><td>U6 D1, U2 pin 1 (1A); U2 pin 2 (1Y) bridged to pin 3 (2A)</td><td>3.3 V logic</td></tr>
+<tr><td>LED data 5 V</td><td>U2 pin 4 (2Y), R1, DIN of LED1 (green wire), then LED to LED</td><td>5 V logic</td></tr>
+<tr><td>GND_LED</td><td>BAT1 -, U6, U2 pin 7 and inputs 5, 9, 11, 13, C1, C2, ring GND (white wire)</td><td>0 V</td></tr>
+<tr><td rowspan="9">ESP-motor</td><td>VBAT</td><td>BAT2 + through SW1, U3 VIN, U4 + terminal</td><td>6.0-8.4 V</td></tr>
 <tr><td>5V_REG</td><td>U3 VOUT, D1 anode</td><td>5 V</td></tr>
 <tr><td>5V_CTRL</td><td>D1 cathode, U1 5V pin</td><td>5 V minus the diode drop</td></tr>
 <tr><td>3V3</td><td>U1 3V3 (output), U5 VCC, optional pull-ups R4/R5 (4.7 k&Omega;)</td><td>3.3 V</td></tr>
-<tr><td>LED_DATA_3V3</td><td>U1 D0, U2 1A</td><td>3.3 V logic</td></tr>
-<tr><td>LED data 5 V</td><td>U2 1Y, R1, DIN of LED1, then LED to LED</td><td>5 V logic</td></tr>
 <tr><td>PWM_A, PWM_B, PWM_C</td><td>U1 D1, D3, D8 to U4 IN1, IN2, IN3</td><td>3.3 V logic</td></tr>
 <tr><td>DRV_EN</td><td>U1 D9, U4 EN</td><td>3.3 V logic</td></tr>
 <tr><td>I2C_SDA, I2C_SCL</td><td>U1 D4, D5 to U5 SDA, SCL</td><td>3.3 V logic</td></tr>
-<tr><td>VBAT_SENSE</td><td>U4 VCC/11, U1 D10, C3 to GND</td><td>up to 0.76 V</td></tr>
-<tr><td>M1, M2, M3</td><td>U4 motor terminals to the three phases of the motor HT2205 gimbal</td><td>motor drive</td></tr>
-<tr><td>GND</td><td>BAT1 -, BAT2 -, all grounds, tied together at one star point</td><td>0 V</td></tr>
+<tr><td>VBAT_SENSE</td><td>U4 VCC/11, U1 D10, C3 to GND_MOT</td><td>up to 0.76 V</td></tr>
+<tr><td>GND_MOT</td><td>BAT2 -, U1, U3, U4, U5, C3, motor return</td><td>0 V</td></tr>
 </table>
+<p class="fix">GND_LED and GND_MOT are not connected. M1, M2, M3 run from the U4 motor terminals to the three phases of the motor HT2205.</p>
 
 <h2>4. Block diagram with photos</h2>
-<div class="wide"><img src="../wiring/2026-12-12_block_diagram_photos.svg" alt="Block diagram with photos"></div>
+<div class="wide"><img src="../wiring/2026-12-17_block_diagram_photos.svg" alt="Block diagram with photos, two controllers"></div>
 <p class="fix">Blocks with a grey "photo missing" tag show a drawing.</p>
 
 <h2>5. Pin assignment of the two controllers Seeed XIAO ESP32S3</h2>
