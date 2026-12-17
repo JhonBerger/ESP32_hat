@@ -54,7 +54,13 @@ button.on { background: #2e7d32; }
 #camper { position: absolute; width: 46px; height: 26px; pointer-events: none; z-index: 2; transform-origin: center; }
 #camper svg { display: block; width: 46px; height: 26px; }
 
-.cfg { margin-top: 6px; border-top: 1px solid #2a2f3a; padding-top: 4px; }
+.lrow { display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: end; }
+.lrow input[type=color] { width: 48px; }
+.sl { display: flex; flex-direction: column; min-width: 0; }
+.sl span.small { font-size: 0.7em; line-height: 1; margin-bottom: -4px; }
+.sl span.small b { color: #ddd; font-weight: normal; }
+.sl input[type=range] { height: 32px; }
+.cfg { padding: 4px 8px; }
 .cfg summary { color: #aaa; font-size: 0.8em; cursor: pointer; padding: 4px 0; }
 .cfg .crow { justify-content: space-between; }
 .cfg .crow span.small { width: auto; text-align: left; }
