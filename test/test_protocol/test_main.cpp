@@ -1,4 +1,4 @@
-﻿#include <stdio.h>
+#include <stdio.h>
 #include <unity.h>
 #include <string.h>
 #include "config.h"
@@ -71,6 +71,9 @@ void test_reject_bad_input() {
   TEST_ASSERT_FALSE(parse("{\"t\":\"fly\"}", c));
   TEST_ASSERT_FALSE(parse("{}", c));
   TEST_ASSERT_FALSE(parse("{\"t\":\"light\",\"mode\":\"disco\"}", c));
+  TEST_ASSERT_TRUE(parse("{\"t\":\"light\",\"mode\":\"off\"}", c));
+  TEST_ASSERT_EQUAL(LightMode::Off, c.mode);
+  TEST_ASSERT_EQUAL_STRING("off", light_mode_name(LightMode::Off));
 }
 
 void test_hex_color_roundtrip() {

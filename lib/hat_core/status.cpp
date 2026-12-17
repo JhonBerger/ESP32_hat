@@ -16,6 +16,7 @@ size_t encode_status(const HatState& s, const DriveStatus& d, bool with_pixels,
   light["color"] = hex;  // copied into the document
   light["bri"] = s.light.bri;
   light["speed"] = s.light.speed;
+  light["dir"] = s.light.chase_dir < 0 ? -1 : 1;
   if (with_pixels) {
     JsonArray px = doc["pixels"].to<JsonArray>();
     for (int i = 0; i < LED_COUNT; i++) {

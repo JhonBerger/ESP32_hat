@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Niklas PhD hat: project overview (2026-12-12)</title>
+<title>Niklas PhD hat: project overview (2026-12-17)</title>
 <style>
 :root{--ok:#d9f2de;--okb:#1b9a3a;--unk:#ffe8c7;--unkb:#e07b00;--risk:#fbd5d5;--riskb:#d62828;--dec:#fff6bf;--decb:#c9a400;--grey:#777}
 *{box-sizing:border-box}
@@ -22,9 +22,17 @@ td.unk{background:var(--unk);border-left:5px solid var(--unkb)}
 td.risk{background:var(--risk);border-left:5px solid var(--riskb)}
 .legend span{display:inline-block;padding:2px 9px;margin-right:8px;border-radius:3px;font-size:.85rem}
 .l-ok{background:var(--ok)}.l-unk{background:var(--unk)}.l-risk{background:var(--risk)}.l-dec{background:var(--dec)}
-.renders{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
-.renders figure{margin:0;flex:0 1 auto}
-.renders img{height:200px;width:auto;max-width:100%;border:1px solid #ccc;border-radius:4px}
+.renders{display:grid;grid-template-columns:1fr .7fr;gap:10px;margin:.8em 0;break-inside:avoid}
+.renders figure{margin:0}
+.renders img{display:block;width:100%;height:auto;border:1px solid #ccc;border-radius:4px}
+.renders .tall{grid-column:2;grid-row:1 / span 2}
+.renders .tall img{height:calc(100% - 1.3em);object-fit:contain;background:#f6f6f6}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:.8em 0;font-size:.88rem;break-inside:avoid}
+.flow .box{border:2px solid #1565c0;background:#e8f1fb;border-radius:6px;padding:6px 10px;text-align:center;min-width:120px}
+.flow .box small{display:block;color:#555}
+.flow .arr{color:#1565c0;text-align:center;font-size:.8rem;line-height:1.1}
+.flow .arr b{display:block;font-size:1.4rem}
+.dec{background:var(--ok);border-left:6px solid var(--okb);border-radius:3px;padding:6px 12px;margin:10px 0}
 figcaption{font-size:.8rem;color:var(--grey)}
 .thumb{position:relative;width:96px}
 .thumb img{width:96px;height:auto;display:block;border:1px solid #ddd;border-radius:3px;background:#fff}
@@ -39,7 +47,7 @@ li.risk{background:var(--risk);border-color:var(--riskb)}
 .opt h3{margin-top:.3em}
 code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 .fix{font-size:.85rem;color:#444}
-@media (max-width:640px){main{padding:10px}table{font-size:.8rem}h1{font-size:1.4rem}}
+@media (max-width:640px){main{padding:10px}.renders{grid-template-columns:1fr}.renders .tall{grid-column:1;grid-row:auto}.renders .tall img{height:auto}table{font-size:.8rem}h1{font-size:1.4rem}}
 @media print{main{max-width:none;padding:0}.wide{overflow:visible;border:0}.wide img{min-width:0}a{color:#222;text-decoration:none}h2{margin-top:1.2em}}
 @page{size:A4;margin:12mm}
 </style>
@@ -47,23 +55,44 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <body>
 <main>
 <h1>Niklas PhD hat: project overview</h1>
-<p class="sub">Status of 2026-12-12. Hardware facts: <code>docs/claude/2026-12-12_hardware_facts.md</code>. Design: <code>docs/claude/2026-12-12-design.md</code>.</p>
+<p class="sub">Status of 2026-12-17 (first version 2026-12-12). Hardware facts: <code>docs/claude/2026-12-12_hardware_facts.md</code>. Design: <code>docs/claude/2026-12-12-design.md</code>.</p>
 
 <h2>1. Project at a glance</h2>
-<p>The hat is a gift for Niklas Monzen's PhD. A motor in the hat centre turns an arm with a magnet, and the magnet pulls a toy camper with a boat trailer around a track. An LED ring (WS2812B) runs under the hat plate.</p>
-<table>
-<tr><th>Who</th><th>What</th></tr>
-<tr><td>Jhonattan</td><td>Phone page and the communication firmware on the controller</td></tr>
-<tr><td>Pascal Seitter</td><td>Drive and FOC control of the motor</td></tr>
-<tr><td>Bernd</td><td>LED ring hardware</td></tr>
-<tr><td>Thomas Sageder</td><td>Shopping list</td></tr>
-</table>
-<p>Control: the controller (Seeed XIAO ESP32S3) opens its own WiFi network <b>ESP-NM</b>. A phone joins it and opens the page at <b>192.168.4.1</b> in any browser (iPhone and Android, nothing to install). The page controls the lights (colour, brightness, effects, single LEDs) and the car (start/stop, speed, direction, stop button). The car stops by itself if no phone message arrives for 2 s.</p>
+<p>The hat is a gift for Niklas Monzen's PhD. A motor in the centre of the hat turns an arm with a magnet under the hat plate, and the magnet pulls a toy camper with a boat trailer around a track on top of the plate. A ring of 38 RGB LEDs (WS2812B) is glued around the upper edge of the crown, just under the plate. Everything is controlled from a phone: no app, no internet, any browser.</p>
 <div class="renders">
 <figure><img src="img/hat1.jpg" alt="Render of the hat, view 1"><figcaption>Render hat1</figcaption></figure>
 <figure><img src="img/hat2.jpg" alt="Render of the hat, view 2"><figcaption>Render hat2</figcaption></figure>
-<figure><img src="img/hat3.jpg" alt="Render of the hat, view 3"><figcaption>Render hat3</figcaption></figure>
+<figure class="tall"><img src="img/hat3.jpg" alt="Render of the hat, view 3"><figcaption>Render hat3</figcaption></figure>
 </div>
+
+<h3>Two controllers</h3>
+<p>Since 2026-12-17 the hat has two controllers of the same type (Seeed XIAO ESP32S3). The LED part and the drive part have their own power source and their own board, and they talk by radio, so no wire runs between them.</p>
+<div class="flow">
+<div class="box"><b>Phone</b><small>browser, page 192.168.4.1</small></div>
+<div class="arr"><b>&rarr;</b>WiFi ESP-NM</div>
+<div class="box"><b>ESP-LEDs</b><small>page, LED ring</small></div>
+<div class="arr"><b>&rarr;</b>ESP-NOW<br>commands</div>
+<div class="box"><b>ESP-motor</b><small>FOC drive</small></div>
+<div class="arr"><b>&rarr;</b>3 phases</div>
+<div class="box"><b>Motor HT2205</b><small>arm with magnet, camper</small></div>
+</div>
+<table>
+<tr><th>Board</th><th>Where</th><th>Power</th><th>What it does</th></tr>
+<tr><td><b>ESP-LEDs</b></td><td>Printed control box under the hat plate, next to the power bank (built by Bernd)</td><td>Power bank VARTA 20000 over USB-A</td><td>Opens the WiFi network <b>ESP-NM</b>, serves the phone page, drives the LED ring (data pin D1 through a SN74HCT14N, current limit 900 mA) and forwards the drive commands to ESP-motor</td></tr>
+<tr><td><b>ESP-motor</b></td><td>Base, next to the motor driver (as in the schematic, section 3)</td><td>LiPo 2S through the 5 V regulator</td><td>Runs the FOC speed control of Pascal with the motor driver SimpleFOC Mini, the motor HT2205 and the encoder AS5600, and reports speed and battery voltage back</td></tr>
+</table>
+<p><b>Using it.</b> The phone joins the WiFi network ESP-NM (password <code>NiklasPhD2026</code>); the page opens by itself in a sign-in window, or at <b>http://192.168.4.1</b>. The page sets the lights (colour, brightness, effects Solid, Chase, Rainbow, Pulse, Custom and Off, single LEDs by tapping the ring preview; the Chase light runs in the direction of the car and turns around with it) and the car (start/stop, direction, speed up to 6 rad/s, a 3 s turbo at double speed).</p>
+<p><b>Link between the boards.</b> ESP-NOW is a short radio message of the ESP32 that uses the WiFi radio. It runs on the same channel as the network ESP-NM (channel 1), needs no pairing and arrives in about 1 ms. ESP-LEDs sends the drive command every 100 ms and at every change; ESP-motor answers every 200 ms with set speed, measured speed and battery voltage. If ESP-motor does not answer, the page shows "Motor not connected".</p>
+<p><b>Safety.</b> The car stops by itself when the phone is silent for 2 s (checked by ESP-LEDs) and when no command from ESP-LEDs arrives for 0.5 s (checked by ESP-motor), for example when the power bank switches off.</p>
+
+<h3>Who does what</h3>
+<table>
+<tr><th>Who</th><th>What</th></tr>
+<tr><td>Jhonattan</td><td>Phone page and the firmware of both controllers (WiFi, LED effects, radio link)</td></tr>
+<tr><td>Pascal Seitter</td><td>Drive and FOC control of the motor on ESP-motor; hat CAD</td></tr>
+<tr><td>Bernd</td><td>LED ring hardware: ring, control box, board of ESP-LEDs, power bank</td></tr>
+<tr><td>Thomas Sageder</td><td>Shopping list</td></tr>
+</table>
 
 <h2>2. Parts list</h2>
 <p class="legend">Status: <span class="l-ok">verified</span><span class="l-unk">not verified / unknown</span><span class="l-risk">conflict or risk</span></p>
@@ -92,8 +121,8 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <td class="risk">No reverse-polarity protection. The local PDF PO2851 is the D24V50F5 guide, not this part</td></tr>
 
 <tr><td><div class="thumb"><img src="img/ill_xiao.svg" alt=""><em>photo missing</em></div></td>
-<td><b>controller Seeed XIAO ESP32S3</b><br>U1</td>
-<td>WiFi access point, web page, LED data, drive signals</td>
+<td><b>controller Seeed XIAO ESP32S3</b><br>U1 = ESP-motor; a second one is ESP-LEDs</td>
+<td>ESP-motor: drive signals, encoder, battery voltage. ESP-LEDs: WiFi access point, web page, LED data</td>
 <td>11 pins D0-D10, 3V3 pin gives up to 700 mA. The 5V pin is USB VBUS: an external 5 V source needs a diode</td>
 <td>Seeed wiki, ESP32-S3 datasheet (local PDF)</td>
 <td class="ok">Pin map verified. The diode risk is handled by D1</td></tr>
@@ -121,17 +150,17 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 
 <tr><td><div class="thumb"><img src="img/ill_dip.svg" alt=""><em>photo missing</em></div></td>
 <td><b>level shifter 74AHCT125</b><br>U2</td>
-<td>Lifts the 3.3 V LED data signal to 5 V</td>
+<td>Lifts the 3.3 V LED data signal to 5 V. Bernd's built board uses a SN74HCT14N instead (two inverters in series, not inverting overall)</td>
 <td>DIP-14, quad buffer. 1A to 1Y is used, the other three channels are unused with inputs tied to GND and OE tied to 5 V</td>
 <td>74xx125 pinout</td>
 <td class="ok">Pinout verified</td></tr>
 
 <tr><td><div class="thumb"><img src="img/ill_ring.svg" alt=""><em>photo missing</em></div></td>
-<td><b>LED ring WS2812B</b><br>LED1..LED36</td>
-<td>Light effects under the hat plate</td>
-<td>5 V, one data line, LEDs in series. Set in firmware as <code>LED_COUNT</code></td>
-<td>Bernd, render</td>
-<td class="unk">36 LEDs (Bernd) or 38 (render)</td></tr>
+<td><b>LED ring WS2812B</b><br>LED1..LED38</td>
+<td>Light effects on the crown, under the hat plate</td>
+<td>5 V, 60 LEDs/m, one data line, LEDs in series. Set in firmware as <code>LED_COUNT</code> = 38</td>
+<td>Bernd (built ring)</td>
+<td class="ok">38 LEDs, lit with the firmware on 2026-12-17</td></tr>
 
 <tr><td><div class="thumb"><img src="img/ill_phone.svg" alt=""><em>photo missing</em></div></td>
 <td><b>phone (browser)</b></td>
@@ -156,6 +185,7 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <p class="fix">Pictures marked "photo missing" are drawings, not photos of the delivered part.</p>
 
 <h2>3. Circuit schematic</h2>
+<p class="fix">The schematic and the block diagram (section 4) are from 2026-12-12 and still show one controller. The drive part (LiPo, regulator, driver, motor, encoder) is still valid and is now ESP-motor. The LED part (power bank, level shifter, ring) now sits on ESP-LEDs as built by Bernd: data on D1 instead of D0, SN74HCT14N instead of the 74AHCT125, 38 LEDs; see his documentation in the Berndole-LED folder.</p>
 <p>Changes of 2026-12-12: D1 between the regulator and the XIAO 5V pin; the SHDN pin of U3 is verified; the header of U4 follows the SimpleFOC docs; the voltage divider R2/R3 is gone because VCC/11 of U4 already divides the supply (8.4 V gives 0.76 V).</p>
 <div class="wide"><img src="../wiring/2026-12-12_schematic.svg" alt="Circuit schematic"></div>
 <h3>Nets</h3>
@@ -180,10 +210,18 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <div class="wide"><img src="../wiring/2026-12-12_block_diagram_photos.svg" alt="Block diagram with photos"></div>
 <p class="fix">Blocks with a grey "photo missing" tag show a drawing.</p>
 
-<h2>5. Pin assignment of the controller Seeed XIAO ESP32S3</h2>
+<h2>5. Pin assignment of the two controllers Seeed XIAO ESP32S3</h2>
+<h3>ESP-LEDs</h3>
 <table>
 <tr><th>D pin</th><th>GPIO</th><th>Function</th><th>Connected to</th><th>Note</th></tr>
-<tr><td>D0</td><td>1</td><td>LED data (3.3 V)</td><td>U2 1A</td><td>Pin map checked against the Seeed wiki. Bernd may still change it</td></tr>
+<tr><td>D1</td><td>2</td><td>LED data (3.3 V)</td><td>SN74HCT14N pin 1, out of pin 4 through 330 &Omega; to DIN</td><td>As built by Bernd</td></tr>
+<tr><td>5V</td><td>-</td><td>5 V in</td><td>Power bank through the Schottky diode 1N5819</td><td>The diode keeps USB-C from feeding the power bank while flashing</td></tr>
+<tr><td>GND</td><td>-</td><td>ground</td><td>power bank, ring</td><td></td></tr>
+</table>
+<h3>ESP-motor</h3>
+<table>
+<tr><th>D pin</th><th>GPIO</th><th>Function</th><th>Connected to</th><th>Note</th></tr>
+<tr><td>D0</td><td>1</td><td>free</td><td>-</td><td>Was the LED data in the one-controller design</td></tr>
 <tr><td>D1</td><td>2</td><td>PWM_A</td><td>U4 IN1</td><td></td></tr>
 <tr><td>D2</td><td>3</td><td>not used</td><td>-</td><td>Strapping pin, avoided on purpose</td></tr>
 <tr><td>D3</td><td>4</td><td>PWM_B</td><td>U4 IN2</td><td></td></tr>
@@ -194,6 +232,7 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <tr><td>D8</td><td>7</td><td>PWM_C</td><td>U4 IN3</td><td></td></tr>
 <tr><td>D9</td><td>8</td><td>DRV_EN</td><td>U4 EN</td><td>Enable polarity of the driver not verified, active high assumed</td></tr>
 <tr><td>D10</td><td>9</td><td>VBAT_SENSE</td><td>U4 VCC/11</td><td>On ADC1 (GPIO1..GPIO10)</td></tr>
+<tr><td>-</td><td>21</td><td>link LED</td><td>on-board user LED</td><td>On while commands from ESP-LEDs arrive</td></tr>
 <tr><td>5V</td><td>-</td><td>5 V in</td><td>D1 cathode</td><td>Also USB VBUS</td></tr>
 <tr><td>3V3</td><td>-</td><td>3.3 V out</td><td>U5 VCC</td><td>Up to 700 mA</td></tr>
 <tr><td>GND</td><td>-</td><td>ground</td><td>star point</td><td></td></tr>
@@ -210,43 +249,40 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <li class="unk"><b>Motor HT2205 data.</b> KV, pole pairs, phase resistance, rated voltage and current are unknown. Resolves with: ask Pascal, or measure the phase resistance.</li>
 <li class="unk"><b>Encoder AS5600 pinout and pull-ups.</b> Resolves with: the delivered board. R4 and R5 (4.7 k&Omega;) are optional in the schematic.</li>
 <li class="unk"><b>LiPo size and weight.</b> The Amazon page did not load. Resolves with: the delivered battery or the product page.</li>
-<li class="unk"><b>Power bank.</b> Exact model, current per USB-A port and auto-off at low load. Resolves with: the label on the device, a test with the LED ring at low brightness.</li>
-<li class="unk"><b>LED count.</b> 36 (Bernd) or 38 (render). Resolves with: ask Bernd, then set <code>LED_COUNT</code>.</li>
+<li class="risk"><b>Power bank auto-off.</b> The VARTA 20000 has a load detection ("Power on Demand") and no documented always-on mode. On 2026-12-17 it switched off when the USB-C cable to the PC was pulled. If it switches off, ESP-LEDs loses power too and cannot wake it; only the button or replugging can. Resolves with: a 10 min test with the ring off and no PC cable; if it fails, a keep-alive load in the firmware (dim standby LEDs or a short pulse).</li>
 <li class="unk"><b>Driver header, physical pin order.</b> The order of the docs table is used, the order on the board is not confirmed. Resolves with: the board photo and the silkscreen.</li>
 <li class="unk"><b>Driver enable polarity and logic level.</b> Active high and 3.3 V logic are assumed. Resolves with: the DRV8316 datasheet or a first test.</li>
 <li class="unk"><b>Driver continuous current.</b> Only the 8 A peak is known. Resolves with: the DRV8316 datasheet, then compare with the motor current.</li>
 </ul>
 
 <h2>7. Options to decide</h2>
-<div class="opt"><h3>(a) Where the controller sits</h3>
-<p>Top box (next to the LED ring and the power bank) or base (next to the driver).<br>Recommendation: <b>base</b>. The PWM and I2C wires to the driver and the encoder stay short, and the regulator is there too. Only the LED data wire (3.3 V into the level shifter) gets longer.</p></div>
-<div class="opt"><h3>(b) What powers the controller</h3>
-<p>LiPo through the regulator (as drawn) or the power bank.<br>LiPo: the controller runs as long as the LiPo lasts, and the power bank only carries the LEDs. The regulator has no reverse protection.<br>Power bank: one source less and no regulator, but many power banks switch off at low load, and the controller draws little.<br>The schematic currently uses the LiPo.</p></div>
+<div class="dec"><h3>(a) Where the controller sits and (b) what powers it: decided 2026-12-17</h3>
+<p>Both are answered by the two-controller design (section 1): ESP-LEDs sits in the control box under the hat plate and runs from the power bank; ESP-motor sits in the base next to the driver and runs from the LiPo through the regulator. The drive wires stay short, and the LED part keeps Bernd's build unchanged.</p></div>
 <div class="opt"><h3>(c) Car control mode</h3>
 <p>Speed slider (the page sets a speed and a direction) or preset positions with the encoder (the car goes to a stored place on the track).<br>The slider needs only <code>drive_set_speed()</code>. Presets need the encoder to work reliably and a position loop from Pascal.</p></div>
 
 <h2 style="break-before:page">8. Phone control page</h2>
-<p>The phone joins the WiFi network <b>ESP-NM</b> of the controller (Seeed XIAO ESP32S3). Android and iPhone then open the page by themselves in a sign-in window. If they do not, type http://192.168.4.1 in the browser. Screenshots taken on 2026-12-12 with an Android phone. The orange numbers match the table below.</p>
+<p>The phone joins the WiFi network <b>ESP-NM</b> of ESP-LEDs. Android and iPhone then open the page by themselves in a sign-in window. If they do not, type http://192.168.4.1 in the browser. Screenshots taken on 2026-12-12 with an Android phone; the layout has changed since (see the note under the table). The orange numbers match the table below.</p>
 <figure style="margin:0"><img src="img/2026-12-12_phone_page.jpg" alt="Phone control page, top and bottom half" style="width:100%;max-width:760px;border:1px solid #ccc;border-radius:4px"></figure>
 <table>
 <tr><th>#</th><th>Control</th><th>What it does</th><th>Path to the hardware</th></tr>
-<tr><td>1</td><td>Sign-in window "In ESP-NM anmelden"</td><td>Opens the page after joining the WiFi</td><td>WiFi access point of the controller XIAO ESP32S3, address 192.168.4.1</td></tr>
-<tr><td>2</td><td>LED ring (36 dots)</td><td>Tap a dot to paint one LED with the chosen colour (mode Custom)</td><td>LED ring WS2812B, data from pin D0 through the level shifter 74AHCT125</td></tr>
-<tr><td>3</td><td>Colour</td><td>Colour of the Solid, Chase and Pulse effects and of painted dots</td><td>LED ring, pin D0</td></tr>
+<tr><td>1</td><td>Sign-in window "In ESP-NM anmelden"</td><td>Opens the page after joining the WiFi</td><td>WiFi access point of ESP-LEDs, address 192.168.4.1</td></tr>
+<tr><td>2</td><td>LED ring (38 dots)</td><td>Live preview of the ring; tap a dot to paint one LED with the chosen colour (mode Custom)</td><td>LED ring WS2812B, data from pin D1 of ESP-LEDs through the SN74HCT14N</td></tr>
+<tr><td>3</td><td>Colour</td><td>Colour of the Solid, Chase and Pulse effects and of painted dots</td><td>LED ring</td></tr>
 <tr><td>4</td><td>Brightness 0 to 255</td><td>Brightness of the whole ring</td><td>LED ring; the firmware caps the current at 900 mA</td></tr>
-<tr><td>5</td><td>Solid, Chase, Rainbow, Pulse, Custom</td><td>Light effect</td><td>LED ring, pin D0</td></tr>
-<tr><td>6</td><td>Effect speed 1 to 10</td><td>How fast Chase, Rainbow and Pulse move</td><td>LED ring, pin D0</td></tr>
-<tr><td>7</td><td>Drive on / Drive off</td><td>Switches the motor on or off</td><td>Enable pin EN of the motor driver SimpleFOC Mini, pin D9</td></tr>
+<tr><td>5</td><td>Solid, Chase, Rainbow, Pulse, Custom, Off</td><td>Light effect; Chase runs in the direction of the car, Off switches all LEDs dark</td><td>LED ring</td></tr>
+<tr><td>6</td><td>Effect speed 1 to 10</td><td>How fast Chase, Rainbow and Pulse move</td><td>LED ring</td></tr>
+<tr><td>7</td><td>Drive on / Drive off</td><td>Switches the motor on or off</td><td>Over ESP-NOW to ESP-motor, then enable pin EN of the motor driver SimpleFOC Mini, pin D9</td></tr>
 <tr><td>8</td><td>Forward / Reverse</td><td>Direction of the camper on the track</td><td>Sign of the target speed of the motor control</td></tr>
-<tr><td>9</td><td>Speed 0 to 6 rad/s</td><td>Target speed of the magnet arm</td><td>Motor control (Pascal), phase PWM on D1, D3, D8 to IN1, IN2, IN3 of the motor driver, then motor HT2205</td></tr>
-<tr><td>10</td><td>Set / Actual</td><td>Set = target sent by the phone; Actual = measured speed</td><td>Actual comes from the encoder AS5600. Today a simulated drive answers, so Actual is 0 while the drive is off</td></tr>
-<tr><td>11</td><td>Battery</td><td>Battery voltage</td><td>Pin VCC/11 of the motor driver to pin D10. Shows "-" because nothing is wired yet</td></tr>
-<tr><td>12</td><td>STOP</td><td>Stops the motor at once (drive off, speed 0)</td><td>Same as 7. The motor also stops by itself 2 s after the last message from the phone</td></tr>
+<tr><td>9</td><td>Speed 0 to 6 rad/s</td><td>Target speed of the magnet arm</td><td>Over ESP-NOW to ESP-motor: motor control (Pascal), phase PWM on D1, D3, D8 to IN1, IN2, IN3 of the motor driver, then motor HT2205</td></tr>
+<tr><td>10</td><td>Set / Actual</td><td>Set = target sent by the phone; Actual = measured speed</td><td>Actual comes from the encoder AS5600. Until Pascal's drive is in, a simulated drive on ESP-motor answers</td></tr>
+<tr><td>11</td><td>Battery</td><td>Battery voltage</td><td>Pin VCC/11 of the motor driver to pin D10 of ESP-motor. Shows "Motor not connected" while ESP-motor does not answer</td></tr>
+<tr><td>12</td><td>STOP</td><td>Stops the motor at once (drive off, speed 0)</td><td>Same as 7. The motor also stops by itself 2 s after the last message from the phone, or 0.5 s after the last command from ESP-LEDs</td></tr>
 </table>
-<p class="fix">Known issue: the ring preview (2) shows only painted dots. In the Solid, Chase, Rainbow and Pulse modes it stays black although the real ring lights up.</p>
+<p class="fix">Changed after the screenshots: the drive controls are icons (reverse, one play/pause button instead of Drive on and STOP, forward, turbo); the speed slider sits to the right of the two displays &omega;<sub>ref</sub> and &omega;; the Off button was added; the ring preview now shows every effect, not only painted dots.</p>
 
 <h2>9. Software status</h2>
-<p>Firmware glue and the phone page are done (commits 2c01249 and 681895c). Jhonattan tested the phone page on 2026-12-12 and it passed. Not tested yet: the LED ring output, the 900 mA limit, and the drive with the real motor (Pascal). Plan and steps: <a href="../claude/2026-12-12-plan.md">docs/claude/2026-12-12-plan.md</a>.</p>
+<p>Firmware of both controllers and the phone page are written; 53 host tests pass (repository ESP32_hat). On 2026-12-17 ESP-LEDs was flashed on Bernd's board and the ring lit with the Rainbow effect. Not tested yet: the radio link with a real ESP-motor, the 900 mA limit, the power bank with the ring off, and the drive with the real motor (Pascal). Build and flash steps: README of the repository.</p>
 </main>
 </body>
 </html>

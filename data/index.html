@@ -32,10 +32,10 @@
   <div class="lcds">
     <div class="lcd"><label>&omega;<sub>ref</sub>, rad/s</label><b id="dset">-</b></div>
     <div class="lcd"><label>&omega;, rad/s</label><b id="dact">-</b></div>
-  </div>
-  <div class="crow">
-    <input type="range" id="dsp" min="0" max="6" step="0.1" value="0" aria-label="Speed">
-    <span id="dspv" class="small">0.0</span>
+    <div class="dctl">
+      <input type="range" id="dsp" min="0" max="6" step="0.1" value="0" aria-label="Speed">
+      <span id="dspv" class="small">0.0</span>
+    </div>
   </div>
 </section>
 
@@ -52,6 +52,7 @@
     <button data-mode="rainbow">Rainbow</button>
     <button data-mode="pulse">Pulse</button>
     <button data-mode="custom">Custom</button>
+    <button data-mode="off">Off</button>
   </div>
   <div class="crow">
     <span class="small">Speed</span>

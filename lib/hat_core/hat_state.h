@@ -8,6 +8,11 @@ struct LightState {
   uint8_t bri;
   uint8_t speed;
   Rgb pixels[LED_COUNT];
+  // Chase position, re-anchored when the direction or the speed changes so the
+  // light turns around where it is: pos = p0 + dir * (now - t0) * speed, in 1/100 LED.
+  int8_t chase_dir;   // -1 = reverse, anything else = forward
+  uint32_t chase_t0;
+  int32_t chase_p0;
 };
 
 struct DriveTarget {
@@ -30,5 +35,8 @@ void state_apply(HatState& s, const Command& c, uint32_t now_ms);
 bool state_watchdog(HatState& s, uint32_t now_ms);
 // True while turbo runs (wrap-safe).
 bool state_turbo_active(const HatState& s, uint32_t now_ms);
+// Chase follows the car: direction = sign of drive.speed times CHASE_DIR_SIGN,
+// kept while the speed is 0. Call on every loop pass.
+void state_follow_drive(HatState& s, uint32_t now_ms);
 // Speed to command: drive.speed, times TURBO_FACTOR during turbo, clamped to +-DRIVE_MAX_RAD_S.
 float state_drive_target(const HatState& s, uint32_t now_ms);

@@ -1,10 +1,20 @@
 #include "hat_state.h"
 
+#include "effects.h"
+
+static void chase_anchor(LightState& l, uint32_t now_ms) {
+  l.chase_p0 = effects_chase_pos(l, now_ms, LED_COUNT);
+  l.chase_t0 = now_ms;
+}
+
 void state_init(HatState& s) {
   s.light.mode = LightMode::Rainbow;
   s.light.color = {255, 140, 0};
   s.light.bri = 80;
   s.light.speed = 5;
+  s.light.chase_dir = 1;
+  s.light.chase_t0 = 0;
+  s.light.chase_p0 = 0;
   for (int i = 0; i < LED_COUNT; i++) s.light.pixels[i] = {0, 0, 0};
   s.drive = {false, 0.0f};
   s.last_rx_ms = 0;
@@ -19,7 +29,10 @@ void state_apply(HatState& s, const Command& c, uint32_t now_ms) {
       if (c.has_mode) s.light.mode = c.mode;
       if (c.has_color) s.light.color = c.color;
       if (c.has_bri) s.light.bri = c.bri;
-      if (c.has_speed) s.light.speed = c.speed;
+      if (c.has_speed && c.speed != s.light.speed) {
+        chase_anchor(s.light, now_ms);
+        s.light.speed = c.speed;
+      }
       break;
     case CmdType::Pixel:
       if (c.pixel < LED_COUNT) {
@@ -43,6 +56,16 @@ void state_apply(HatState& s, const Command& c, uint32_t now_ms) {
     default:
       break;
   }
+}
+
+void state_follow_drive(HatState& s, uint32_t now_ms) {
+  float v = s.drive.speed * CHASE_DIR_SIGN;
+  if (v == 0.0f) return;
+  int8_t want = v < 0 ? -1 : 1;
+  int8_t have = s.light.chase_dir < 0 ? -1 : 1;
+  if (want == have) return;
+  chase_anchor(s.light, now_ms);
+  s.light.chase_dir = want;
 }
 
 bool state_watchdog(HatState& s, uint32_t now_ms) {

@@ -19,6 +19,16 @@ static Rgb hsv_to_rgb(uint8_t h) {
   }
 }
 
+int32_t effects_chase_pos(const LightState& l, uint32_t now_ms, uint16_t n) {
+  if (n == 0) return 0;
+  int64_t span = int64_t(n) * 100;
+  int64_t speed = l.speed < 1 ? 1 : l.speed;
+  int64_t d = int64_t(uint32_t(now_ms - l.chase_t0)) * speed;
+  int64_t p = (int64_t(l.chase_p0) + (l.chase_dir < 0 ? -d : d)) % span;
+  if (p < 0) p += span;
+  return int32_t(p);
+}
+
 void effects_render(const LightState& l, uint32_t now_ms, Rgb* out, uint16_t n) {
   if (n == 0) return;
   uint32_t speed = l.speed < 1 ? 1 : l.speed;
@@ -26,15 +36,19 @@ void effects_render(const LightState& l, uint32_t now_ms, Rgb* out, uint16_t n) 
     case LightMode::Solid:
       for (uint16_t i = 0; i < n; i++) out[i] = l.color;
       break;
+    case LightMode::Off:
+      for (uint16_t i = 0; i < n; i++) out[i] = {0, 0, 0};
+      break;
     case LightMode::Custom:
       for (uint16_t i = 0; i < n; i++) out[i] = i < LED_COUNT ? l.pixels[i] : Rgb{0, 0, 0};
       break;
     case LightMode::Chase: {
       for (uint16_t i = 0; i < n; i++) out[i] = {0, 0, 0};
-      uint32_t head = (now_ms * speed / 100) % n;
+      uint32_t head = uint32_t(effects_chase_pos(l, now_ms, n) / 100);
       out[head] = l.color;
+      bool rev = l.chase_dir < 0;  // the tail trails behind the head
       for (uint32_t k = 1; k <= 4; k++) {
-        uint32_t idx = (head + n - k % n) % n;
+        uint32_t idx = rev ? (head + k) % n : (head + n - k % n) % n;
         if (idx != head) out[idx] = scale(l.color, 5 - k, 5);
       }
       break;

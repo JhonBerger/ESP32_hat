@@ -2,6 +2,7 @@
 #include <string.h>
 #include "hat_state.h"
 #include "status.h"
+#include "effects.h"
 
 void setUp() {}
 void tearDown() {}
@@ -246,6 +247,48 @@ void test_status_has_turbo() {
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"turbo\":true"));
 }
 
+void test_chase_follows_drive_direction_without_jump() {
+  HatState s;
+  state_init(s);
+  s.light.mode = LightMode::Chase;
+  state_apply(s, drive_cmd(true, 2.0f), 0);
+  state_follow_drive(s, 0);
+  TEST_ASSERT_EQUAL_INT8(1 * CHASE_DIR_SIGN, s.light.chase_dir);
+  int32_t before = effects_chase_pos(s.light, 300, LED_COUNT);
+  state_apply(s, drive_cmd(true, -2.0f), 300);
+  state_follow_drive(s, 300);
+  TEST_ASSERT_EQUAL_INT8(-1 * CHASE_DIR_SIGN, s.light.chase_dir);
+  TEST_ASSERT_EQUAL_INT32(before, effects_chase_pos(s.light, 300, LED_COUNT));  // no jump
+  int32_t later = effects_chase_pos(s.light, 400, LED_COUNT);
+  int32_t span = LED_COUNT * 100;
+  int32_t step = ((later - before) % span + span) % span;
+  TEST_ASSERT_EQUAL_INT32(CHASE_DIR_SIGN > 0 ? span - 500 : 500, step);  // 100 ms * speed 5
+}
+
+void test_chase_keeps_direction_when_stopped() {
+  HatState s;
+  state_init(s);
+  state_apply(s, drive_cmd(true, -1.0f), 0);
+  state_follow_drive(s, 0);
+  Command stop{};
+  stop.type = CmdType::Stop;
+  state_apply(s, stop, 10);
+  state_follow_drive(s, 10);
+  TEST_ASSERT_EQUAL_INT8(-1 * CHASE_DIR_SIGN, s.light.chase_dir);
+}
+
+void test_chase_speed_change_no_jump() {
+  HatState s;
+  state_init(s);
+  int32_t before = effects_chase_pos(s.light, 1234, LED_COUNT);
+  Command c{};
+  c.type = CmdType::Light;
+  c.has_speed = true;
+  c.speed = 9;
+  state_apply(s, c, 1234);
+  TEST_ASSERT_EQUAL_INT32(before, effects_chase_pos(s.light, 1234, LED_COUNT));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_defaults);
@@ -269,5 +312,8 @@ int main(int, char**) {
   RUN_TEST(test_turbo_negative_speed);
   RUN_TEST(test_turbo_wrap);
   RUN_TEST(test_status_has_turbo);
+  RUN_TEST(test_chase_follows_drive_direction_without_jump);
+  RUN_TEST(test_chase_keeps_direction_when_stopped);
+  RUN_TEST(test_chase_speed_change_no_jump);
   return UNITY_END();
 }

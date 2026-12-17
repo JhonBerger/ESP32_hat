@@ -29,6 +29,31 @@ void test_solid_all_equal() {
   }
 }
 
+void test_off_all_dark() {
+  Rgb out[LED_COUNT];
+  effects_render(make(LightMode::Off), 1234, out, LED_COUNT);
+  for (int i = 0; i < LED_COUNT; i++) {
+    TEST_ASSERT_EQUAL_UINT8(0, out[i].r);
+    TEST_ASSERT_EQUAL_UINT8(0, out[i].g);
+    TEST_ASSERT_EQUAL_UINT8(0, out[i].b);
+  }
+}
+
+void test_chase_reverse_moves_the_other_way() {
+  LightState f = make(LightMode::Chase, 5), r = make(LightMode::Chase, 5);
+  r.chase_dir = -1;
+  // 200 ms at speed 5 = 10 LEDs
+  TEST_ASSERT_EQUAL_INT32(1000, effects_chase_pos(f, 200, LED_COUNT));
+  TEST_ASSERT_EQUAL_INT32(LED_COUNT * 100 - 1000, effects_chase_pos(r, 200, LED_COUNT));
+  Rgb out[LED_COUNT];
+  effects_render(r, 200, out, LED_COUNT);
+  int h = head_index(out, LED_COUNT);
+  TEST_ASSERT_EQUAL(LED_COUNT - 10, h);
+  // tail is ahead of the head in index order when running in reverse
+  TEST_ASSERT_TRUE(out[(h + 1) % LED_COUNT].r > 0);
+  TEST_ASSERT_EQUAL_UINT8(0, out[(h + LED_COUNT - 1) % LED_COUNT].r);
+}
+
 void test_custom_copies_pixels() {
   LightState l = make(LightMode::Custom);
   l.pixels[4] = {9, 8, 7};
@@ -120,6 +145,8 @@ void test_turbo_background_dim_red() {
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_solid_all_equal);
+  RUN_TEST(test_off_all_dark);
+  RUN_TEST(test_chase_reverse_moves_the_other_way);
   RUN_TEST(test_custom_copies_pixels);
   RUN_TEST(test_chase_moves);
   RUN_TEST(test_rainbow_spread);

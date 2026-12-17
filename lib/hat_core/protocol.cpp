@@ -38,12 +38,12 @@ void format_hex_color(Rgb c, char out[8]) {
   out[7] = 0;
 }
 
-static const char* const kModeNames[] = {"solid", "chase", "rainbow", "pulse", "custom"};
+static const char* const kModeNames[] = {"solid", "chase", "rainbow", "pulse", "custom", "off"};
 
 const char* light_mode_name(LightMode m) { return kModeNames[uint8_t(m)]; }
 
 static bool parse_mode(const char* s, LightMode& m) {
-  for (uint8_t i = 0; i < 5; i++) {
+  for (uint8_t i = 0; i < sizeof(kModeNames) / sizeof(kModeNames[0]); i++) {
     if (strcmp(s, kModeNames[i]) == 0) {
       m = LightMode(i);
       return true;

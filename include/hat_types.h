@@ -6,7 +6,7 @@ struct Rgb {
   uint8_t r, g, b;
 };
 
-enum class LightMode : uint8_t { Solid, Chase, Rainbow, Pulse, Custom };
+enum class LightMode : uint8_t { Solid, Chase, Rainbow, Pulse, Custom, Off };
 enum class CmdType : uint8_t { None, Light, Pixel, Drive, Stop, Ping, Turbo };
 
 struct DriveStatus {

@@ -33,6 +33,7 @@ void loop() {
   while (xQueueReceive(cmd_queue, &cmd, 0) == pdTRUE) {
     state_apply(state, cmd, now);
   }
+  state_follow_drive(state, now);
   if (state_watchdog(state, now)) {
     Serial.println("watchdog: no command for WATCHDOG_MS, drive disabled");
   }
@@ -44,7 +45,8 @@ void loop() {
   static uint32_t t_frame = 0, t_status = 0;
   if (now - t_frame >= FRAME_MS) {
     t_frame = now;
-    if (state_turbo_active(state, now)) {
+    // Off stays dark, also during turbo.
+    if (state_turbo_active(state, now) && state.light.mode != LightMode::Off) {
       effects_render_turbo(now, frame, LED_COUNT);
       leds_show(frame, 255);
     } else {

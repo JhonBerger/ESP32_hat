@@ -33,16 +33,18 @@ button.on { background: #2e7d32; }
 #turbo.pulse { animation: turbopulse 0.5s ease-in-out infinite alternate; }
 #tsec { position: absolute; left: 0; right: 0; bottom: 1px; font-size: 10px; font-weight: bold; line-height: 1; }
 @keyframes turbopulse { from { background: #ef6c00; } to { background: #ffb300; color: #111; } }
-.lcds { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.lcds { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); gap: 6px; margin-top: 8px; align-items: center; }
+.dctl { display: flex; flex-direction: column; align-items: stretch; }
+.dctl span.small { text-align: center; margin-top: -6px; }
 .lcd {
   background: #06120a; border: 1px solid #1d3a28; border-radius: 6px; padding: 4px 6px; text-align: center;
   font-family: "Courier New", Consolas, monospace; color: #3cff7a; line-height: 1.1;
 }
 .lcd label { display: block; font-size: 12px; color: #2fae5d; border-bottom: 1px solid #1d3a28; padding-bottom: 3px; margin-bottom: 3px; }
-.lcd b { display: block; font-size: 30px; font-weight: bold; text-shadow: 0 0 6px rgba(60, 255, 122, 0.5); }
+.lcd b { display: block; font-size: 26px; font-weight: bold; text-shadow: 0 0 6px rgba(60, 255, 122, 0.5); }
 .crow { display: flex; align-items: center; gap: 8px; }
 .crow span.small:last-child { width: 22px; text-align: right; }
-.btns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 2px 0; }
+.btns { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 2px 0; }
 .btns button { min-height: 40px; font-size: 12px; padding: 4px 0; }
 #ring { position: relative; width: 200px; height: 200px; margin: 26px auto; }
 #ring .dot {

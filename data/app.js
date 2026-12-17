@@ -16,6 +16,8 @@ const CAR_DIR = 1;
   var TURBO_MS = 3000;     // must match TURBO_MS
   // light state of the last status, drawn by the animation loop
   var light = { mode: 'rainbow', color: [255, 140, 0], bri: 80, speed: 5 };
+  // chase position like effects_chase_pos(): re-anchored when dir or speed changes
+  var chase = { dir: 1, t0: 0, p0: 0 };
   var pixels = [];
   for (var p = 0; p < LED_COUNT; p++) pixels.push([0, 0, 0]);
   var turboOn = false, turboEnd = 0;
@@ -65,19 +67,32 @@ const CAR_DIR = 1;
       default: return [255, 0, q];
     }
   }
+  function chasePos(now, n) {
+    var span = n * 100, sp = light.speed < 1 ? 1 : light.speed;
+    var d = (Math.floor(now) - chase.t0) * sp;
+    var p = (chase.p0 + (chase.dir < 0 ? -d : d)) % span;
+    return p < 0 ? p + span : p;
+  }
+  function chaseAnchor() {
+    var now = Math.floor(performance.now());
+    chase.p0 = chasePos(now, LED_COUNT);
+    chase.t0 = now;
+  }
   function renderEffect(l, now, out, n) {
     var i, speed = l.speed < 1 ? 1 : l.speed;
     now = Math.floor(now);
-    if (l.mode === 'solid') {
+    if (l.mode === 'off') {
+      for (i = 0; i < n; i++) out[i] = [0, 0, 0];
+    } else if (l.mode === 'solid') {
       for (i = 0; i < n; i++) out[i] = l.color;
     } else if (l.mode === 'custom') {
       for (i = 0; i < n; i++) out[i] = pixels[i];
     } else if (l.mode === 'chase') {
       for (i = 0; i < n; i++) out[i] = [0, 0, 0];
-      var head = Math.floor(now * speed / 100) % n;
+      var head = Math.floor(chasePos(now, n) / 100) % n;
       out[head] = l.color;
       for (var k = 1; k <= 4; k++) {
-        var idx = (head + n - k % n) % n;
+        var idx = chase.dir < 0 ? (head + k) % n : (head + n - k % n) % n;
         if (idx !== head) out[idx] = scaleC(l.color, 5 - k, 5);
       }
     } else if (l.mode === 'rainbow') {
@@ -108,7 +123,7 @@ const CAR_DIR = 1;
     lastT = t;
     var bri = light.bri;
     if (turboOn && t >= turboEnd) turboOn = false;   // status clears it for real
-    if (turboOn) { renderTurbo(t, frame, LED_COUNT); bri = 255; }
+    if (turboOn && light.mode !== 'off') { renderTurbo(t, frame, LED_COUNT); bri = 255; }
     else renderEffect(light, t, frame, LED_COUNT);
     for (var i = 0; i < LED_COUNT; i++) {
       var c = frame[i] || [0, 0, 0];
@@ -232,7 +247,8 @@ const CAR_DIR = 1;
     if (L.mode) { showMode(L.mode); light.mode = L.mode; }
     if (L.color) light.color = hexRgb(L.color);
     if (typeof L.bri === 'number') light.bri = L.bri;
-    if (typeof L.speed === 'number') light.speed = L.speed;
+    if (typeof L.speed === 'number' && L.speed !== light.speed) { chaseAnchor(); light.speed = L.speed; }
+    if ((L.dir === 1 || L.dir === -1) && L.dir !== chase.dir) { chaseAnchor(); chase.dir = L.dir; }
     if (L.color && !touching.color) $('color').value = L.color.toLowerCase();
     if (typeof L.bri === 'number' && !touching.bri) { $('bri').value = L.bri; $('briv').textContent = L.bri; }
     if (typeof L.speed === 'number' && !touching.spd) { $('spd').value = L.speed; $('spdv').textContent = L.speed; }

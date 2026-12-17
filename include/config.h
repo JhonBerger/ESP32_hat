@@ -9,6 +9,7 @@
 #define LED_MAX_MA 900
 #define LED_VOLTS 5
 #define FRAME_MS 20
+#define CHASE_DIR_SIGN 1     // chase runs with the car; set -1 if it runs against it on the assembled hat
 
 // Phone side (ESP-LEDs only)
 #define WIFI_SSID "ESP-NM"
