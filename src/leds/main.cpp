@@ -17,12 +17,12 @@ static Rgb frame[LED_COUNT];
 void setup() {
   Serial.begin(115200);
   delay(1500);
-  Serial.println("hat boot");
+  Serial.println("ESP-LEDs boot");
   state_init(state);
   cmd_queue = xQueueCreate(16, sizeof(Command));
   leds_begin();
-  drive_begin();
   net_begin(cmd_queue);
+  drive_begin();  // after the AP: ESP-NOW needs WiFi running
 }
 
 void loop() {

@@ -27,6 +27,7 @@ size_t encode_status(const HatState& s, const DriveStatus& d, bool with_pixels,
   dr["en"] = d.en;
   dr["set"] = d.set_rad_s;
   dr["act"] = d.act_rad_s;
+  dr["link"] = d.link;
   if (isnan(d.vbat))
     dr["vbat"] = nullptr;
   else

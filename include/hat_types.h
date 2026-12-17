@@ -14,6 +14,7 @@ struct DriveStatus {
   float set_rad_s;
   float act_rad_s;
   float vbat;  // NAN if unknown
+  bool link;   // drive reachable (ESP-LEDs: ESP-NOW frames from ESP-motor arrive)
 };
 
 struct Command {

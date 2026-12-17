@@ -1,5 +1,7 @@
+﻿#include <stdio.h>
 #include <unity.h>
 #include <string.h>
+#include "config.h"
 #include "protocol.h"
 
 void setUp() {}
@@ -37,7 +39,9 @@ void test_parse_pixel() {
   TEST_ASSERT_EQUAL(CmdType::Pixel, c.type);
   TEST_ASSERT_EQUAL_UINT16(3, c.pixel);
   TEST_ASSERT_EQUAL_UINT8(255, c.color.g);
-  TEST_ASSERT_FALSE(parse("{\"t\":\"pixel\",\"i\":36,\"color\":\"#00ff00\"}", c));
+  char out_of_range[64];
+  snprintf(out_of_range, sizeof(out_of_range), "{\"t\":\"pixel\",\"i\":%d,\"color\":\"#00ff00\"}", LED_COUNT);
+  TEST_ASSERT_FALSE(parse(out_of_range, c));
   TEST_ASSERT_FALSE(parse("{\"t\":\"pixel\",\"i\":-1,\"color\":\"#00ff00\"}", c));
 }
 

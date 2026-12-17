@@ -4,7 +4,8 @@
 #include "hat_types.h"
 
 // Fixed interface between the hat firmware and the FOC drive.
-// Implementations: drive_stub.cpp (default) or drive_foc.cpp (-DDRIVE_FOC).
+// Implementations: drive_stub.cpp (default), drive_foc.cpp (-DDRIVE_FOC, on ESP-motor)
+// or src/leds/drive_remote.cpp (-DDRIVE_REMOTE, on ESP-LEDs: forwards to ESP-motor).
 // None of these may block; drive_update() is called on every loop() pass.
 void drive_begin();
 void drive_update(uint32_t now_ms);

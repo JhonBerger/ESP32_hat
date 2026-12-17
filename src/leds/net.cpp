@@ -50,7 +50,8 @@ void net_begin(QueueHandle_t q) {
   cmd_queue = q;
   if (!LittleFS.begin(true)) Serial.println("LittleFS mount FAILED");
   WiFi.mode(WIFI_AP);
-  bool ok = WiFi.softAP(WIFI_SSID, WIFI_PASS);
+  bool ok = WiFi.softAP(WIFI_SSID, WIFI_PASS, LINK_CHANNEL);
+  WiFi.setSleep(false);  // power bank needs a steady load; ESP-NOW needs the radio on
   Serial.printf("AP %s %s %s\n", WIFI_SSID, WiFi.softAPIP().toString().c_str(),
                 ok ? "up" : "FAILED");
   if (MDNS.begin(MDNS_NAME)) Serial.println("mDNS: http://" MDNS_NAME ".local");

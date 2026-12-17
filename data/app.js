@@ -4,7 +4,7 @@ const CAR_DIR = 1;
 
 (function () {
   'use strict';
-  var LED_COUNT = 36;      // must match LED_COUNT in include/config.h
+  var LED_COUNT = 38;      // must match LED_COUNT in include/config.h
   var DRIVE_MAX = 6.0;     // must match DRIVE_MAX_RAD_S
 
   var $ = function (id) { return document.getElementById(id); };
@@ -254,7 +254,8 @@ const CAR_DIR = 1;
     }
     $('dset').textContent = fmt(D.set);
     $('dact').textContent = fmt(D.act);
-    $('dbat').textContent = (typeof D.vbat === 'number') ? 'Battery ' + D.vbat.toFixed(1) + ' V' : 'Battery -';
+    if (D.link === false) $('dbat').textContent = 'Motor not connected';
+    else $('dbat').textContent = (typeof D.vbat === 'number') ? 'Battery ' + D.vbat.toFixed(1) + ' V' : 'Battery -';
   }
 
   function setLink(ok, text) {

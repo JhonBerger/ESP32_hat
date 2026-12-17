@@ -1,4 +1,4 @@
-#ifndef DRIVE_FOC
+#if !defined(DRIVE_FOC) && !defined(DRIVE_REMOTE)
 #include <math.h>
 
 #include "drive_api.h"
@@ -38,5 +38,5 @@ void drive_update(uint32_t now_ms) {
     g_act += diff > 0 ? step : -step;
 }
 
-DriveStatus drive_get_status() { return {g_en, g_set, g_act, NAN}; }
+DriveStatus drive_get_status() { return {g_en, g_set, g_act, NAN, true}; }
 #endif
