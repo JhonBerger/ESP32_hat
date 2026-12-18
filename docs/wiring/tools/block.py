@@ -3,7 +3,7 @@ MODE=sys.argv[1] if len(sys.argv)>1 else 'plain'   # plain | photos | thumbs
 IMG=os.path.join(HERE,'..','..','report','img')
 from common import *
 s=S(1880,1170)
-s.text(20,32,'Niklas PhD hat and magnet toy car: block diagram (2026-12-17, two controllers)',22,bold=True)
+s.text(20,32,'Niklas PhD hat and magnet toy car: block diagram (2026-12-18, two controllers, DC and BLDC drive)',22,bold=True)
 # zones
 s.rect(10,60,690,900,fill='#e8f1fb',stroke='#7aa6d6',sw=2,rx=14,dash='8 5')
 s.text(25,84,'under the hat plate: ESP-LEDs',16,bold=True,fill='#2a5d9a')
@@ -53,6 +53,13 @@ def ill_enc(cx,cy):
     s.circ(cx+30,cy,20,fill='#fff',stroke='#333',sw=1.5)
     s.path(f'M{cx+30},{cy-20} A20,20 0 0 1 {cx+30},{cy+20} Z',fill='#d62828',stroke='none'); s.path(f'M{cx+30},{cy-20} A20,20 0 0 0 {cx+30},{cy+20} Z',fill='#2a62d6',stroke='none')
     s.circ(cx+30,cy,20,fill='none',stroke='#333',sw=1.5); s.text(cx+22,cy+4,'N',9,fill='#fff'); s.text(cx+33,cy+4,'S',9,fill='#fff')
+def ill_dc(cx,cy):
+    s.rect(cx-44,cy-22,70,44,fill='#b9c0c8',stroke='#333',sw=2,rx=6)
+    s.rect(cx+26,cy-5,22,10,fill='#888',stroke='#333',sw=1)
+    s.rect(cx-52,cy-14,8,28,fill='#555',stroke='#222',sw=1)
+    s.line([(cx-52,cy-8),(cx-66,cy-8)],RED,3); s.line([(cx-52,cy+8),(cx-66,cy+8)],BLK,3)
+    s.rect(cx-14,cy-30,30,12,fill='#222',stroke='#000',sw=1,rx=2)
+    s.text(cx+1,cy-21,'PN2222A',7,'middle',fill='#ddd')
 def ill_dip(cx,cy):
     s.rect(cx-40,cy-16,80,32,fill='#222',stroke='#000',rx=2)
     s.path(f'M{cx-40},{cy-5} a5,5 0 0 1 0,10',stroke='#aaa',sw=1.2)
@@ -71,7 +78,7 @@ def ill_phone(cx,cy):
 
 W=240;H=190
 if MODE=='thumbs':
-    for nm,f in [('bank',ill_bank),('lipo',ill_lipo),('reg',ill_reg),('xiao',ill_xiao),('driver',ill_driver),('motor',ill_motor),('enc',ill_enc),('dip',ill_dip),('ring',ill_ring),('phone',ill_phone)]:
+    for nm,f in [('bank',ill_bank),('lipo',ill_lipo),('reg',ill_reg),('xiao',ill_xiao),('driver',ill_driver),('motor',ill_motor),('dcmotor',ill_dc),('dip',ill_dip),('ring',ill_ring),('phone',ill_phone)]:
         s=S(160,110); f(80,55); s.save(os.path.join(IMG,'ill_'+nm+'.svg'))
     sys.exit(0)
 PHOTOS=(MODE=='photos')
@@ -87,7 +94,7 @@ def photo(fn):
     return f
 def tag(x,y,w):
     s.rect(x+w-86,y+6,80,16,fill='#eee',stroke='#aaa',sw=1,rx=8); s.text(x+w-46,y+18,'photo missing',9.5,'middle',fill='#777')
-ph={'lipo':'battery.jpg','driver':'simplefocmini.jpg','enc':'encoder.jpg'} if PHOTOS else {}
+ph={'lipo':'battery.jpg','driver':'simplefocmini.jpg'} if PHOTOS else {}
 def pick(k,f): return photo(ph[k]) if k in ph else f
 def blk(x,y,w,h,l1,l2,l3,k,f):
     block(x,y,w,h,l1,l2,l3,pick(k,f))
@@ -101,8 +108,8 @@ blk(960,380,220,260,'controller ESP-motor','Seeed XIAO ESP32S3',None,'xiao',ill_
 blk(1270,110,W,H,'battery','LiPo 2S 7.4 V 300 mAh Gens ace','switch SW1 in + line','lipo',ill_lipo)
 blk(1270,380,W,H,'voltage regulator','Pololu D24V5F5',None,'reg',ill_reg)
 blk(1590,380,W,H,'motor driver','SimpleFOC Mini v2.3 (DRV8316)',None,'driver',ill_driver)
-blk(1590,700,W,H,'motor','HT2205 gimbal','3 phases','motor',ill_motor)
-blk(1270,700,W,H,'encoder','AS5600 (module)','magnet on the motor shaft','enc',ill_enc)
+blk(1590,700,W,H,'BLDC motor, no encoder','DYS BGM2208-70','7 pole pairs, 3 phases','motor',ill_motor)
+blk(1270,700,W,H,'brushed DC motor','with PN2222A, 1N5819','PWM 20 kHz on D0 (works)','dcmotor',ill_dc)
 def ant(ax,ay):
     s.line([(ax,ay),(ax,ay-24)],PUR,2.5); s.line([(ax-9,ay-38),(ax,ay-24),(ax+9,ay-38)],PUR,2.5)
     for r in (22,36,50):
@@ -139,22 +146,24 @@ s.line([(1209,475),(1180,475)],RED,3,arrow=True); lab(1224,452,'D1 1N5817',BLK);
 s.line([(1390,300),(1390,380)],BRN,3,arrow=True); lab(1396,345,'7.4 V',BRN,'start')
 s.line([(1510,205),(1710,205),(1710,380)],BRN,3,arrow=True); lab(1610,195,'7.4 V (VBAT)',BRN)
 # ESP-motor -> driver PWM
-s.line([(1110,640),(1110,665),(1640,665),(1640,570)],BLU,3,arrow=True); lab(1300,655,'PWM A/B/C + EN',BLU); s.text(1400,655,'(pin order: check)',12.5,fill=ORG,bold=True,halo=True)
+s.line([(1110,640),(1110,665),(1640,665),(1640,570)],BLU,3,arrow=True); lab(1300,655,'IN1/IN2/IN3 + EN (BLDC)',BLU); s.text(1200,637,'(pin order: check)',12.5,fill=ORG,bold=True,halo=True)
 # driver -> motor
 s.line([(1770,570),(1770,700)],BLK,5,arrow=True); lab(1778,640,'phases',BLK,'start')
-# motor -> encoder
-s.line([(1590,795),(1512,795)],BLK,2,dash='4 3',arrow=True); lab(1550,770,'magnet',BLK); lab(1550,786,'on shaft',BLK)
-# I2C both ways
-s.line([(1030,640),(1030,795),(1268,795)],GRN,3,arrow=True); tri(1030,640,0,1,GRN); lab(1150,785,'I2C (SDA, SCL), 3.3 V',GRN)
+# ESP-motor D0 -> DC motor stage
+s.line([(1030,640),(1030,795),(1268,795)],BLU,3,arrow=True); lab(1150,785,'DC PWM (D0)',BLU)
+# battery -> DC motor
+s.line([(1550,205),(1550,795),(1512,795)],BRN,3,arrow=True); s.dot(1550,205,BRN); lab(1542,606,'7.4 V',BRN,'end'); lab(1542,622,'(DC motor)',BRN,'end')
+# current sense and battery voltage back to ESP-motor
+s.line([(1700,570),(1700,682),(1070,682),(1070,642)],GRN,2.5,arrow=True); lab(1380,676,'CS1, CS2 (current), VCC/11 (battery) to D4, D5, D10',GRN)
 # legend
 lx,ly=10,985
 s.rect(lx,ly,1100,165,fill='#fff',stroke='#999',sw=1.2,rx=6)
 s.text(lx+12,ly+20,'Legend',13,bold=True)
-items=[(RED,'5 V nets',None),(BRN,'VBAT 7.4 V',None),(BLK,'motor phases / mechanical',None),(BLU,'digital signals',None),(GRN,'I2C',None),(PUR,'WiFi / ESP-NOW radio',"5 4")]
+items=[(RED,'5 V nets',None),(BRN,'VBAT 7.4 V',None),(BLK,'motor phases / mechanical',None),(BLU,'digital signals',None),(GRN,'analog sense',None),(PUR,'WiFi / ESP-NOW radio',"5 4")]
 for i,(c,t,d) in enumerate(items):
     x=lx+14+(i%3)*340; y=ly+42+(i//3)*24
     s.line([(x,y),(x+40,y)],c,3,dash=d); s.text(x+50,y+4,t,12)
 s.text(lx+14,ly+104,'Two separate grounds (power bank side, LiPo side), not connected',12.5,bold=True)
 s.text(lx+14,ly+124,'No wire between the two controllers; they talk by radio (ESP-NOW).  Diode symbol: triangle and bar, bar = cathode.',11,fill='#555')
 s.text(lx+14,ly+148,'orange text = not verified against datasheets',12,fill=ORG,bold=True)
-s.save(os.path.join(HERE,'..','2026-12-17_block_diagram_photos.svg' if PHOTOS else '2026-12-17_block_diagram.svg'))
+s.save(os.path.join(HERE,'..','2026-12-18_block_diagram_photos.svg' if PHOTOS else '2026-12-18_block_diagram.svg'))

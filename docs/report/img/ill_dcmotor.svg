@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="110" viewBox="0 0 160 110" font-family="Segoe UI, Arial, sans-serif">
+<defs><marker id="a_red" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#d62828"/></marker><marker id="a_brn" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#a0541a"/></marker><marker id="a_blk" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#111111"/></marker><marker id="a_blu" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#1d5fd1"/></marker><marker id="a_grn" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#1b9a3a"/></marker><marker id="a_pur" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#7b2cbf"/></marker></defs>
+<rect width="160" height="110" fill="#fff"/>
+<rect x="36" y="33" width="70" height="44" rx="6" fill="#b9c0c8" stroke="#333" stroke-width="2" />
+<rect x="106" y="50" width="22" height="10" rx="0" fill="#888" stroke="#333" stroke-width="1" />
+<rect x="28" y="41" width="8" height="28" rx="0" fill="#555" stroke="#222" stroke-width="1" />
+<polyline points="28,47 14,47" fill="none" stroke="#d62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="28,63 14,63" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="66" y="25" width="30" height="12" rx="2" fill="#222" stroke="#000" stroke-width="1" />
+<text x="81" y="34" font-size="7" fill="#ddd" text-anchor="middle">PN2222A</text>
+</svg>

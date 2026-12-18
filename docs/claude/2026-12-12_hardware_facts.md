@@ -13,9 +13,9 @@ Status: V = verified from a source, ? = not found / not verified, ! = conflict o
 Sources: https://docs.simplefoc.com/mini_v23_connect_hardware, https://github.com/simplefoc/SimpleFOCMini, https://www.makerfabs.com/simplefocmini.html
 - V Header (11 pins, order as in the docs table): GND, GND, EN, IN3, IN2, IN1, 3.3V (output, max 20 mA, not an input), CS3, CS2, CS1, VCC/11. No nFAULT/nSLEEP/nRESET on v2.3. Physical left-right order ? (check on the board photo).
 - V Motor terminals M1, M2, M3; power terminals + / -.
-- ! Supply: "5-35 V" (GitHub, Makerfabs) but "8-35 V" (docs v2.3 page). A 2S LiPo gives 6.0-8.4 V. Risk if the 8 V minimum is real.
+- ! Supply: "5-35 V" (GitHub, Makerfabs, docs main page) but "8-35 V" (docs v2.3 connect page). The chip DRV8316 is rated 4.5-35 V (https://www.ti.com/product/DRV8316). A 2S LiPo gives 6.0-8.4 V, so 7 V should work; check on the bench (2026-12-18).
 - V Peak 8 A; for motors with phase resistance > 1 Ohm (gimbal motors are fine). Continuous rating ?.
-- V Current sense: 3x low side, CS1..CS3, 150 mV/A. Not used (no ADC pins left, voltage mode is enough for a gimbal motor).
+- V Current sense: 3x low side, CS1..CS3, 150 mV/A. Since 2026-12-18 CS1 and CS2 go to D4 and D5 (CS3 open), see docs/claude/2026-12-18_bldc_simplefoc_wiring.md.
 - V VCC/11 pin: supply voltage / 11 (47k/4.7k divider). Use it for the battery voltage instead of an own divider: 8.4 V -> 0.76 V.
 - V SimpleFOC code: `BLDCDriver3PWM driver(IN1, IN2, IN3, EN);`. EN tied to 3.3 V = always enabled. Enable polarity ? (assume active high).
 - V Board 24 x 25 mm, 4 x M2 holes (21 x 20 mm), holes on GND.
@@ -28,7 +28,7 @@ Source: https://www.pololu.com/product/2843
 - ! No reverse-voltage protection: the LiPo connector polarity must be right.
 - ! The local file PO2851.pdf is the user's guide of the D24V50F5 (5 A version, pins EN/VIN/GND/GND/VOUT, with reverse protection), not of the ordered D24V5F5.
 
-## motor HT2205 gimbal with encoder AS5600
+## motor HT2205 gimbal with encoder AS5600 (dropped 2026-12-18, no encoder)
 - ? KV, pole pairs, phase resistance, rated voltage/current: AliExpress page gave no data. Typical gimbal 2204/2205 motors: 7 pole pairs, about 10 Ohm per phase (not verified for this motor).
 - ? AS5600 board pinout and pull-ups: check on the delivered board (photo encoder.avif).
 
@@ -42,3 +42,17 @@ Source: https://www.pololu.com/product/2843
 ## level shifter 74AHCT125, LED ring WS2812B
 - V 74xx125 DIP-14 pinout: 1 1OE, 2 1A, 3 1Y, 4 2OE, 5 2A, 6 2Y, 7 GND, 8 3Y, 9 3A, 10 3OE, 11 4Y, 12 4A, 13 4OE, 14 VCC.
 - ? LED count 36 (Bernd) or 38 (render).
+
+## motor DYS BGM2208-70 (gimbal, replaces the HT2205 since 2026-12-18)
+Sources: http://www.dys.hk/product/BGM2208-70.html, http://www.myrcmart.com/rcx-bgm2208-70t-gimbal-brushless-motor-long-shaft-go-pro-cchd-p-6326.html
+- V 12N14P: 14 magnets = 7 pole pairs. 70 turns of 0.15 mm wire. 28 x 26 mm, shaft 3.17 mm, 40 g. Rated 5 V, 0.45 A.
+- V Ri 13.5 Ohm (resellers give 13.3 or 15 Ohm).
+- ? Probably measured between two wires, so about 6.7 Ohm per phase. Not verified.
+- ? KV not given.
+- Control without encoder: open-loop velocity of SimpleFOC, see docs/claude/2026-12-18_bldc_simplefoc_wiring.md.
+
+## brushed DC motor circuit (works, 2026-12-18)
+- V PWM 20 kHz on D0 / GPIO1, 1 kOhm to the base of a PN2222A (low side), emitter to GND, collector to motor minus.
+- V Flyback diode 1N5819 across the motor, cathode at motor plus. Motor plus to battery plus (2S LiPo, about 7 V).
+- V Speed in percent = duty, ramp 0 to 100 % in 1 s. Confirmed working by Jhonattan on 2026-12-18.
+- ? Motor type and current not recorded.

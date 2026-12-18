@@ -3,18 +3,20 @@
 A PhD hat for Niklas Monzen with an LED ring and a small magnet toy car on the hat. Two Seeed XIAO ESP32S3 boards share the work:
 
 - ESP-LEDs (PlatformIO env `leds`, `src/leds/`) opens the WiFi network, serves the phone page, drives the LED ring and forwards the drive commands to ESP-motor by ESP-NOW. It runs from the power bank (VARTA 20000, USB-A), so it never sleeps: the power bank switches off at low load.
-- ESP-motor (env `motor`, `src/motor/main.cpp`) receives the commands and runs the FOC drive. It has no access point.
+- ESP-motor (env `motor`, `src/motor/main.cpp`) receives the commands and runs the motor drives (DC working, BLDC planned). It has no access point.
 
 - WiFi: `ESP-NM`, password `NiklasPhD2026`, channel 1
 - Phone page: `http://192.168.4.1` (also `http://hat.local`). Most phones open it from the WiFi sign-in popup.
 
-This file is for Pascal Seitter (drive, FOC) and Bernd (LED ring hardware). Design and plan are in `docs/claude/`, the parts list, schematic and block diagram are in `docs/report/2026-12-12_Project_Report.pdf`. The Berndole-LED hardware docs (README in German) are in Pascal's OneDrive folder "Doktorhut/Berndole-LED".
+This file is for Pascal Seitter (drive, FOC) and Bernd (LED ring hardware). Design and plan are in `docs/claude/`, the parts list, schematic and block diagram are in `docs/report/2026-12-18_Project_Report.pdf`. The Berndole-LED hardware docs (README in German) are in Pascal's OneDrive folder "Doktorhut/Berndole-LED".
 
 ## Status
 
-ESP-LEDs was flashed and checked on 2026-12-17 (Lab PC, COM10): the serial log shows "AP ESP-NM 192.168.4.1 up" and "ESP-NOW link up, channel 1". The phone test of the earlier single-board version passed on 2026-12-12 (Jhonattan). 48 host tests pass, including the new suite `test/test_link`.
+ESP-LEDs was flashed and checked on 2026-12-17 (Lab PC, COM10): the serial log shows "AP ESP-NM 192.168.4.1 up" and "ESP-NOW link up, channel 1". The phone test of the earlier single-board version passed on 2026-12-12 (Jhonattan). 63 host tests pass, including the new suite `test/test_link`.
 
-Not tested yet: LED ring output, the ESP-NOW link between two real boards, and the drive with the real motor. Env `motor` drives a brushed DC motor (or an LED) open loop with PWM on D0 / GPIO1 (`-DDRIVE_DC`); the actual speed ramps at `DRIVE_RAMP_PCT_PER_S` (0 to 100 % in 1 s). Pascal's FOC drive would need `-DDRIVE_FOC` instead. Without a drive flag the stub simulates it.
+Env `motor` drives a brushed DC motor open loop with PWM on D0 / GPIO1 (`-DDRIVE_DC`, 20 kHz, PN2222A low side); the actual speed ramps at `DRIVE_RAMP_PCT_PER_S` (0 to 100 % in 1 s). This works (Jhonattan, 2026-12-18). Without a drive flag the stub simulates it.
+
+Second prototype on the same ESP-motor: the gimbal motor DYS BGM2208-70 on a SimpleFOC Mini v2.3, without encoder. The wiring is in the pin table below and in `docs/claude/2026-12-18_bldc_simplefoc_wiring.md`. The firmware (`drive_bldc`, SimpleFOC open-loop velocity) is planned and not written. Not tested yet: the BLDC drive, and the ESP-NOW link between two real boards with the final firmware.
 
 The old board, if it still runs the single-board firmware, also opens the AP `ESP-NM`. Reflash it with env `motor` before both boards run together.
 
@@ -75,28 +77,30 @@ ESP-LEDs (Seeed XIAO ESP32S3):
 
 The ring has 38 WS2812B (`LED_COUNT`) with a 900 mA limit (`LED_MAX_MA`).
 
-ESP-motor (Seeed XIAO ESP32S3):
+ESP-motor (Seeed XIAO ESP32S3), plan of 2026-12-18:
 
 | Pin | GPIO | Function |
 |---|---|---|
-| D1 | 2 | PWM phase A (IN1) |
-| D3 | 4 | PWM phase B (IN2) |
-| D8 | 7 | PWM phase C (IN3) |
-| D9 | 8 | driver enable (EN) |
-| D4 | 5 | I2C SDA (encoder AS5600) |
-| D5 | 6 | I2C SCL (encoder AS5600) |
-| D10 | 9 | battery voltage (pin VCC/11 of the driver) |
+| D0 | 1 | DC motor PWM, 1 kOhm to the base of the PN2222A |
+| D1 | 2 | BLDC IN1 |
+| D3 | 4 | BLDC IN2 |
+| D8 | 7 | BLDC IN3 |
+| D9 | 8 | driver enable (EN), with 10 kOhm to GND |
+| D4 | 5 | current sense CS1 (ADC1) |
+| D5 | 6 | current sense CS2 (ADC1) |
+| D10 | 9 | battery voltage (pin VCC/11 of the driver, ADC1) |
 | - | 21 | on-board user LED, link alive |
 
-D2 (GPIO3) is a strapping pin and stays unused. Constants are in `include/config.h`, hardware notes in `docs/claude/2026-12-12_hardware_facts.md`.
+D2 (GPIO3) is a strapping pin and stays unused; D6 and D7 are free (UART0). CS3 of the driver and its 3.3V pin stay open. Constants are in `include/config.h`, hardware notes in `docs/claude/2026-12-12_hardware_facts.md`.
 
 ## Where Pascal plugs in the drive
 
-The ESP-motor firmware reaches the drive only through `lib/drive/drive_api.h`. `lib/drive/drive_dc.cpp` (env `motor`, `-DDRIVE_DC`) is the open-loop DC drive and `lib/drive/drive_stub.cpp` simulates it. Add `lib/drive/drive_foc.cpp` with the five functions, then replace `-DDRIVE_DC` by `-DDRIVE_FOC` in the `build_flags` and SimpleFOC to the `lib_deps` of env `motor` in `platformio.ini`. The rules (no blocking in `drive_update`, `drive_enable(false)` must stop the motor) are in `docs/claude/PASCAL_DRIVE_INTEGRATION.md`.
+The ESP-motor firmware reaches the drive only through `lib/drive/drive_api.h`. `lib/drive/drive_dc.cpp` (env `motor`, `-DDRIVE_DC`) is the open-loop DC drive and `lib/drive/drive_stub.cpp` simulates it. The planned `lib/drive/drive_bldc.cpp` implements the same five functions with SimpleFOC in open-loop velocity mode (no encoder): `BLDCMotor(7, R_phase, KV)`, a voltage limit of about 2 V at the start, MCPWM driver on D1, D3, D8. Then `-DDRIVE_BLDC` and SimpleFOC in the `lib_deps` of env `motor`. The rules (no blocking in `drive_update`, `drive_enable(false)` must stop the motor) are in `docs/claude/PASCAL_DRIVE_INTEGRATION.md`. Which motor runs is not decided yet (report, section 7).
 
 ## To confirm
 
-- Driver pin names: motor driver SimpleFOC Mini v2.3 header order on the board, and the enable polarity (assumed active high).
-- Supply: SimpleFOC Mini minimum is 5 V on GitHub and Makerfabs but 8 V in the v2.3 docs. A LiPo 2S gives 6.0 to 8.4 V.
-- Encoder interface: 3 wires analog or I2C. The pins above assume I2C.
-- Motor HT2205: pole pairs and phase resistance (7 pole pairs and about 10 Ohm are typical for gimbal motors, not verified for this one).
+- Supply: SimpleFOC Mini minimum is 5 V on GitHub, Makerfabs and the main docs page but 8 V on the v2.3 connect page. The DRV8316 chip takes 4.5 V. A LiPo 2S gives 6.0 to 8.4 V. Check on the bench with a multimeter, then with the motor.
+- Motor BGM2208-70: 7 pole pairs and 13.5 Ohm between two wires (about 6.7 Ohm per phase, not verified). KV unknown.
+- EN pull resistor on the Mini is not in the docs. The 10 kOhm to GND is added.
+- Low-side current sensing with MCPWM on the ESP32-S3 is not verified.
+- Motor heat in open loop at standstill.
