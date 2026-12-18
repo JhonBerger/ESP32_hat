@@ -268,6 +268,22 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <tr><td>GND</td><td>-</td><td>ground</td><td>U4 GND (both pins), minus of BAT2, emitter of Q1</td><td>One common ground at the battery minus</td></tr>
 </table>
 
+<div style="break-inside:avoid">
+<h3>Jumper colours on the bench (BLDC, 2026-12-18)</h3>
+<p>Only the 6-pin row of the motor driver (GND, GND, EN, IN3, IN2, IN1) is soldered. The 5-hole row (3.3V, CS3, CS2, CS1, VCC/11) has no pins yet, so current sense and battery reading are not wired.</p>
+<table>
+<tr><th>Colour</th><th>Motor driver SimpleFOC Mini v2.3</th><th>Other end</th></tr>
+<tr><td><span style="display:inline-block;width:14px;height:14px;background:#d62728;vertical-align:middle"></span> red</td><td>M1</td><td>motor wire 1</td></tr>
+<tr><td><span style="display:inline-block;width:14px;height:14px;background:#2ca02c;vertical-align:middle"></span> green</td><td>M2</td><td>motor wire 2</td></tr>
+<tr><td><span style="display:inline-block;width:14px;height:14px;background:#1f5fd6;vertical-align:middle"></span> blue</td><td>M3</td><td>motor wire 3</td></tr>
+<tr><td><span style="display:inline-block;width:14px;height:14px;background:#111;vertical-align:middle"></span> black</td><td>GND</td><td>ESP-motor GND</td></tr>
+<tr><td><span style="display:inline-block;width:14px;height:14px;background:#fff;border:1px solid #888;vertical-align:middle"></span> white</td><td>EN</td><td>ESP-motor D9 (10 k&Omega; to GND)</td></tr>
+<tr><td><span style="display:inline-block;width:14px;height:14px;background:#ff8c00;vertical-align:middle"></span> orange</td><td>IN3</td><td>ESP-motor D8</td></tr>
+<tr><td><span style="display:inline-block;width:14px;height:14px;background:#f2d600;vertical-align:middle"></span> yellow</td><td>IN2</td><td>ESP-motor D3</td></tr>
+<tr><td><span style="display:inline-block;width:14px;height:14px;background:#8e44ad;vertical-align:middle"></span> purple</td><td>IN1</td><td>ESP-motor D1</td></tr>
+</table>
+</div>
+
 <h2>6. Open points and risks</h2>
 <p class="legend"><span class="l-unk">unknown</span><span class="l-risk">conflict or risk</span></p>
 <ul class="pts">

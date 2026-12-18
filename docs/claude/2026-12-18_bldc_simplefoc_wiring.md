@@ -37,6 +37,21 @@ Converter U5 (orange, to confirm): its input must work down to 6.0 V; model to c
 
 DC branch (built, works): motor plus to VCC_DC (5 V), motor minus to the PN2222A collector, emitter to GND, 10 kOhm across collector and emitter, flyback diode 1N5819 across the motor (cathode at VCC_DC, anode at the collector), 330 Ohm from D0 to the base (base current (3.3 - 0.7) V / 330 Ohm = 7.9 mA). Types of transistor and diode to confirm.
 
+## Jumper colours on the bench (Jhonattan, 2026-12-18)
+
+| Colour | Mini v2.3 | Other end |
+|---|---|---|
+| red | M1 | motor wire 1 |
+| green | M2 | motor wire 2 |
+| blue | M3 | motor wire 3 |
+| black | GND | ESP-motor GND |
+| white | EN | ESP-motor D9 (10 kOhm to GND) |
+| orange | IN3 | ESP-motor D8 |
+| yellow | IN2 | ESP-motor D3 |
+| purple | IN1 | ESP-motor D1 |
+
+Only the 6-pin row (GND, GND, EN, IN3, IN2, IN1) is soldered. The 5-hole row (3.3V, CS3, CS2, CS1, VCC/11) has no pins yet, so the current sense and the battery reading are not wired.
+
 ## Wiring steps (battery disconnected the whole time)
 
 1. Disconnect the battery (SW1 open, connector out).
