@@ -51,7 +51,7 @@
 #define VSENSE_FACTOR 11.0f
 #define BLDC_POLE_PAIRS 7
 #define BLDC_SUPPLY_V 7.4f   // 2S LiPo nominal (V); replaced by the measured VCC/11 voltage once the Mini is powered
-#define BLDC_VOLTAGE_LIMIT 2.0f  // start value (V); raise to 3-4 V if the torque is too low, watch the motor temperature
-#define BLDC_MAX_RAD_S 6.0f  // mechanical rad/s at 100 % (provisional)
+#define BLDC_VOLTAGE_LIMIT 3.0f  // V; 2 V was too weak for 30 rad/s (estimate 0.45 A, about 2 W in the motor: watch the temperature)
+#define BLDC_MAX_RAD_S 30.0f  // mechanical rad/s at 100 % (about 290 rpm); 6 rad/s was too slow on the bench (2026-12-18)
 #define BLDC_PWM_HZ 20000
 #define BLDC_DIR_SIGN 1      // set -1 to turn the other way
