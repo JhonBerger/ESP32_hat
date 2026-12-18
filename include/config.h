@@ -28,3 +28,7 @@
 #define DRIVE_MAX_RAD_S 6.0f
 #define TURBO_MS 3000        // turbo duration, restarted by every press
 #define TURBO_FACTOR 2.0f    // turbo doubles the set speed, capped at DRIVE_MAX_RAD_S
+// DC test drive (env motor_dc): one low-side switch on D0 / GPIO1, free in the FOC pin plan
+#define DC_PWM_PIN 1         // D0 / GPIO1
+#define DC_PWM_HZ 20000      // above hearing for the motor; an LED does not care
+#define DC_PWM_BITS 10

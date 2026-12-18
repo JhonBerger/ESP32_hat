@@ -1,4 +1,4 @@
-#if !defined(DRIVE_FOC) && !defined(DRIVE_REMOTE)
+#if !defined(DRIVE_FOC) && !defined(DRIVE_REMOTE) && !defined(DRIVE_DC)
 #include <math.h>
 
 #include "drive_api.h"
