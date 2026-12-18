@@ -83,14 +83,16 @@ ESP-motor (Seeed XIAO ESP32S3), plan of 2026-12-18:
 | Pin | GPIO | Function |
 |---|---|---|
 | D0 | 1 | DC motor PWM, 330 Ohm (Rb) to the base of the PN2222A |
-| D1 | 2 | BLDC IN1 |
-| D3 | 4 | BLDC IN2 |
-| D8 | 7 | BLDC IN3 |
-| D9 | 8 | driver enable (EN), with 10 kOhm to GND |
+| D1 | 2 | supply voltage (pin VCC/11 of the driver, ADC1; 0.67 V at 7.4 V, 0.76 V at 8.4 V) |
+| D7 | 44 | BLDC IN1 (UART0 RX, free because the log runs over USB) |
+| D8 | 7 | BLDC IN2 |
+| D9 | 8 | BLDC IN3 |
+| D10 | 9 | driver enable (EN), with 10 kOhm to GND |
 | D4 | 5 | current sense CS1 (ADC1) |
 | D5 | 6 | current sense CS2 (ADC1) |
-| D10 | 9 | supply voltage (pin VCC/11 of the driver, ADC1; 0.67 V at 7.4 V, 0.76 V at 8.4 V) |
 | - | 21 | on-board user LED, link alive |
+
+Free: D2 (GPIO3, strapping pin), D3 (GPIO4), D6 (GPIO43, UART0 TX). D7..D10 sit next to GND and 3V3 on one side of the XIAO, in the same order as the Mini header GND, GND, EN, IN3, IN2, IN1, so the jumpers run side by side (skip the 3V3 pin). The old order came from the encoder plan (I2C on D4/D5).
 
 DC motor circuit (built, works): the final supply is the 2S LiPo BAT2 (7.4 V nominal, 6.0 V empty, 8.4 V full) behind the switch SW1, net VBAT; the 9 V mains adapter used so far is only for the bench. VBAT feeds a step-down converter U5 to 5 V (model to confirm; its input must work down to 6.0 V, option: DC motor directly on VBAT with the duty capped at 5/7.4 = 68 %). The 5 V output is the DC link of the DC motor only. The motor sits between VCC_DC and the collector of the PN2222A, emitter to GND, 10 kOhm across collector and emitter, flyback diode 1N5819 with the cathode at VCC_DC and the anode at the collector (transistor and diode types to confirm). The GND of ESP-motor is on the minus pin of the battery. The SimpleFOC Mini sits on VBAT before the converter (6.0-8.4 V, to verify on the bench), with a 220 uF capacitor across its + and - terminals. ESP-motor itself, final design without USB (proposal): Pololu D24V5F5 (U3) from VBAT, VOUT through the Schottky diode D1 1N5817 to the XIAO 5V pin; on the bench USB-C. Speed and torque of the BLDC from 7.4 V: report, section 10. The pin drawing of the XIAO (bottom view, with the BAT pads) is `docs/report/img/xiao_esp32s3_pinout_bottom.png`; from the top the two pin rows swap sides.
 
@@ -98,7 +100,7 @@ D2 (GPIO3) is a strapping pin and stays unused; D6 and D7 are free (UART0). CS3 
 
 ## Where Pascal plugs in the drive
 
-The ESP-motor firmware reaches the drive only through `lib/drive/drive_api.h`. `lib/drive/drive_motor.cpp` (env `motor`, `-DDRIVE_MOTOR`) holds both drives: the DC drive on D0 (LEDC) and the BLDC with SimpleFOC (`BLDCMotor(7)`, `velocity_openloop`, MCPWM on D1, D3, D8, EN on D9; the driver supply follows the VCC/11 reading). `drive_select()` picks the motor; `lib/drive/drive_stub.cpp` simulates both. A closed-loop or sensorless FOC can replace the BLDC part behind the same functions. The rules (no blocking in `drive_update`, `drive_enable(false)` must stop the motor) are in `docs/claude/PASCAL_DRIVE_INTEGRATION.md`. 
+The ESP-motor firmware reaches the drive only through `lib/drive/drive_api.h`. `lib/drive/drive_motor.cpp` (env `motor`, `-DDRIVE_MOTOR`) holds both drives: the DC drive on D0 (LEDC) and the BLDC with SimpleFOC (`BLDCMotor(7)`, `velocity_openloop`, MCPWM on D7, D8, D9, EN on D10; the driver supply follows the VCC/11 reading). `drive_select()` picks the motor; `lib/drive/drive_stub.cpp` simulates both. A closed-loop or sensorless FOC can replace the BLDC part behind the same functions. The rules (no blocking in `drive_update`, `drive_enable(false)` must stop the motor) are in `docs/claude/PASCAL_DRIVE_INTEGRATION.md`. 
 
 ## To confirm
 

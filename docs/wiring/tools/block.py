@@ -149,7 +149,7 @@ s.text(1396,352,'input must work down to 6.0 V;',10.5,fill=ORG,bold=True,halo=Tr
 s.text(1396,366,'option: no U5, duty cap 68 %',10.5,fill=ORG,bold=True,halo=True)
 s.line([(1510,205),(1710,205),(1710,380)],BRN,3,arrow=True); lab(1650,195,'VBAT 7.4 V (to verify at 6.0 V)',ORG)
 # ESP-motor -> driver PWM
-s.line([(1110,640),(1110,654),(1640,654),(1640,570)],BLU,3,arrow=True); lab(1330,646,'IN1/IN2/IN3 + EN (BLDC)',BLU); s.text(1200,628,'(pin order: check)',12.5,fill=ORG,bold=True,halo=True)
+s.line([(1110,640),(1110,654),(1640,654),(1640,570)],BLU,3,arrow=True); lab(1330,646,'IN1/IN2/IN3 + EN (BLDC)',BLU); s.text(1200,628,'(D7, D8, D9, D10)',12.5,fill=ORG,bold=True,halo=True)
 # driver -> motor
 s.line([(1770,570),(1770,700)],BLK,5,arrow=True); lab(1778,640,'phases',BLK,'start')
 # ESP-motor D0 -> DC motor stage
@@ -157,7 +157,7 @@ s.line([(1030,640),(1030,795),(1268,795)],BLU,3,arrow=True); lab(1150,785,'DC PW
 # battery -> DC motor
 s.line([(1390,570),(1390,700)],RED,3,arrow=True); lab(1396,606,'5 V (VCC_DC)',RED,'start')
 # current sense and battery voltage back to ESP-motor
-s.line([(1700,570),(1700,682),(1070,682),(1070,642)],GRN,2.5,arrow=True); lab(1380,679,'CS1, CS2 (current), VCC/11 (supply) to D4, D5, D10',GRN)
+s.line([(1700,570),(1700,682),(1070,682),(1070,642)],GRN,2.5,arrow=True); lab(1380,679,'CS1, CS2 (current), VCC/11 (supply) to D4, D5, D1',GRN)
 # legend
 lx,ly=10,985
 s.rect(lx,ly,1100,165,fill='#fff',stroke='#999',sw=1.2,rx=6)

@@ -223,7 +223,7 @@
 <text x="1650" y="195" font-size="12.5" fill="#e07b00" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">VBAT 7.4 V (to verify at 6.0 V)</text>
 <polyline points="1110,640 1110,654 1640,654 1640,570" fill="none" stroke="#1d5fd1" stroke-width="3" marker-end="url(#a_blu)" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="1330" y="646" font-size="12.5" fill="#1d5fd1" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">IN1/IN2/IN3 + EN (BLDC)</text>
-<text x="1200" y="628" font-size="12.5" fill="#e07b00" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">(pin order: check)</text>
+<text x="1200" y="628" font-size="12.5" fill="#e07b00" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">(D7, D8, D9, D10)</text>
 <polyline points="1770,570 1770,700" fill="none" stroke="#111111" stroke-width="5" marker-end="url(#a_blk)" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="1778" y="640" font-size="12.5" fill="#111111" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">phases</text>
 <polyline points="1030,640 1030,795 1268,795" fill="none" stroke="#1d5fd1" stroke-width="3" marker-end="url(#a_blu)" stroke-linejoin="round" stroke-linecap="round"/>
@@ -231,7 +231,7 @@
 <polyline points="1390,570 1390,700" fill="none" stroke="#d62828" stroke-width="3" marker-end="url(#a_red)" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="1396" y="606" font-size="12.5" fill="#d62828" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">5 V (VCC_DC)</text>
 <polyline points="1700,570 1700,682 1070,682 1070,642" fill="none" stroke="#1b9a3a" stroke-width="2.5" marker-end="url(#a_grn)" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="1380" y="679" font-size="12.5" fill="#1b9a3a" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">CS1, CS2 (current), VCC/11 (supply) to D4, D5, D10</text>
+<text x="1380" y="679" font-size="12.5" fill="#1b9a3a" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="4">CS1, CS2 (current), VCC/11 (supply) to D4, D5, D1</text>
 <rect x="10" y="985" width="1100" height="165" rx="6" fill="#fff" stroke="#999" stroke-width="1.2" />
 <text x="22" y="1005" font-size="13" fill="#222" font-weight="bold">Legend</text>
 <polyline points="24,1027 64,1027" fill="none" stroke="#d62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>

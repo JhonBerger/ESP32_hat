@@ -17,15 +17,19 @@ The AS5600 encoder and the HT2205 motor are dropped (2026-12-18, no time for an 
 | XIAO pin | GPIO | Net | Goes to |
 |---|---|---|---|
 | D0 | 1 | DC_PWM | 330 Ohm (Rb) to the PN2222A base (DC motor), unchanged |
-| D1 | 2 | IN1 | Mini IN1 |
-| D3 | 4 | IN2 | Mini IN2 |
-| D8 | 7 | IN3 | Mini IN3 |
-| D9 | 8 | EN | Mini EN, plus 10 kOhm from EN to GND so the driver stays off while the ESP boots |
+| D1 | 2 | VBAT_SENSE | Mini VCC/11 (ADC1) |
+| D7 | 44 | IN1 | Mini IN1 (UART0 RX, free because the log runs over USB) |
+| D8 | 7 | IN2 | Mini IN2 |
+| D9 | 8 | IN3 | Mini IN3 |
+| D10 | 9 | EN | Mini EN, plus 10 kOhm from EN to GND so the driver stays off while the ESP boots |
 | D4 | 5 | CS1 | Mini CS1 (ADC1) |
 | D5 | 6 | CS2 | Mini CS2 (ADC1) |
-| D10 | 9 | VBAT_SENSE | Mini VCC/11 (ADC1) |
 | D2 | 3 | free | strapping pin, keep free |
-| D6, D7 | 43, 44 | free | UART0, no ADC |
+| D3 | 4 | free | |
+| D6 | 43 | free | UART0 TX |
+
+D7..D10 sit next to GND and 3V3 on one side of the XIAO, in the same order as the Mini header GND, GND, EN, IN3, IN2, IN1, so the jumpers run side by side (skip the 3V3 pin). The old order came from the encoder plan (I2C on D4/D5).
+
 | GND | - | GND | Mini GND (both pins), minus of BAT2, DC motor emitter: one common ground at the battery minus |
 | - | 21 | user LED | link alive |
 
@@ -45,10 +49,10 @@ DC branch (built, works): motor plus to VCC_DC (5 V), motor minus to the PN2222A
 | green | M2 | motor wire 2 |
 | blue | M3 | motor wire 3 |
 | black | GND | ESP-motor GND |
-| white | EN | ESP-motor D9 (10 kOhm to GND) |
-| orange | IN3 | ESP-motor D8 |
-| yellow | IN2 | ESP-motor D3 |
-| purple | IN1 | ESP-motor D1 |
+| white | EN | ESP-motor D10 (10 kOhm to GND) |
+| orange | IN3 | ESP-motor D9 |
+| yellow | IN2 | ESP-motor D8 |
+| purple | IN1 | ESP-motor D7 |
 
 Only the 6-pin row (GND, GND, EN, IN3, IN2, IN1) is soldered. The 5-hole row (3.3V, CS3, CS2, CS1, VCC/11) has no pins yet, so the current sense and the battery reading are not wired.
 
@@ -56,9 +60,9 @@ Only the 6-pin row (GND, GND, EN, IN3, IN2, IN1) is soldered. The 5-hole row (3.
 
 1. Disconnect the battery (SW1 open, connector out).
 2. Connect GND first: XIAO GND, Mini GND (both pins), converter GND, minus of the battery, DC motor emitter, all at one point.
-3. Solder the 10 kOhm from EN to GND at the Mini header, then the wire D9 to EN.
-4. Connect D1, D3, D8 to IN1, IN2, IN3.
-5. Connect D4, D5 to CS1, CS2 and D10 to VCC/11. Leave CS3 and 3.3V open.
+3. Solder the 10 kOhm from EN to GND at the Mini header, then the wire D10 to EN.
+4. Connect D7, D8, D9 to IN1, IN2, IN3 (D7..D10 and the Mini row run side by side).
+5. Connect D4, D5 to CS1, CS2 and D1 to VCC/11. Leave CS3 and 3.3V open.
 6. Connect the three motor wires to M1, M2, M3.
 7. Connect the 220 uF capacitor across the Mini + and - terminals (check the polarity of the stripe).
 8. Check the polarity of the battery with a multimeter, then connect its plus (through SW1) to the Mini + terminal, to the converter input and to U3.

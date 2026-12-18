@@ -226,11 +226,11 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <tr><td>VCC_DC</td><td>U5 VOUT, motor M2 plus, D3 cathode (the DC link of the DC motor only)</td><td>5 V</td></tr>
 <tr><td>5V_CTRL</td><td>U3 VOUT through D1 (1N5817) to the U1 5V pin. Proposal; on the bench USB-C</td><td>5 V minus the diode drop</td></tr>
 <tr><td>3V3</td><td>U1 3V3 pin (output). Nothing is connected to it; the 3.3V pin of U4 stays open too</td><td>3.3 V</td></tr>
-<tr><td>IN1, IN2, IN3</td><td>U1 D1, D3, D8 to U4 IN1, IN2, IN3</td><td>3.3 V logic</td></tr>
-<tr><td>EN</td><td>U1 D9, U4 EN, R3 (10 k&Omega;) to GND_MOT</td><td>3.3 V logic</td></tr>
+<tr><td>IN1, IN2, IN3</td><td>U1 D7, D8, D9 to U4 IN1, IN2, IN3</td><td>3.3 V logic</td></tr>
+<tr><td>EN</td><td>U1 D10, U4 EN, R3 (10 k&Omega;) to GND_MOT</td><td>3.3 V logic</td></tr>
 <tr><td>CS1, CS2</td><td>U4 CS1, CS2 to U1 D4, D5 (CS3 open)</td><td>analog, 150 mV/A</td></tr>
 <tr><td>DC_PWM</td><td>U1 D0, R2 (330 &Omega;), base of Q1. R4 (10 k&Omega;) between collector and emitter</td><td>3.3 V logic</td></tr>
-<tr><td>VBAT_SENSE</td><td>U4 VCC/11, U1 D10, C3 to GND_MOT</td><td>0.67 V at 7.4 V, 0.76 V at 8.4 V (VBAT / 11)</td></tr>
+<tr><td>VBAT_SENSE</td><td>U4 VCC/11, U1 D1, C3 to GND_MOT</td><td>0.67 V at 7.4 V, 0.76 V at 8.4 V (VBAT / 11)</td></tr>
 <tr><td>GND_MOT</td><td>BAT2 -, U1 GND, U5 GND, U3 GND, U4, C3, C4 -, R3, emitter of Q1 (common ground at the minus pin of the battery)</td><td>0 V</td></tr>
 </table>
 <p class="fix">GND_LED and GND_MOT are not connected. The motor terminals M1, M2, M3 of U4 go to the three wires of the BLDC motor BGM2208-70 in any order (two swapped wires reverse the direction). The collector of Q1 goes to the minus of the DC motor M2.</p>
@@ -252,21 +252,22 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <table>
 <tr><th>D pin</th><th>GPIO</th><th>Function</th><th>Connected to</th><th>Note</th></tr>
 <tr><td>D0</td><td>1</td><td>DC_PWM</td><td>R2 330 &Omega; to the base of Q1</td><td>DC motor, unchanged, works</td></tr>
-<tr><td>D1</td><td>2</td><td>IN1</td><td>U4 IN1</td><td></td></tr>
+<tr><td>D1</td><td>2</td><td>VBAT_SENSE</td><td>U4 VCC/11</td><td>ADC1</td></tr>
 <tr><td>D2</td><td>3</td><td>not used</td><td>-</td><td>Strapping pin, keep free</td></tr>
-<tr><td>D3</td><td>4</td><td>IN2</td><td>U4 IN2</td><td></td></tr>
+<tr><td>D3</td><td>4</td><td>free</td><td>-</td><td></td></tr>
 <tr><td>D4</td><td>5</td><td>CS1</td><td>U4 CS1</td><td>ADC1, current of phase 1</td></tr>
 <tr><td>D5</td><td>6</td><td>CS2</td><td>U4 CS2</td><td>ADC1, current of phase 2</td></tr>
 <tr><td>D6</td><td>43</td><td>free</td><td>-</td><td>UART0 TX, no ADC</td></tr>
-<tr><td>D7</td><td>44</td><td>free</td><td>-</td><td>UART0 RX, no ADC</td></tr>
-<tr><td>D8</td><td>7</td><td>IN3</td><td>U4 IN3</td><td></td></tr>
-<tr><td>D9</td><td>8</td><td>EN</td><td>U4 EN and R3 10 k&Omega; to GND</td><td>The pull-down keeps the driver off while the ESP boots. Active high assumed</td></tr>
-<tr><td>D10</td><td>9</td><td>VBAT_SENSE</td><td>U4 VCC/11</td><td>ADC1</td></tr>
+<tr><td>D7</td><td>44</td><td>IN1</td><td>U4 IN1</td><td>UART0 RX, free because the log runs over USB</td></tr>
+<tr><td>D8</td><td>7</td><td>IN2</td><td>U4 IN2</td><td></td></tr>
+<tr><td>D9</td><td>8</td><td>IN3</td><td>U4 IN3</td><td></td></tr>
+<tr><td>D10</td><td>9</td><td>EN</td><td>U4 EN and R3 10 k&Omega; to GND</td><td>The pull-down keeps the driver off while the ESP boots. Active high assumed</td></tr>
 <tr><td>-</td><td>21</td><td>link LED</td><td>on-board user LED</td><td>On while commands from ESP-LEDs arrive</td></tr>
 <tr><td>5V</td><td>-</td><td>5 V in</td><td>D1 from U3 (proposal); on the bench USB-C</td><td>Also USB VBUS, hence the diode</td></tr>
 <tr><td>3V3</td><td>-</td><td>3.3 V out</td><td>not connected</td><td>The 3.3V pin of U4 is an output (20 mA max): never connect the two</td></tr>
 <tr><td>GND</td><td>-</td><td>ground</td><td>U4 GND (both pins), minus of BAT2, emitter of Q1</td><td>One common ground at the battery minus</td></tr>
 </table>
+<p>D7..D10 sit next to GND and 3V3 on one side of the XIAO, in the same order as the Mini header GND, GND, EN, IN3, IN2, IN1, so the jumpers run side by side (skip the 3V3 pin). The old order came from the encoder plan (I2C on D4/D5).</p>
 
 <div style="break-inside:avoid">
 <h3>Jumper colours on the bench (BLDC, 2026-12-18)</h3>
@@ -277,10 +278,10 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <tr><td><span style="display:inline-block;width:14px;height:14px;background:#2ca02c;vertical-align:middle"></span> green</td><td>M2</td><td>motor wire 2</td></tr>
 <tr><td><span style="display:inline-block;width:14px;height:14px;background:#1f5fd6;vertical-align:middle"></span> blue</td><td>M3</td><td>motor wire 3</td></tr>
 <tr><td><span style="display:inline-block;width:14px;height:14px;background:#111;vertical-align:middle"></span> black</td><td>GND</td><td>ESP-motor GND</td></tr>
-<tr><td><span style="display:inline-block;width:14px;height:14px;background:#fff;border:1px solid #888;vertical-align:middle"></span> white</td><td>EN</td><td>ESP-motor D9 (10 k&Omega; to GND)</td></tr>
-<tr><td><span style="display:inline-block;width:14px;height:14px;background:#ff8c00;vertical-align:middle"></span> orange</td><td>IN3</td><td>ESP-motor D8</td></tr>
-<tr><td><span style="display:inline-block;width:14px;height:14px;background:#f2d600;vertical-align:middle"></span> yellow</td><td>IN2</td><td>ESP-motor D3</td></tr>
-<tr><td><span style="display:inline-block;width:14px;height:14px;background:#8e44ad;vertical-align:middle"></span> purple</td><td>IN1</td><td>ESP-motor D1</td></tr>
+<tr><td><span style="display:inline-block;width:14px;height:14px;background:#fff;border:1px solid #888;vertical-align:middle"></span> white</td><td>EN</td><td>ESP-motor D10 (10 k&Omega; to GND)</td></tr>
+<tr><td><span style="display:inline-block;width:14px;height:14px;background:#ff8c00;vertical-align:middle"></span> orange</td><td>IN3</td><td>ESP-motor D9</td></tr>
+<tr><td><span style="display:inline-block;width:14px;height:14px;background:#f2d600;vertical-align:middle"></span> yellow</td><td>IN2</td><td>ESP-motor D8</td></tr>
+<tr><td><span style="display:inline-block;width:14px;height:14px;background:#8e44ad;vertical-align:middle"></span> purple</td><td>IN1</td><td>ESP-motor D7</td></tr>
 </table>
 </div>
 
@@ -323,11 +324,11 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <tr><td>4</td><td>Brightness 0 to 255</td><td>Brightness of the whole ring</td><td>LED ring; the firmware caps the current at 900 mA</td></tr>
 <tr><td>5</td><td>Solid, Chase, Rainbow, Pulse, Custom, Off</td><td>Light effect; Chase runs in the direction of the car, Off switches all LEDs dark</td><td>LED ring</td></tr>
 <tr><td>6</td><td>Effect speed 1 to 10</td><td>How fast Chase, Rainbow and Pulse move</td><td>LED ring</td></tr>
-<tr><td>7</td><td>Drive on / Drive off</td><td>Switches the motor on or off</td><td>Over ESP-NOW to ESP-motor, then enable pin EN of the motor driver SimpleFOC Mini, pin D9</td></tr>
+<tr><td>7</td><td>Drive on / Drive off</td><td>Switches the motor on or off</td><td>Over ESP-NOW to ESP-motor, then enable pin EN of the motor driver SimpleFOC Mini, pin D10</td></tr>
 <tr><td>8</td><td>Forward / Reverse</td><td>Direction of the camper on the track</td><td>Direction of the car; the DC drive is one-way, so it does nothing there</td></tr>
-<tr><td>9</td><td>Speed 0 to 100 %</td><td>Target speed of the magnet arm in percent</td><td>Over ESP-NOW to ESP-motor: DC motor: PWM on D0 to Q1. BLDC: SimpleFOC open loop, PWM on D1, D3, D8 to IN1, IN2, IN3 of the motor driver</td></tr>
+<tr><td>9</td><td>Speed 0 to 100 %</td><td>Target speed of the magnet arm in percent</td><td>Over ESP-NOW to ESP-motor: DC motor: PWM on D0 to Q1. BLDC: SimpleFOC open loop, PWM on D7, D8, D9 to IN1, IN2, IN3 of the motor driver</td></tr>
 <tr><td>10</td><td>Set / Actual</td><td>Set = target sent by the phone; Actual = duty applied by ESP-motor</td><td>Actual is the ramped duty, not a measured speed (no encoder)</td></tr>
-<tr><td>11</td><td>Battery</td><td>Battery voltage</td><td>Pin VCC/11 of the motor driver to pin D10 of ESP-motor. Shows "Motor not connected" while ESP-motor does not answer</td></tr>
+<tr><td>11</td><td>Battery</td><td>Battery voltage</td><td>Pin VCC/11 of the motor driver to pin D1 of ESP-motor. Shows "Motor not connected" while ESP-motor does not answer</td></tr>
 <tr><td>12</td><td>STOP</td><td>Stops the motor at once (drive off, speed 0)</td><td>Same as 7. The motor also stops by itself 2 s after the last message from the phone, or 0.5 s after the last command from ESP-LEDs</td></tr>
 </table>
 <p class="fix">Changed after the screenshots: the drive controls are icons (reverse, one play/pause button instead of Drive on and STOP, forward, turbo); the speed slider sits to the right of the two displays (set and actual speed in percent); the Off button was added; brightness and effect speed share one row with the colour; a collapsible Settings section (chase direction) sits below the congratulations; the ring preview now shows every effect, not only painted dots.</p>

@@ -250,8 +250,8 @@
 <polyline points="1310,300 1340,300" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="1312" y="297" font-size="9" fill="#555">2</text>
 <text x="1345" y="304" font-size="11" fill="#111">D1 / GPIO2</text>
-<polyline points="1310,300 1306,300" fill="none" stroke="#1d5fd1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="1304" y="304" font-size="12" fill="#1d5fd1" text-anchor="end" font-weight="bold">IN1</text>
+<polyline points="1310,300 1306,300" fill="none" stroke="#1b9a3a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1304" y="304" font-size="12" fill="#1b9a3a" text-anchor="end" font-weight="bold">VBAT_SENSE</text>
 <polyline points="1310,340 1340,340" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="1312" y="337" font-size="9" fill="#555">3</text>
 <text x="1345" y="344" font-size="11" fill="#111">D2 / GPIO3</text>
@@ -260,8 +260,8 @@
 <polyline points="1310,380 1340,380" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="1312" y="377" font-size="9" fill="#555">4</text>
 <text x="1345" y="384" font-size="11" fill="#111">D3 / GPIO4</text>
-<polyline points="1310,380 1306,380" fill="none" stroke="#1d5fd1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="1304" y="384" font-size="12" fill="#1d5fd1" text-anchor="end" font-weight="bold">IN2</text>
+<text x="1298" y="384" font-size="11" fill="#888" text-anchor="end" font-style="italic">free</text>
+<circle cx="1310" cy="380" r="3.5" fill="#fff" stroke="#111111" stroke-width="1.5"/>
 <polyline points="1310,420 1340,420" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="1312" y="417" font-size="9" fill="#555">5</text>
 <text x="1345" y="424" font-size="11" fill="#111">D4 / GPIO5</text>
@@ -296,33 +296,32 @@
 <polyline points="1520,380 1550,380" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="1548" y="377" font-size="9" fill="#555" text-anchor="end">11</text>
 <text x="1515" y="384" font-size="11" fill="#111" text-anchor="end">D10 / GPIO9</text>
-<text x="1556" y="384" font-size="12" fill="#1b9a3a" font-weight="bold">VBAT_SENSE</text>
+<polyline points="1550,380 1640,380" fill="none" stroke="#1d5fd1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1640" cy="380" r="3" fill="#1d5fd1" stroke="#1d5fd1" stroke-width="1"/>
+<text x="1556" y="373" font-size="11" fill="#1d5fd1" font-weight="bold">EN</text>
+<polyline points="1640,380 1640,390" fill="none" stroke="#1d5fd1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1633" y="390" width="14" height="50" rx="0" fill="#fff" stroke="#111111" stroke-width="2" />
+<polyline points="1640,440 1640,448" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1640,448 1640,456" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1630,456 1650,456" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1634,460 1646,460" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1638,464 1642,464" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1654" y="412" font-size="11" fill="#222" font-weight="bold">R3 10 kΩ</text>
+<text x="1654" y="426" font-size="10" fill="#555">EN pull-down</text>
 <polyline points="1520,420 1550,420" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="1548" y="417" font-size="9" fill="#555" text-anchor="end">10</text>
 <text x="1515" y="424" font-size="11" fill="#111" text-anchor="end">D9 / GPIO8</text>
-<polyline points="1550,420 1640,420" fill="none" stroke="#1d5fd1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="1640" cy="420" r="3" fill="#1d5fd1" stroke="#1d5fd1" stroke-width="1"/>
-<text x="1556" y="413" font-size="11" fill="#1d5fd1" font-weight="bold">EN</text>
-<polyline points="1640,420 1640,430" fill="none" stroke="#1d5fd1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="1633" y="430" width="14" height="50" rx="0" fill="#fff" stroke="#111111" stroke-width="2" />
-<polyline points="1640,480 1640,488" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1640,488 1640,496" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1630,496 1650,496" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1634,500 1646,500" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1638,504 1642,504" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="1654" y="452" font-size="11" fill="#222" font-weight="bold">R3 10 kΩ</text>
-<text x="1654" y="466" font-size="10" fill="#555">EN pull-down</text>
+<text x="1556" y="424" font-size="12" fill="#1d5fd1" font-weight="bold">IN3</text>
 <polyline points="1520,460 1550,460" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="1548" y="457" font-size="9" fill="#555" text-anchor="end">9</text>
 <text x="1515" y="464" font-size="11" fill="#111" text-anchor="end">D8 / GPIO7</text>
-<text x="1556" y="464" font-size="12" fill="#1d5fd1" font-weight="bold">IN3</text>
+<text x="1556" y="464" font-size="12" fill="#1d5fd1" font-weight="bold">IN2</text>
 <polyline points="1520,500 1550,500" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="1548" y="497" font-size="9" fill="#555" text-anchor="end">8</text>
 <text x="1515" y="504" font-size="11" fill="#111" text-anchor="end">D7 / GPIO44</text>
-<circle cx="1553" cy="500" r="3.5" fill="#fff" stroke="#111111" stroke-width="1.5"/>
-<text x="1562" y="504" font-size="11" fill="#888" font-style="italic">free</text>
+<text x="1556" y="504" font-size="12" fill="#1d5fd1" font-weight="bold">IN1</text>
 <text x="1340" y="548" font-size="12" fill="#222" font-weight="bold">U1 controller Seeed XIAO ESP32S3 = ESP-motor</text>
-<text x="1340" y="563" font-size="10.5" fill="#555">pin order as on the Seeed wiki</text>
+<text x="1340" y="563" font-size="10.5" fill="#555">pin order as on the Seeed wiki; D7..D10 = IN1, IN2, IN3, EN</text>
 <text x="1340" y="580" font-size="10.5" fill="#555">GPIO21: on-board LED,</text>
 <text x="1340" y="593" font-size="10.5" fill="#555">on while the radio link is alive</text>
 <polyline points="1430,230 1430,200" fill="none" stroke="#7b2cbf" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>

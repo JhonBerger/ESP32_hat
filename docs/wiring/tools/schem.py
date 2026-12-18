@@ -113,12 +113,12 @@ s.add('<g transform="translate(0,680)">')
 # ---- XIAO
 xx,xy,xw,xh=1340,230,180,300
 box(xx,xy,xw,xh)
-Lp=[('1','D0 / GPIO1','DC_PWM',BLU),('2','D1 / GPIO2','IN1',BLU),('3','D2 / GPIO3','free (strapping)',None),('4','D3 / GPIO4','IN2',BLU),('5','D4 / GPIO5','CS1',GRN),('6','D5 / GPIO6','CS2',GRN),('7','D6 / GPIO43','free',None)]
+Lp=[('1','D0 / GPIO1','DC_PWM',BLU),('2','D1 / GPIO2','VBAT_SENSE',GRN),('3','D2 / GPIO3','free (strapping)',None),('4','D3 / GPIO4','free',None),('5','D4 / GPIO5','CS1',GRN),('6','D5 / GPIO6','CS2',GRN),('7','D6 / GPIO43','free',None)]
 for i,(n,nm,net,c) in enumerate(Lp):
     y=260+40*i; lpin(xx,y,n,nm)
     if net.startswith('free'): s.text(xx-42,y+4,net,11,'end',fill='#888',italic=True); openend(xx-30,y)
     else: s.line([(xx-30,y),(xx-34,y)],c,2); flag(xx-30,y,net,c)
-Rp=[('14','5V',RED,'5V_CTRL'),('13','GND',None,'GND'),('12','3V3',RED,'3V3 (output), not used'),('11','D10 / GPIO9',GRN,'VBAT_SENSE'),('10','D9 / GPIO8',BLU,'EN'),('9','D8 / GPIO7',BLU,'IN3'),('8','D7 / GPIO44',None,'free')]
+Rp=[('14','5V',RED,'5V_CTRL'),('13','GND',None,'GND'),('12','3V3',RED,'3V3 (output), not used'),('11','D10 / GPIO9',BLU,'EN'),('10','D9 / GPIO8',BLU,'IN3'),('9','D8 / GPIO7',BLU,'IN2'),('8','D7 / GPIO44',BLU,'IN1')]
 for i,(n,nm,c,net) in enumerate(Rp):
     y=260+40*i; rpin(xx+xw,y,n,nm)
     ex=xx+xw+30
@@ -131,7 +131,7 @@ for i,(n,nm,c,net) in enumerate(Rp):
         s.text(ex+104,y+32,'R3 10 kΩ',11,bold=True); s.text(ex+104,y+46,'EN pull-down',10,fill='#555')
     else: flag(ex,y,net,c if net!='5V_CTRL' else RED,'R')
 s.text(xx,xy+xh+18,'U1 controller Seeed XIAO ESP32S3 = ESP-motor',12,bold=True)
-s.text(xx,xy+xh+33,'pin order as on the Seeed wiki',10.5,fill='#555')
+s.text(xx,xy+xh+33,'pin order as on the Seeed wiki; D7..D10 = IN1, IN2, IN3, EN',10.5,fill='#555')
 s.text(xx,xy+xh+50,'GPIO21: on-board LED,',10.5,fill='#555'); s.text(xx,xy+xh+63,'on while the radio link is alive',10.5,fill='#555')
 antenna(1430,230,-1); s.text(1446,206,'antenna (on-board)',10,fill=PUR)
 # ---- BAT2 + SW1

@@ -41,13 +41,13 @@
 
 // BLDC drive (env motor): DYS BGM2208-70 on a SimpleFOC Mini v2.3 (DRV8316), open-loop velocity, no encoder.
 // Speed on the page stays 0..100 %; for the BLDC 100 % = BLDC_MAX_RAD_S.
-#define BLDC_IN1_PIN 2       // D1 / GPIO2 -> Mini IN1 (phase A)
-#define BLDC_IN2_PIN 4       // D3 / GPIO4 -> Mini IN2 (phase B)
-#define BLDC_IN3_PIN 7       // D8 / GPIO7 -> Mini IN3 (phase C)
-#define BLDC_EN_PIN 8        // D9 / GPIO8 -> Mini EN (low = outputs off)
+#define BLDC_IN1_PIN 44      // D7 / GPIO44 (UART0 RX, free: log runs over USB) -> Mini IN1 (phase A)
+#define BLDC_IN2_PIN 7       // D8 / GPIO7 -> Mini IN2 (phase B)
+#define BLDC_IN3_PIN 8       // D9 / GPIO8 -> Mini IN3 (phase C)
+#define BLDC_EN_PIN 9        // D10 / GPIO9 -> Mini EN (low = outputs off), 10 kOhm to GND
 #define BLDC_CS1_PIN 5       // D4 / GPIO5 -> Mini current sense 1 (wired, not used in code yet)
 #define BLDC_CS2_PIN 6       // D5 / GPIO6 -> Mini current sense 2 (wired, not used in code yet)
-#define VSENSE_PIN 9         // D10 / GPIO9 <- Mini VCC / 11 (battery voltage)
+#define VSENSE_PIN 2         // D1 / GPIO2 (ADC1) <- Mini VCC / 11 (battery voltage)
 #define VSENSE_FACTOR 11.0f
 #define BLDC_POLE_PAIRS 7
 #define BLDC_SUPPLY_V 7.4f   // 2S LiPo nominal (V); replaced by the measured VCC/11 voltage once the Mini is powered
