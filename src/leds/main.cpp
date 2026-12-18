@@ -51,10 +51,7 @@ void loop() {
   }
   // Every pass: turbo expiry and the watchdog both change the target without a command.
   drive_enable(state.drive.en);
-  if (state.drive.mode == DRIVE_MODE_DUTY)
-    drive_set_duty(state_drive_duty(state));
-  else
-    drive_set_speed(state_drive_target(state, now));
+  drive_set_speed(state_drive_target(state, now));
   drive_update(now);
 
   static uint32_t t_radio_log = 0;

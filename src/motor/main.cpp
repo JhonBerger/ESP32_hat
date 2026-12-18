@@ -1,5 +1,5 @@
 // ESP-motor: receives drive commands from ESP-LEDs by ESP-NOW and runs the
-// drive (lib/drive: stub, or Pascal's drive_foc.cpp with -DDRIVE_FOC).
+// drive (lib/drive: DC motor on D0 with -DDRIVE_DC, stub, or Pascal's drive_foc.cpp with -DDRIVE_FOC).
 // No WiFi network of its own: station mode, not connected, fixed on LINK_CHANNEL.
 // Stops the drive when no command arrived for LINK_TIMEOUT_MS.
 // On-board LED (GPIO21, active low) is on while the link is alive.
@@ -16,8 +16,6 @@ static const int kUserLed = 21;
 static LinkWatch watch = {false, 0};
 static bool cmd_en = false;
 static float cmd_set = 0.0f;
-static uint8_t cmd_mode = DRIVE_MODE_SPEED;
-static float cmd_duty = 0.0f;
 static uint16_t seq = 0;
 
 void setup() {
@@ -43,9 +41,7 @@ void loop() {
   while (radio_take(f)) {
     if (f.type == LINK_CMD) {
       cmd_en = f.en != 0;
-      cmd_set = f.set_rad_s;
-      cmd_mode = f.mode;
-      cmd_duty = f.duty;
+      cmd_set = f.set_pct;
       link_watch_rx(watch, now);
     }
   }
@@ -60,15 +56,10 @@ void loop() {
   if (!alive) {
     cmd_en = false;
     cmd_set = 0.0f;
-    cmd_mode = DRIVE_MODE_SPEED;
-    cmd_duty = 0.0f;
   }
 
   drive_enable(cmd_en);
-  if (cmd_mode == DRIVE_MODE_DUTY)
-    drive_set_duty(cmd_duty);
-  else
-    drive_set_speed(cmd_set);
+  drive_set_speed(cmd_set);
   drive_update(now);  // must not block (FOC loop)
 
   static uint32_t t_status = 0, t_log = 0;
@@ -81,9 +72,8 @@ void loop() {
   if (now - t_log >= 2000) {
     t_log = now;
     DriveStatus d = drive_get_status();
-    Serial.printf("en %d mode %s set %.2f act %.2f rad/s duty %.1f %%, rx %lu bad %lu tx_fail %lu\n", d.en,
-                  d.mode == DRIVE_MODE_DUTY ? "duty" : "speed", d.set_rad_s, d.act_rad_s,
-                  d.duty * 100.0f, (unsigned long)radio_rx_count(), (unsigned long)radio_rx_bad(),
+    Serial.printf("en %d set %.1f %% act %.1f %%, rx %lu bad %lu tx_fail %lu\n", d.en, d.set_pct,
+                  d.act_pct, (unsigned long)radio_rx_count(), (unsigned long)radio_rx_bad(),
                   (unsigned long)radio_tx_fail());
   }
 }

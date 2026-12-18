@@ -17,9 +17,7 @@ struct LightState {
 
 struct DriveTarget {
   bool en;
-  float speed;
-  uint8_t mode;  // DRIVE_MODE_SPEED or DRIVE_MODE_DUTY
-  float duty;    // 0..1, used in duty mode
+  float speed;  // percent, 0..100
 };
 
 struct HatState {
@@ -38,12 +36,8 @@ void state_apply(HatState& s, const Command& c, uint32_t now_ms);
 bool state_watchdog(HatState& s, uint32_t now_ms);
 // True while turbo runs (wrap-safe).
 bool state_turbo_active(const HatState& s, uint32_t now_ms);
-// Chase follows the car: direction = sign of drive.speed times CHASE_DIR_SIGN,
-// inverted when chase_rev is set,
-// kept while the speed is 0. Call on every loop pass.
+// Chase follows the car: the speed is never negative, so the direction is CHASE_DIR_SIGN,
+// inverted when chase_rev is set; kept while the speed is 0. Call on every loop pass.
 void state_follow_drive(HatState& s, uint32_t now_ms);
-// Speed to command: drive.speed, times TURBO_FACTOR during turbo, clamped to +-DRIVE_MAX_RAD_S.
-// 0 in duty mode.
+// Speed to command in percent: drive.speed, times TURBO_FACTOR during turbo, clamped to 0..DRIVE_MAX_PCT.
 float state_drive_target(const HatState& s, uint32_t now_ms);
-// Duty to command (0..1): drive.duty in duty mode, else 0.
-float state_drive_duty(const HatState& s);

@@ -26,11 +26,9 @@ size_t encode_status(const HatState& s, const DriveStatus& d, bool with_pixels,
   }
   JsonObject dr = doc["drive"].to<JsonObject>();
   dr["en"] = d.en;
-  dr["set"] = d.set_rad_s;
-  dr["act"] = d.act_rad_s;
+  dr["set"] = roundf(d.set_pct * 10.0f) / 10.0f;  // percent, one decimal
+  dr["act"] = roundf(d.act_pct * 10.0f) / 10.0f;
   dr["link"] = d.link;
-  dr["mode"] = d.mode == DRIVE_MODE_DUTY ? "duty" : "speed";
-  dr["duty"] = roundf(d.duty * 1000.0f) / 10.0f;  // percent, one decimal
   if (isnan(d.vbat))
     dr["vbat"] = nullptr;
   else

@@ -16,7 +16,7 @@ void state_init(HatState& s) {
   s.light.chase_t0 = 0;
   s.light.chase_p0 = 0;
   for (int i = 0; i < LED_COUNT; i++) s.light.pixels[i] = {0, 0, 0};
-  s.drive = {false, 0.0f, DRIVE_MODE_SPEED, 0.0f};
+  s.drive = {false, 0.0f};
   s.last_rx_ms = 0;
   s.pixels_dirty = false;
   s.turbo_until_ms = 0;
@@ -44,20 +44,11 @@ void state_apply(HatState& s, const Command& c, uint32_t now_ms) {
       break;
     case CmdType::Drive:
       s.drive.en = c.drive_en;
-      s.drive.speed = c.drive_speed;
-      s.drive.mode = DRIVE_MODE_SPEED;
-      s.drive.duty = 0.0f;
+      s.drive.speed = c.drive_speed > 0.0f ? c.drive_speed : 0.0f;
       if (!c.drive_en) s.turbo_until_ms = 0;
       break;
-    case CmdType::Duty:
-      s.drive.en = c.drive_en;
-      s.drive.mode = DRIVE_MODE_DUTY;
-      s.drive.duty = c.drive_duty;
-      s.drive.speed = 0.0f;
-      s.turbo_until_ms = 0;
-      break;
     case CmdType::Stop:
-      s.drive = {false, 0.0f, DRIVE_MODE_SPEED, 0.0f};
+      s.drive = {false, 0.0f};
       s.turbo_until_ms = 0;
       break;
     case CmdType::Config:
@@ -68,7 +59,7 @@ void state_apply(HatState& s, const Command& c, uint32_t now_ms) {
       }
       break;
     case CmdType::Turbo:
-      if (s.drive.en && s.drive.mode == DRIVE_MODE_SPEED) s.turbo_until_ms = now_ms + TURBO_MS;
+      if (s.drive.en) s.turbo_until_ms = now_ms + TURBO_MS;
       break;
     default:
       break;
@@ -76,7 +67,7 @@ void state_apply(HatState& s, const Command& c, uint32_t now_ms) {
 }
 
 void state_follow_drive(HatState& s, uint32_t now_ms) {
-  float v = s.drive.mode == DRIVE_MODE_DUTY ? 0.0f : s.drive.speed;
+  float v = s.drive.speed;
   v = v * CHASE_DIR_SIGN * (s.chase_rev ? -1 : 1);
   if (v == 0.0f) return;
   int8_t want = v < 0 ? -1 : 1;
@@ -89,7 +80,7 @@ void state_follow_drive(HatState& s, uint32_t now_ms) {
 bool state_watchdog(HatState& s, uint32_t now_ms) {
   if (!s.drive.en) return false;
   if (uint32_t(now_ms - s.last_rx_ms) <= WATCHDOG_MS) return false;
-  s.drive = {false, 0.0f, DRIVE_MODE_SPEED, 0.0f};
+  s.drive = {false, 0.0f};
   s.turbo_until_ms = 0;
   return true;
 }
@@ -100,14 +91,9 @@ bool state_turbo_active(const HatState& s, uint32_t now_ms) {
 }
 
 float state_drive_target(const HatState& s, uint32_t now_ms) {
-  if (s.drive.mode == DRIVE_MODE_DUTY) return 0.0f;
   float v = s.drive.speed;
   if (state_turbo_active(s, now_ms)) v *= TURBO_FACTOR;
-  if (v > DRIVE_MAX_RAD_S) v = DRIVE_MAX_RAD_S;
-  if (v < -DRIVE_MAX_RAD_S) v = -DRIVE_MAX_RAD_S;
+  if (v > DRIVE_MAX_PCT) v = DRIVE_MAX_PCT;
+  if (v < 0.0f) v = 0.0f;
   return v;
-}
-
-float state_drive_duty(const HatState& s) {
-  return s.drive.mode == DRIVE_MODE_DUTY && s.drive.en ? s.drive.duty : 0.0f;
 }

@@ -5,14 +5,15 @@ const CAR_DIR = 1;
 (function () {
   'use strict';
   var LED_COUNT = 38;      // must match LED_COUNT in include/config.h
-  var DRIVE_MAX = 6.0;     // must match DRIVE_MAX_RAD_S
+  var DRIVE_MAX = 100;     // percent, must match DRIVE_MAX_PCT
+  var CAR_SPIN = 6.0;     // camper on screen turns this fast at 100 % (display only)
 
   var $ = function (id) { return document.getElementById(id); };
   var ws = null;
   var touching = {};       // control id -> true while the user holds it
   var lastSent = {};       // control id -> ms of last send
   var dots = [];
-  var enOn = false, dirNeg = false, curMode = 'rainbow';
+  var enOn = false, curMode = 'rainbow';
   var TURBO_MS = 3000;     // must match TURBO_MS
   // light state of the last status, drawn by the animation loop
   var light = { mode: 'rainbow', color: [255, 140, 0], bri: 80, speed: 5 };
@@ -174,11 +175,11 @@ const CAR_DIR = 1;
     el.addEventListener('touchend', off); el.addEventListener('mouseup', off);
     el.addEventListener('touchcancel', off);
   }
-  ['color', 'bri', 'spd', 'dsp', 'duty'].forEach(hold);
+  ['color', 'bri', 'spd', 'dsp'].forEach(hold);
 
   function sendLight(fields) { fields.t = 'light'; send(fields); }
   function sendDrive() {
-    var v = parseFloat($('dsp').value) * (dirNeg ? -1 : 1);
+    var v = parseFloat($('dsp').value);
     send({ t: 'drive', en: enOn, speed: v });
   }
 
@@ -193,20 +194,6 @@ const CAR_DIR = 1;
     $('spdv').textContent = $('spd').value;
     throttled('spd', function () { sendLight({ speed: parseInt($('spd').value, 10) }); });
   });
-  var dutyOn = false;
-  function sendDuty() {
-    send({ t: 'duty', en: dutyOn, duty: parseInt($('duty').value, 10) });
-  }
-  function showDuty() {
-    $('dutyv').textContent = $('duty').value;
-    $('den').textContent = dutyOn ? 'On' : 'Off';
-    $('den').className = dutyOn ? 'on' : '';
-  }
-  $('duty').addEventListener('input', function () {
-    showDuty();
-    throttled('duty', sendDuty);
-  });
-  $('den').addEventListener('click', function () { dutyOn = !dutyOn; showDuty(); sendDuty(); });
   var chaseRev = false;
   function showCrev() {
     $('crev').textContent = chaseRev ? 'Reversed' : 'Normal';
@@ -224,13 +211,11 @@ const CAR_DIR = 1;
     showDsp();
     throttled('dsp', sendDrive);
   });
-  $('rev').addEventListener('click', function () { dirNeg = true; showDir(); sendDrive(); });
-  $('fwd').addEventListener('click', function () { dirNeg = false; showDir(); sendDrive(); });
   // One button: Play while the car stands, Pause while it drives.
-  // Play sets the speed to 1 rad/s; Pause sends stop and sets the slider to 0.
+  // Play sets the speed to 10 %; Pause sends stop and sets the slider to 0.
   $('run').addEventListener('click', function () {
     if (enOn) { enOn = false; showEn(); $('dsp').value = 0; showDsp(); send({ t: 'stop' }); }
-    else { enOn = true; showEn(); $('dsp').value = 1; showDsp(); sendDrive(); }
+    else { enOn = true; showEn(); $('dsp').value = 10; showDsp(); sendDrive(); }
   });
   $('turbo').addEventListener('click', function () {
     if (!enOn) return;
@@ -253,17 +238,13 @@ const CAR_DIR = 1;
     b.className = 'ic' + (turboOn ? ' pulse' : '');
     if (!turboOn) $('tsec').textContent = '';
   }
-  function showDsp() { $('dspv').textContent = parseFloat($('dsp').value).toFixed(1); }
-  function showDir() {
-    $('rev').className = 'ic' + (dirNeg ? ' on' : '');
-    $('fwd').className = 'ic' + (dirNeg ? '' : ' on');
-  }
+  function showDsp() { $('dspv').textContent = Math.round(parseFloat($('dsp').value)) + ' %'; }
   function showMode(m) {
     curMode = m;
     var b = $('modes').children;
     for (var i = 0; i < b.length; i++) b[i].className = b[i].dataset.mode === m ? 'on' : '';
   }
-  function fmt(v) { return (typeof v === 'number') ? v.toFixed(2) : '-'; }
+  function fmt(v) { return (typeof v === 'number') ? Math.round(v).toString() : '-'; }
 
   function onStatus(s) {
     var L = s.light || {};
@@ -281,21 +262,15 @@ const CAR_DIR = 1;
     }
     var D = s.drive || {};
     enOn = !!D.en; showEn();
-    carAct = (typeof D.act === 'number') ? D.act : 0;
+    carAct = (typeof D.act === 'number') ? D.act / DRIVE_MAX * CAR_SPIN : 0;
     if (s.turbo && !turboOn) { turboOn = true; turboEnd = performance.now() + TURBO_MS; }
     if (!s.turbo) { turboOn = false; }
     showTurbo();
     if (typeof D.set === 'number') {
-      dirNeg = D.set < 0 || (D.set === 0 && dirNeg);
-      showDir();
       if (!touching.dsp) {
-        $('dsp').value = Math.min(DRIVE_MAX, Math.abs(D.set)); showDsp();
+        $('dsp').value = Math.min(DRIVE_MAX, Math.max(0, D.set)); showDsp();
       }
     }
-    // The duty switch follows the hat; the slider stays where the user put it.
-    dutyOn = D.mode === 'duty' && !!D.en; showDuty();
-    $('dutyapp').textContent = 'Applied on ESP-motor: ' +
-      (D.link === false ? 'no link' : (typeof D.duty === 'number' ? D.duty.toFixed(1) + ' %' : '-'));
     $('dset').textContent = fmt(D.set);
     $('dact').textContent = fmt(D.act);
     if (D.link === false) $('dbat').textContent = 'Motor not connected';
@@ -317,6 +292,6 @@ const CAR_DIR = 1;
   }
   setInterval(function () { send({ t: 'ping' }); }, 500);
   requestAnimationFrame(animate);
-  showDir(); showEn();
+  showEn();
   connect();
 })();

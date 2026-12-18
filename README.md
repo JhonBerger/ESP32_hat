@@ -14,7 +14,7 @@ This file is for Pascal Seitter (drive, FOC) and Bernd (LED ring hardware). Desi
 
 ESP-LEDs was flashed and checked on 2026-12-17 (Lab PC, COM10): the serial log shows "AP ESP-NM 192.168.4.1 up" and "ESP-NOW link up, channel 1". The phone test of the earlier single-board version passed on 2026-12-12 (Jhonattan). 48 host tests pass, including the new suite `test/test_link`.
 
-Not tested yet: LED ring output, the ESP-NOW link between two real boards, and the drive with the real motor. The drive is a simulated stub until Pascal adds his code.
+Not tested yet: LED ring output, the ESP-NOW link between two real boards, and the drive with the real motor. Env `motor` drives a brushed DC motor (or an LED) open loop with PWM on D0 / GPIO1 (`-DDRIVE_DC`); the actual speed ramps at `DRIVE_RAMP_PCT_PER_S` (0 to 100 % in 1 s). Pascal's FOC drive would need `-DDRIVE_FOC` instead. Without a drive flag the stub simulates it.
 
 The old board, if it still runs the single-board firmware, also opens the AP `ESP-NM`. Reflash it with env `motor` before both boards run together.
 
@@ -39,11 +39,11 @@ Phone to ESP-LEDs: JSON text frames on the WebSocket `/ws`.
 
 | Direction | Message | Meaning |
 |---|---|---|
-| phone to hat | `{"t":"light","mode":"solid\|chase\|rainbow\|pulse\|custom\|off","color":"#RRGGBB","bri":0..255,"speed":1..10}` | LED effect, every field optional; mode `off` = all dark. Chase follows the sign of the drive speed |
+| phone to hat | `{"t":"light","mode":"solid\|chase\|rainbow\|pulse\|custom\|off","color":"#RRGGBB","bri":0..255,"speed":1..10}` | LED effect, every field optional; mode `off` = all dark. Chase direction is fixed by `CHASE_DIR_SIGN` and the setting `chase_rev` (the speed is never negative) |
 | phone to hat | `{"t":"pixel","i":0..LED_COUNT-1,"color":"#RRGGBB"}` | one LED, sets mode `custom` |
-| phone to hat | `{"t":"drive","en":true\|false,"speed":float}` | speed in rad/s, sign is direction, clamped to +-`DRIVE_MAX_RAD_S` |
+| phone to hat | `{"t":"drive","en":true\|false,"speed":float}` | speed in percent, 0..100 (`DRIVE_MAX_PCT`), 100 % speed = 100 % duty; open loop and unidirectional, negative values are clamped to 0 |
 | phone to hat | `{"t":"stop"}` | `en` false, speed 0 |
-| phone to hat | `{"t":"turbo"}` | speed x `TURBO_FACTOR` (2, capped at `DRIVE_MAX_RAD_S`) for `TURBO_MS` (3 s) with a comet on the ring; ignored while the drive is off, a new press restarts the 3 s, stop, drive off and the watchdog end it |
+| phone to hat | `{"t":"turbo"}` | speed x `TURBO_FACTOR` (2, capped at 100 %) for `TURBO_MS` (3 s) with a comet on the ring; ignored while the drive is off, a new press restarts the 3 s, stop, drive off and the watchdog end it |
 | phone to hat | `{"t":"config","chase_rev":true\|false}` | Chase runs against the drive direction; saved in NVS on ESP-LEDs (survives power-off), page: section Settings |
 | phone to hat | `{"t":"ping"}` | keeps the watchdog alive |
 | hat to phone | `{"t":"status","light":{"mode","color","bri","speed"},"pixels":[...],"drive":{"en","set","act","vbat","link"},"turbo":bool,"config":{"chase_rev"},"clients":n}` | every `STATUS_MS` and on connect; `pixels` only on connect and after a pixel change |
@@ -56,7 +56,7 @@ If no frame arrives from the phone for `WATCHDOG_MS` (2 s), ESP-LEDs disables th
 
 ESP-NOW is used instead of Bluetooth because it runs on the same radio and channel as the access point, needs no pairing, has about 1 ms latency and takes little code. BLE next to the AP would share air time and need a pairing step.
 
-Both boards use WiFi channel 1 (`LINK_CHANNEL`). ESP-motor runs in station mode without connecting, with power save off. Frames are broadcast, one fixed-size binary `LinkFrame` (`lib/link/link_msg.h`): magic `0x4D4E5448`, version 1, type, sequence number, `en`, `set_rad_s`, `act_rad_s`, `vbat`. Frames with a wrong length, magic, version or type are dropped.
+Both boards use WiFi channel 1 (`LINK_CHANNEL`). ESP-motor runs in station mode without connecting, with power save off. Frames are broadcast, one fixed-size binary `LinkFrame` (`lib/link/link_msg.h`): magic `0x4D4E5448`, version 3, type, sequence number, `en`, `set_pct`, `act_pct`, `vbat` (speed in percent, `act_pct` is the duty applied by ESP-motor). Frames with a wrong length, magic, version or type are dropped.
 
 | Frame | From | When |
 |---|---|---|
@@ -92,7 +92,7 @@ D2 (GPIO3) is a strapping pin and stays unused. Constants are in `include/config
 
 ## Where Pascal plugs in the drive
 
-The ESP-motor firmware reaches the drive only through `lib/drive/drive_api.h`. `lib/drive/drive_stub.cpp` simulates it. Add `lib/drive/drive_foc.cpp` with the five functions, then add `-DDRIVE_FOC` to the `build_flags` and SimpleFOC to the `lib_deps` of env `motor` in `platformio.ini`. The rules (no blocking in `drive_update`, `drive_enable(false)` must stop the motor) are in `docs/claude/PASCAL_DRIVE_INTEGRATION.md`.
+The ESP-motor firmware reaches the drive only through `lib/drive/drive_api.h`. `lib/drive/drive_dc.cpp` (env `motor`, `-DDRIVE_DC`) is the open-loop DC drive and `lib/drive/drive_stub.cpp` simulates it. Add `lib/drive/drive_foc.cpp` with the five functions, then replace `-DDRIVE_DC` by `-DDRIVE_FOC` in the `build_flags` and SimpleFOC to the `lib_deps` of env `motor` in `platformio.ini`. The rules (no blocking in `drive_update`, `drive_enable(false)` must stop the motor) are in `docs/claude/PASCAL_DRIVE_INTEGRATION.md`.
 
 ## To confirm
 

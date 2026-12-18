@@ -25,11 +25,12 @@
 #define LINK_TIMEOUT_MS 500  // no frame this long -> ESP-motor stops, ESP-LEDs shows "no link"
 
 // Drive (ESP-motor)
-#define DRIVE_MAX_RAD_S 6.0f
+// Speed is a percentage, open loop and unidirectional: 100 % speed = 100 % duty.
+#define DRIVE_MAX_PCT 100.0f
+#define DRIVE_RAMP_PCT_PER_S 100.0f  // actual speed follows the set speed: 0 to 100 % in 1 s
 #define TURBO_MS 3000        // turbo duration, restarted by every press
-#define TURBO_FACTOR 2.0f    // turbo doubles the set speed, capped at DRIVE_MAX_RAD_S
-// DC test drive (env motor_dc): one low-side switch on D0 / GPIO1, free in the FOC pin plan
+#define TURBO_FACTOR 2.0f    // turbo doubles the set speed, capped at DRIVE_MAX_PCT
+// DC drive (env motor): one low-side switch on D0 / GPIO1, free in the FOC pin plan
 #define DC_PWM_PIN 1         // D0 / GPIO1
 #define DC_PWM_HZ 20000      // above hearing for the motor; an LED does not care
 #define DC_PWM_BITS 10
-#define DUTY_SLEW_PER_S 2.0f // open-loop duty test: 0 to 100 % in 0.5 s

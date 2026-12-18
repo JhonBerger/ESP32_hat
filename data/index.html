@@ -14,15 +14,9 @@
 
 <section class="card">
   <div class="icons">
-    <button id="rev" class="ic" aria-label="Reverse" title="Reverse">
-      <svg viewBox="0 0 24 24"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
     <button id="run" class="ic" aria-label="Drive on" title="Drive on">
       <svg id="icPlay" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>
       <svg id="icPause" viewBox="0 0 24 24" style="display:none"><path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z" fill="currentColor"/></svg>
-    </button>
-    <button id="fwd" class="ic" aria-label="Forward" title="Forward">
-      <svg viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     <button id="turbo" class="ic" aria-label="Turbo" title="Turbo" disabled>
       <svg viewBox="0 0 24 24"><path d="M3 5l8 7-8 7M12 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -30,11 +24,11 @@
     </button>
   </div>
   <div class="lcds">
-    <div class="lcd"><label>&omega;<sub>ref</sub>, rad/s</label><b id="dset">-</b></div>
-    <div class="lcd"><label>&omega;, rad/s</label><b id="dact">-</b></div>
+    <div class="lcd"><label>Speed set, %</label><b id="dset">-</b></div>
+    <div class="lcd"><label>Speed, %</label><b id="dact">-</b></div>
     <div class="dctl">
-      <input type="range" id="dsp" min="0" max="6" step="0.1" value="0" aria-label="Speed">
-      <span id="dspv" class="small">0.0</span>
+      <input type="range" id="dsp" min="0" max="100" step="1" value="0" aria-label="Speed">
+      <span id="dspv" class="small">0</span>
     </div>
   </div>
 </section>
@@ -71,17 +65,6 @@
     <span class="small">Chase direction (if the light runs against the car)</span>
     <button id="crev" aria-label="Chase direction">Normal</button>
   </div>
-</details>
-
-<details class="card cfg" id="dutybox">
-  <summary>Duty test (open loop)</summary>
-  <div class="crow">
-    <span class="small">Output on D0 / GPIO1 of ESP-motor</span>
-    <button id="den" aria-label="Duty output">Off</button>
-  </div>
-  <label class="sl"><span class="small">Duty <b id="dutyv">0</b> %</span>
-    <input type="range" id="duty" min="0" max="100" step="1" value="0" aria-label="Duty cycle"></label>
-  <div class="small" id="dutyapp">Applied on ESP-motor: -</div>
 </details>
 
 <script src="app.js"></script>

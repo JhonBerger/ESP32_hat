@@ -50,9 +50,11 @@ void test_parse_drive_clamps() {
   TEST_ASSERT_TRUE(parse("{\"t\":\"drive\",\"en\":true,\"speed\":100}", c));
   TEST_ASSERT_EQUAL(CmdType::Drive, c.type);
   TEST_ASSERT_TRUE(c.drive_en);
-  TEST_ASSERT_EQUAL_FLOAT(6.0f, c.drive_speed);
+  TEST_ASSERT_EQUAL_FLOAT(100.0f, c.drive_speed);
   TEST_ASSERT_TRUE(parse("{\"t\":\"drive\",\"en\":true,\"speed\":-100}", c));
-  TEST_ASSERT_EQUAL_FLOAT(-6.0f, c.drive_speed);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, c.drive_speed);  // negative speeds are clamped to 0
+  TEST_ASSERT_TRUE(parse("{\"t\":\"drive\",\"en\":true,\"speed\":-0.5}", c));
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, c.drive_speed);
 }
 
 void test_parse_stop_ping() {
@@ -95,26 +97,15 @@ void test_parse_turbo() {
   TEST_ASSERT_EQUAL(CmdType::Turbo, c.type);
 }
 
-void test_parse_duty() {
+void test_duty_command_is_gone() {
   Command c{};
-  TEST_ASSERT_TRUE(parse("{\"t\":\"duty\",\"en\":true,\"duty\":40}", c));
-  TEST_ASSERT_EQUAL(CmdType::Duty, c.type);
-  TEST_ASSERT_TRUE(c.drive_en);
-  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.4f, c.drive_duty);
-  TEST_ASSERT_TRUE(parse("{\"t\":\"duty\",\"en\":true,\"duty\":250}", c));
-  TEST_ASSERT_EQUAL_FLOAT(1.0f, c.drive_duty);
-  TEST_ASSERT_TRUE(parse("{\"t\":\"duty\",\"en\":false,\"duty\":-5}", c));
-  TEST_ASSERT_FALSE(c.drive_en);
-  TEST_ASSERT_EQUAL_FLOAT(0.0f, c.drive_duty);
+  TEST_ASSERT_FALSE(parse("{\"t\":\"duty\",\"en\":true,\"duty\":40}", c));
 }
 
-void test_reject_bad_duty() {
+void test_parse_drive_percent() {
   Command c{};
-  TEST_ASSERT_FALSE(parse("{\"t\":\"duty\",\"en\":1,\"duty\":10}", c));
-  TEST_ASSERT_FALSE(parse("{\"t\":\"duty\",\"en\":true,\"duty\":\"10\"}", c));
-  TEST_ASSERT_FALSE(parse("{\"t\":\"duty\",\"en\":true}", c));
-  TEST_ASSERT_FALSE(parse("{\"t\":\"duty\",\"duty\":10}", c));
-  TEST_ASSERT_FALSE(parse("{\"t\":\"duty\",\"en\":true,\"duty\":NaN}", c));
+  TEST_ASSERT_TRUE(parse("{\"t\":\"drive\",\"en\":true,\"speed\":42.5}", c));
+  TEST_ASSERT_EQUAL_FLOAT(42.5f, c.drive_speed);
 }
 
 int main(int, char**) {
@@ -127,7 +118,7 @@ int main(int, char**) {
   RUN_TEST(test_reject_bad_input);
   RUN_TEST(test_hex_color_roundtrip);
   RUN_TEST(test_parse_turbo);
-  RUN_TEST(test_parse_duty);
-  RUN_TEST(test_reject_bad_duty);
+  RUN_TEST(test_duty_command_is_gone);
+  RUN_TEST(test_parse_drive_percent);
   return UNITY_END();
 }
