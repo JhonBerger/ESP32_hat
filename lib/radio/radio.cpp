@@ -7,7 +7,7 @@
 static portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
 static LinkFrame rx_frame;
 static bool rx_new = false;
-static volatile uint32_t rx_count = 0, rx_bad = 0;
+static volatile uint32_t rx_count = 0, rx_bad = 0, tx_fail = 0;
 static const uint8_t kBroadcast[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 
 // Runs in the WiFi task: copy only.
@@ -37,7 +37,9 @@ bool radio_begin(wifi_interface_t ifidx) {
 }
 
 bool radio_send(const uint8_t* data, size_t len) {
-  return esp_now_send(kBroadcast, data, len) == ESP_OK;
+  bool ok = esp_now_send(kBroadcast, data, len) == ESP_OK;
+  if (!ok) tx_fail = tx_fail + 1;
+  return ok;
 }
 
 bool radio_take(LinkFrame& out) {
@@ -54,3 +56,4 @@ bool radio_take(LinkFrame& out) {
 
 uint32_t radio_rx_count() { return rx_count; }
 uint32_t radio_rx_bad() { return rx_bad; }
+uint32_t radio_tx_fail() { return tx_fail; }

@@ -9,6 +9,7 @@
 #include "hat_state.h"
 #include "leds.h"
 #include "net.h"
+#include "radio.h"
 #include "status.h"
 
 static HatState state;
@@ -19,6 +20,7 @@ static Rgb frame[LED_COUNT];
 
 void setup() {
   Serial.begin(115200);
+  Serial.setTxTimeoutMs(0);  // never block the loop when the PC keeps the USB port open but does not read
   delay(1500);
   Serial.println("ESP-LEDs boot");
   state_init(state);
@@ -50,8 +52,18 @@ void loop() {
   }
   // Every pass: turbo expiry and the watchdog both change the target without a command.
   drive_enable(state.drive.en);
-  drive_set_speed(state_drive_target(state, now));
+  if (state.drive.mode == DRIVE_MODE_DUTY)
+    drive_set_duty(state_drive_duty(state));
+  else
+    drive_set_speed(state_drive_target(state, now));
   drive_update(now);
+
+  static uint32_t t_radio_log = 0;
+  if (now - t_radio_log >= 2000) {
+    t_radio_log = now;
+    Serial.printf("radio rx %lu bad %lu tx_fail %lu\n", (unsigned long)radio_rx_count(),
+                  (unsigned long)radio_rx_bad(), (unsigned long)radio_tx_fail());
+  }
 
   static uint32_t t_frame = 0, t_status = 0;
   if (now - t_frame >= FRAME_MS) {

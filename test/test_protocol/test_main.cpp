@@ -95,6 +95,28 @@ void test_parse_turbo() {
   TEST_ASSERT_EQUAL(CmdType::Turbo, c.type);
 }
 
+void test_parse_duty() {
+  Command c{};
+  TEST_ASSERT_TRUE(parse("{\"t\":\"duty\",\"en\":true,\"duty\":40}", c));
+  TEST_ASSERT_EQUAL(CmdType::Duty, c.type);
+  TEST_ASSERT_TRUE(c.drive_en);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.4f, c.drive_duty);
+  TEST_ASSERT_TRUE(parse("{\"t\":\"duty\",\"en\":true,\"duty\":250}", c));
+  TEST_ASSERT_EQUAL_FLOAT(1.0f, c.drive_duty);
+  TEST_ASSERT_TRUE(parse("{\"t\":\"duty\",\"en\":false,\"duty\":-5}", c));
+  TEST_ASSERT_FALSE(c.drive_en);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, c.drive_duty);
+}
+
+void test_reject_bad_duty() {
+  Command c{};
+  TEST_ASSERT_FALSE(parse("{\"t\":\"duty\",\"en\":1,\"duty\":10}", c));
+  TEST_ASSERT_FALSE(parse("{\"t\":\"duty\",\"en\":true,\"duty\":\"10\"}", c));
+  TEST_ASSERT_FALSE(parse("{\"t\":\"duty\",\"en\":true}", c));
+  TEST_ASSERT_FALSE(parse("{\"t\":\"duty\",\"duty\":10}", c));
+  TEST_ASSERT_FALSE(parse("{\"t\":\"duty\",\"en\":true,\"duty\":NaN}", c));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_parse_light_full);
@@ -105,5 +127,7 @@ int main(int, char**) {
   RUN_TEST(test_reject_bad_input);
   RUN_TEST(test_hex_color_roundtrip);
   RUN_TEST(test_parse_turbo);
+  RUN_TEST(test_parse_duty);
+  RUN_TEST(test_reject_bad_duty);
   return UNITY_END();
 }

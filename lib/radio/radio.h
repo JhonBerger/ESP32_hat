@@ -14,3 +14,4 @@ bool radio_take(LinkFrame& out);
 // Counters for the serial log.
 uint32_t radio_rx_count();
 uint32_t radio_rx_bad();
+uint32_t radio_tx_fail();  // esp_now_send calls that returned an error

@@ -32,3 +32,4 @@
 #define DC_PWM_PIN 1         // D0 / GPIO1
 #define DC_PWM_HZ 20000      // above hearing for the motor; an LED does not care
 #define DC_PWM_BITS 10
+#define DUTY_SLEW_PER_S 2.0f // open-loop duty test: 0 to 100 % in 0.5 s

@@ -29,6 +29,8 @@ size_t encode_status(const HatState& s, const DriveStatus& d, bool with_pixels,
   dr["set"] = d.set_rad_s;
   dr["act"] = d.act_rad_s;
   dr["link"] = d.link;
+  dr["mode"] = d.mode == DRIVE_MODE_DUTY ? "duty" : "speed";
+  dr["duty"] = roundf(d.duty * 1000.0f) / 10.0f;  // percent, one decimal
   if (isnan(d.vbat))
     dr["vbat"] = nullptr;
   else

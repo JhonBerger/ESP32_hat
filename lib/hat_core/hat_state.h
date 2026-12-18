@@ -18,6 +18,8 @@ struct LightState {
 struct DriveTarget {
   bool en;
   float speed;
+  uint8_t mode;  // DRIVE_MODE_SPEED or DRIVE_MODE_DUTY
+  float duty;    // 0..1, used in duty mode
 };
 
 struct HatState {
@@ -41,4 +43,7 @@ bool state_turbo_active(const HatState& s, uint32_t now_ms);
 // kept while the speed is 0. Call on every loop pass.
 void state_follow_drive(HatState& s, uint32_t now_ms);
 // Speed to command: drive.speed, times TURBO_FACTOR during turbo, clamped to +-DRIVE_MAX_RAD_S.
+// 0 in duty mode.
 float state_drive_target(const HatState& s, uint32_t now_ms);
+// Duty to command (0..1): drive.duty in duty mode, else 0.
+float state_drive_duty(const HatState& s);

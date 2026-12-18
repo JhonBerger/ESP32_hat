@@ -12,7 +12,7 @@
 // Pure code (no Arduino), tested on the host in test/test_link.
 
 #define LINK_MAGIC 0x4D4E5448u  // "HTNM" little endian
-#define LINK_VERSION 1
+#define LINK_VERSION 2
 
 enum LinkType : uint8_t { LINK_CMD = 1, LINK_STATUS = 2 };
 
@@ -25,12 +25,16 @@ struct __attribute__((packed)) LinkFrame {
   float set_rad_s;   // CMD: target speed; STATUS: speed the drive was given
   float act_rad_s;   // STATUS only (0 in CMD)
   float vbat;        // STATUS only, NAN if unknown
+  uint8_t mode;      // DRIVE_MODE_SPEED or DRIVE_MODE_DUTY
+  float duty;        // CMD: open-loop duty 0..1; STATUS: duty applied
 };
 
-size_t link_encode_cmd(uint16_t seq, bool en, float speed_rad_s, uint8_t* buf, size_t cap);
+size_t link_encode_cmd(uint16_t seq, bool en, uint8_t mode, float speed_rad_s, float duty,
+                       uint8_t* buf, size_t cap);
 size_t link_encode_status(uint16_t seq, const DriveStatus& d, uint8_t* buf, size_t cap);
-// False for wrong length, magic, version or type, and for a non-finite CMD
-// speed. A CMD speed is clamped to +-DRIVE_MAX_RAD_S and forced to 0 if en is false.
+// False for wrong length, magic, version or type, and for a CMD with a non-finite
+// speed or duty or a mode above 1. A CMD speed is clamped to +-DRIVE_MAX_RAD_S,
+// a CMD duty to 0..1; both are forced to 0 if en is false.
 bool link_decode(const uint8_t* buf, size_t len, LinkFrame& out);
 
 // Liveness of the link: alive while the last valid frame is at most

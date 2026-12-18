@@ -107,6 +107,15 @@ bool parse_command(const char* json, size_t len, Command& out) {
     if (v > DRIVE_MAX_RAD_S) v = DRIVE_MAX_RAD_S;
     if (v < -DRIVE_MAX_RAD_S) v = -DRIVE_MAX_RAD_S;
     c.drive_speed = float(v);
+  } else if (strcmp(t, "duty") == 0) {
+    c.type = CmdType::Duty;
+    if (!doc["en"].is<bool>() || !doc["duty"].is<double>()) return false;
+    c.drive_en = doc["en"].as<bool>();
+    double v = doc["duty"].as<double>();
+    if (isnan(v)) return false;
+    if (v > 100.0) v = 100.0;
+    if (v < 0.0) v = 0.0;
+    c.drive_duty = float(v / 100.0);
   } else if (strcmp(t, "stop") == 0) {
     c.type = CmdType::Stop;
   } else if (strcmp(t, "turbo") == 0) {

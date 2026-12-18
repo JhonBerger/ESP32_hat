@@ -325,6 +325,87 @@ void test_status_has_config() {
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"config\":{\"chase_rev\":true}"));
 }
 
+static Command duty_cmd(bool en, float d) {
+  Command c{};
+  c.type = CmdType::Duty;
+  c.drive_en = en;
+  c.drive_duty = d;
+  return c;
+}
+
+void test_duty_sets_mode_and_drive_returns_to_speed() {
+  HatState s;
+  state_init(s);
+  state_apply(s, duty_cmd(true, 0.4f), 0);
+  TEST_ASSERT_TRUE(s.drive.en);
+  TEST_ASSERT_EQUAL(DRIVE_MODE_DUTY, s.drive.mode);
+  TEST_ASSERT_EQUAL_FLOAT(0.4f, s.drive.duty);
+  TEST_ASSERT_EQUAL_FLOAT(0.4f, state_drive_duty(s));
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, state_drive_target(s, 0));
+  state_apply(s, drive_cmd(true, 2.0f), 10);
+  TEST_ASSERT_EQUAL(DRIVE_MODE_SPEED, s.drive.mode);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, s.drive.duty);
+  TEST_ASSERT_EQUAL_FLOAT(2.0f, state_drive_target(s, 10));
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, state_drive_duty(s));
+}
+
+void test_stop_and_watchdog_zero_duty() {
+  HatState s;
+  state_init(s);
+  state_apply(s, duty_cmd(true, 0.6f), 0);
+  Command c{};
+  c.type = CmdType::Stop;
+  state_apply(s, c, 10);
+  TEST_ASSERT_FALSE(s.drive.en);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, s.drive.duty);
+  state_apply(s, duty_cmd(true, 0.6f), 20);
+  TEST_ASSERT_TRUE(state_watchdog(s, 20 + WATCHDOG_MS + 1));
+  TEST_ASSERT_FALSE(s.drive.en);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, s.drive.duty);
+}
+
+void test_duty_off_keeps_zero_output() {
+  HatState s;
+  state_init(s);
+  state_apply(s, duty_cmd(false, 0.6f), 0);
+  TEST_ASSERT_FALSE(s.drive.en);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, state_drive_duty(s));
+}
+
+void test_turbo_no_effect_in_duty_mode() {
+  HatState s;
+  state_init(s);
+  state_apply(s, duty_cmd(true, 0.5f), 0);
+  Command t{};
+  t.type = CmdType::Turbo;
+  state_apply(s, t, 10);
+  TEST_ASSERT_FALSE(state_turbo_active(s, 11));
+  TEST_ASSERT_EQUAL_FLOAT(0.5f, state_drive_duty(s));
+}
+
+void test_chase_ignores_speed_in_duty_mode() {
+  HatState s;
+  state_init(s);
+  state_apply(s, drive_cmd(true, -3.0f), 0);
+  state_apply(s, duty_cmd(true, 0.5f), 5);
+  s.light.chase_dir = 1;
+  state_follow_drive(s, 10);
+  TEST_ASSERT_EQUAL_INT8(1, s.light.chase_dir);
+}
+
+void test_status_has_duty() {
+  HatState s;
+  state_init(s);
+  char buf[1024];
+  DriveStatus d{true, 0.0f, 2.4f, NAN, true, DRIVE_MODE_DUTY, 0.4f};
+  TEST_ASSERT_TRUE(encode_status(s, d, false, 1, buf, sizeof(buf), 0) > 0);
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"mode\":\"duty\""));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"duty\":40"));
+  d.mode = DRIVE_MODE_SPEED;
+  TEST_ASSERT_TRUE(encode_status(s, d, false, 1, buf, sizeof(buf), 0) > 0);
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"mode\":\"speed\""));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_defaults);
@@ -353,5 +434,11 @@ int main(int, char**) {
   RUN_TEST(test_chase_speed_change_no_jump);
   RUN_TEST(test_chase_rev_turns_light_at_once_and_inverts_follow);
   RUN_TEST(test_status_has_config);
+  RUN_TEST(test_duty_sets_mode_and_drive_returns_to_speed);
+  RUN_TEST(test_stop_and_watchdog_zero_duty);
+  RUN_TEST(test_duty_off_keeps_zero_output);
+  RUN_TEST(test_turbo_no_effect_in_duty_mode);
+  RUN_TEST(test_chase_ignores_speed_in_duty_mode);
+  RUN_TEST(test_status_has_duty);
   return UNITY_END();
 }

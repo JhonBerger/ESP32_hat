@@ -67,6 +67,10 @@ button.on { background: #2e7d32; }
 #crev { min-width: 96px; min-height: 36px; font-size: 12px; }
 #crev.on { background: #ef6c00; }
 
+#den { min-width: 96px; min-height: 36px; font-size: 12px; }
+#den.on { background: #ef6c00; }
+#dutyapp { margin-top: 6px; }
+
 .greet { text-align: center; padding: 10px 8px; }
 .greet p { margin: 0; }
 .gt { font-size: 1.05em; font-weight: bold; line-height: 1.25; }

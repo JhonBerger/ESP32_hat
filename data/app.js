@@ -174,7 +174,7 @@ const CAR_DIR = 1;
     el.addEventListener('touchend', off); el.addEventListener('mouseup', off);
     el.addEventListener('touchcancel', off);
   }
-  ['color', 'bri', 'spd', 'dsp'].forEach(hold);
+  ['color', 'bri', 'spd', 'dsp', 'duty'].forEach(hold);
 
   function sendLight(fields) { fields.t = 'light'; send(fields); }
   function sendDrive() {
@@ -193,6 +193,20 @@ const CAR_DIR = 1;
     $('spdv').textContent = $('spd').value;
     throttled('spd', function () { sendLight({ speed: parseInt($('spd').value, 10) }); });
   });
+  var dutyOn = false;
+  function sendDuty() {
+    send({ t: 'duty', en: dutyOn, duty: parseInt($('duty').value, 10) });
+  }
+  function showDuty() {
+    $('dutyv').textContent = $('duty').value;
+    $('den').textContent = dutyOn ? 'On' : 'Off';
+    $('den').className = dutyOn ? 'on' : '';
+  }
+  $('duty').addEventListener('input', function () {
+    showDuty();
+    throttled('duty', sendDuty);
+  });
+  $('den').addEventListener('click', function () { dutyOn = !dutyOn; showDuty(); sendDuty(); });
   var chaseRev = false;
   function showCrev() {
     $('crev').textContent = chaseRev ? 'Reversed' : 'Normal';
@@ -278,6 +292,10 @@ const CAR_DIR = 1;
         $('dsp').value = Math.min(DRIVE_MAX, Math.abs(D.set)); showDsp();
       }
     }
+    // The duty switch follows the hat; the slider stays where the user put it.
+    dutyOn = D.mode === 'duty' && !!D.en; showDuty();
+    $('dutyapp').textContent = 'Applied on ESP-motor: ' +
+      (D.link === false ? 'no link' : (typeof D.duty === 'number' ? D.duty.toFixed(1) + ' %' : '-'));
     $('dset').textContent = fmt(D.set);
     $('dact').textContent = fmt(D.act);
     if (D.link === false) $('dbat').textContent = 'Motor not connected';

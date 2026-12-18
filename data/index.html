@@ -73,6 +73,17 @@
   </div>
 </details>
 
+<details class="card cfg" id="dutybox">
+  <summary>Duty test (open loop)</summary>
+  <div class="crow">
+    <span class="small">Output on D0 / GPIO1 of ESP-motor</span>
+    <button id="den" aria-label="Duty output">Off</button>
+  </div>
+  <label class="sl"><span class="small">Duty <b id="dutyv">0</b> %</span>
+    <input type="range" id="duty" min="0" max="100" step="1" value="0" aria-label="Duty cycle"></label>
+  <div class="small" id="dutyapp">Applied on ESP-motor: -</div>
+</details>
+
 <script src="app.js"></script>
 </body>
 </html>
