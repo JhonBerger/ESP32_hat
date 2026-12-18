@@ -76,6 +76,8 @@ void drive_begin() {
   motor.velocity_limit = BLDC_MAX_RAD_S;
   r = motor.init();
   Serial.printf("BLDC motor init: %s\n", r ? "ok" : "FAILED");
+  r = motor.initFOC();  // no sensor: no alignment move, only sets the motor status (as the SimpleFOC Mini example)
+  Serial.printf("BLDC initFOC (open loop): %s\n", r ? "ok" : "FAILED");
   motor.disable();
   pinMode(VSENSE_PIN, INPUT);
   read_vbat();
@@ -127,6 +129,8 @@ void drive_update(uint32_t now_ms) {
         motor.enable();
         g_bldc_on = true;
       }
+      // SimpleFOC >= 2.4: move() only computes the set point, loopFOC() writes the phase voltages
+      motor.loopFOC();
       motor.move(BLDC_DIR_SIGN * (g_act / DRIVE_MAX_PCT) * BLDC_MAX_RAD_S);  // open loop integrates time
     } else {
       bldc_off();
