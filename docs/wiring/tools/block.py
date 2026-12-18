@@ -106,7 +106,7 @@ blk(460,430,220,260,'controller ESP-LEDs','Seeed XIAO ESP32S3',None,'xiao',ill_x
 blk(720,100,190,190,'phone','(browser)',None,'phone',ill_phone)
 blk(960,380,220,260,'controller ESP-motor','Seeed XIAO ESP32S3',None,'xiao',ill_xiao)
 blk(1270,110,W,H,'battery BAT2 + switch SW1','LiPo 2S Gens ace 300 mAh','7.4 V (6.0 empty, 8.4 full)','lipo',ill_lipo)
-blk(1270,380,W,H,'step-down converter','7.4 V to 5 V (model to confirm)','5 V = DC link of the DC motor','reg',ill_reg)
+blk(1270,380,W,H,'ELEGOO power module','7.4 V to 5 V (linear)','5 V = DC link of the DC motor','reg',ill_reg)
 blk(1590,380,W,H,'motor driver','SimpleFOC Mini v2.3 (DRV8316)',None,'driver',ill_driver)
 blk(1590,700,W,H,'BLDC motor, no encoder','DYS BGM2208-70','7 pole pairs, 3 phases','motor',ill_motor)
 blk(1270,700,W,H,'brushed DC motor, 5 V','PN2222A + 1N5819 (to confirm)','Rb 330 \u03a9, 10 k\u03a9 C-E, PWM 20 kHz on D0','dcmotor',ill_dc)

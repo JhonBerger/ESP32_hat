@@ -98,9 +98,9 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 
 <h3 style="break-before:page">Prototypes on the bench (photos 2026-12-18)</h3>
 <figure style="margin:0 0 14px 0"><img src="img/2026-12-18_proto_esp_motor_bldc.jpg" alt="ESP-motor, SimpleFOC Mini and BLDC motor on the bench" style="width:100%;border:1px solid #ccc;border-radius:4px">
-<figcaption>BLDC prototype. Right: ESP-motor (XIAO ESP32S3, USB-C for power and log on the bench). Centre: SimpleFOC Mini v2.3 with the 2S LiPo on the blue terminal and the jumpers of section 5 (black GND, white EN, orange IN3, yellow IN2, purple IN1). Left: the motor DYS BGM2208-70 on the red, green and blue phase wires (M1, M2, M3). A resistor sits in one jumper near ESP-motor (likely the 10 k&Omega; EN pull-down).</figcaption></figure>
+<figcaption>BLDC prototype. Right: ESP-motor (XIAO ESP32S3, USB-C for power and log on the bench). Centre: SimpleFOC Mini v2.3 with the 2S LiPo on the blue terminal and the jumpers of section 5 (black GND, white EN, orange IN3, yellow IN2, purple IN1). Left: the motor DYS BGM2208-70 on the red, green and blue phase wires (M1, M2, M3). A resistor sits in one jumper near ESP-motor (the 10 k&Omega; EN pull-down).</figcaption></figure>
 <figure style="margin:0"><img src="img/2026-12-18_proto_esp_leds_dc_motor.jpg" alt="ESP-LEDs control box, LED strip and DC motor circuit" style="width:100%;border:1px solid #ccc;border-radius:4px">
-<figcaption>Right: ESP-LEDs on Bernd's control box (SN74HCT14N level shifter, capacitor, XIAO on USB-C) with the LED strip of the ring. Left: the DC motor prototype: breadboard power module (9 V bench adapter on the barrel jack, 5 V out; it looks like an ELEGOO MB102-type module with a linear 5 V regulator, to confirm), the small breadboard with the NPN switch, R2 330 &Omega;, R4 10 k&Omega; and the flyback diode, and the brushed DC motor. Its PWM comes from D0 of ESP-motor.</figcaption></figure>
+<figcaption>Right: ESP-LEDs on Bernd's control box (SN74HCT14N level shifter, capacitor, XIAO on USB-C) with the LED strip of the ring. Left: the DC motor prototype: breadboard power module (9 V bench adapter on the barrel jack, 5 V out; ELEGOO MB102-type module with a linear 5 V regulator), the small breadboard with the NPN switch, R2 330 &Omega;, R4 10 k&Omega; and the flyback diode, and the brushed DC motor. Its PWM comes from D0 of ESP-motor.</figcaption></figure>
 
 <h2>2. Parts list</h2>
 <p class="legend">Status: <span class="l-ok">verified</span><span class="l-unk">not verified / unknown</span><span class="l-risk">conflict or risk</span></p>
@@ -115,11 +115,11 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <td class="unk">Exact model, current per USB-A port and auto-off at low load are not known</td></tr>
 
 <tr><td><div class="thumb"><img src="img/ill_reg.svg" alt=""><em>photo missing</em></div></td>
-<td><b>step-down converter 7.4 V to 5 V</b><br>U5</td>
+<td><b>ELEGOO breadboard power module (MB102 type), 7.4 V to 5 V</b><br>U5</td>
 <td>Makes the 5 V DC link (VCC_DC) of the brushed DC motor. It feeds nothing else</td>
 <td>In 7.4 V (6.0 to 8.4 V from the battery), out 5 V</td>
 <td>Jhonattan, 2026-12-18</td>
-<td class="unk">Model to confirm: the photo (section 1) shows a breadboard power module, likely ELEGOO MB102 type with a linear AMS1117-5.0 (input about 6.5-12 V, dropout about 1.1 V, so about 5 V down to 6.4 V of the battery and about 1.2 W of heat at 0.5 A from 7.4 V; not verified); built and working with the DC motor from the 9 V bench adapter. The input must work down to 6.0 V (empty battery). Option: DC motor directly on VBAT with the duty capped at 5/7.4 = 68 %, then U5 is not needed</td></tr>
+<td>Confirmed by Jhonattan (2026-12-18, photo in section 1). Linear regulator, typically AMS1117-5.0 (not verified for this unit): input about 6.5-12 V, dropout about 1.1 V, so 5 V down to about 6.4 V of the battery (the cutoff) and about 1.2 W of heat at 0.5 A from 7.4 V. Built and working with the DC motor from the 9 V bench adapter. Option: DC motor directly on VBAT with the duty capped at 5/7.4 = 68 %, then U5 is not needed</td></tr>
 
 <tr><td><div class="thumb"><img src="img/battery.jpg" alt="Gens ace LiPo 2S 300 mAh"></div></td>
 <td><b>battery LiPo 2S 7.4 V 300 mAh Gens ace</b><br>BAT2</td>

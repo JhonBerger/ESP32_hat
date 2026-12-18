@@ -385,11 +385,9 @@
 <text x="576" y="834" font-size="12" fill="#d62828" font-weight="bold">VCC_DC</text>
 <text x="530" y="822" font-size="11" fill="#d62828" font-weight="bold">5 V</text>
 <text x="524" y="862" font-size="10.5" fill="#555">output 5 V = DC link of the DC motor only</text>
-<text x="360" y="938" font-size="12" fill="#222" font-weight="bold">U5 step-down converter 7.4 V -&gt; 5 V</text>
-<text x="360" y="953" font-size="11" fill="#e07b00" font-weight="bold">model to confirm</text>
-<text x="360" y="968" font-size="10.5" fill="#e07b00" font-weight="bold">input must work down to 6.0 V (empty battery)</text>
-<text x="360" y="983" font-size="10.5" fill="#e07b00" font-weight="bold">option: DC motor on VBAT, duty capped at 5/7.4 = 68 %,</text>
-<text x="360" y="996" font-size="10.5" fill="#e07b00" font-weight="bold">then U5 is not needed</text>
+<text x="360" y="938" font-size="12" fill="#222" font-weight="bold">U5 ELEGOO power module 7.4 V -&gt; 5 V</text>
+<text x="360" y="953" font-size="11" fill="#555">MB102 type, linear 5 V regulator</text>
+<text x="360" y="968" font-size="10.5" fill="#e07b00" font-weight="bold">5 V down to about 6.4 V battery (dropout about 1.1 V, typical)</text>
 <text x="560" y="784" font-size="11.5" fill="#111111" font-weight="bold">V sense: VCC/11 of U4, 7.4 V -&gt; 0.67 V at the ADC (8.4 V -&gt; 0.76 V)</text>
 <polyline points="300,760 300,1050 360,1050" fill="none" stroke="#a0541a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="300" cy="760" r="3.5" fill="#a0541a" stroke="#a0541a" stroke-width="1"/>

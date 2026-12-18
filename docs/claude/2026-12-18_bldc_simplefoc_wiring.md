@@ -7,7 +7,7 @@ Both drives work from the phone (bench, 2026-12-18): DC on D0, BLDC through the 
 
 ESP-motor (Seeed XIAO ESP32S3) drives two motors from the same 7.4 V battery BAT2 (LiPo 2S Gens ace, 6.0 V empty, 8.4 V full, switch SW1; net VBAT). History: the 9 V mains adapter is only for the bench.
 
-- Prototype 1, brushed DC motor: PN2222A low-side switch, PWM 20 kHz on D0, on a 5 V DC link from a step-down converter U5 7.4 V to 5 V (model to confirm). Works (built with the 9 V bench adapter).
+- Prototype 1, brushed DC motor: PN2222A low-side switch, PWM 20 kHz on D0, on a 5 V DC link from U5, the ELEGOO breadboard power module (MB102 type, linear 5 V regulator, confirmed by Jhonattan 2026-12-18). Works (built with the 9 V bench adapter).
 - Prototype 2, gimbal motor DYS BGM2208-70 on a SimpleFOC Mini v2.3 (DRV8316), no encoder. Wiring below, firmware written and running (bench log at the end).
 
 The AS5600 encoder and the HT2205 motor are dropped (2026-12-18, no time for an encoder).
@@ -37,7 +37,7 @@ CS3 stays open (two phases are enough for low-side sensing in SimpleFOC). The Mi
 Power (proposal): VBAT (BAT2 plus behind SW1) goes to the Mini + terminal, to the input of the converter U5 (7.4 V to 5 V; the 5 V output VCC_DC feeds the DC motor only) and to the input of U3. A 220 uF electrolytic capacitor (16 V or more) sits across the Mini + and - terminals, close to the board. M1, M2, M3 go to the three motor wires in any order (swapping two wires reverses the direction, it can also be set in code).
 ESP-motor supply in the final design (no USB), proposal: Pololu D24V5F5 (U3, already bought) from VBAT, VOUT through the Schottky diode D1 1N5817 (anode at U3) to the XIAO 5V pin. D24V5F5 needs VIN of 5.1 V or more, fine down to 6.0 V. On the bench the board runs from USB-C.
 Mini supply: 6.0 to 8.4 V from the battery. The v2.3 page says 8-35 V, the main page 5-35 V, the DRV8316 4.5-35 V. The Mini works at 7.4-7.6 V, so the 8 V is not strict in practice; near 6.4 V it is untested. VCC/11 at 7.4 V = 0.67 V (8.4 V -> 0.76 V).
-Converter U5 (orange, to confirm): its input must work down to 6.0 V; model to confirm. Option: DC motor directly on VBAT with the duty capped at 5/7.4 = 68 %, then U5 is not needed.
+Converter U5 = ELEGOO breadboard power module (MB102 type, linear 5 V regulator, confirmed by Jhonattan 2026-12-18). Linear regulator (typically AMS1117-5.0, not verified): about 1.1 V dropout, so 5 V down to about 6.4 V of the battery (the cutoff), about 1.2 W of heat at 0.5 A from 7.4 V. Option: DC motor directly on VBAT with the duty capped at 5/7.4 = 68 %, then U5 is not needed.
 
 DC branch (built, works): motor plus to VCC_DC (5 V), motor minus to the PN2222A collector, emitter to GND, 10 kOhm across collector and emitter, flyback diode 1N5819 across the motor (cathode at VCC_DC, anode at the collector), 330 Ohm from D0 to the base (base current (3.3 - 0.7) V / 330 Ohm = 7.9 mA). Types of transistor and diode to confirm.
 
@@ -145,6 +145,6 @@ Solved on 2026-12-18: Mini basic operation at 7.4-7.6 V, BLDC firmware written, 
 
 ## Photos of the prototypes (2026-12-18)
 
-- `docs/report/img/2026-12-18_proto_esp_motor_bldc.jpg`: ESP-motor (right, USB-C), SimpleFOC Mini v2.3 (centre, 2S LiPo on the blue terminal, jumpers black GND, white EN, orange IN3, yellow IN2, purple IN1), motor BGM2208-70 (left, red/green/blue = M1/M2/M3). A resistor in one jumper near ESP-motor is likely the 10 kOhm EN pull-down.
-- `docs/report/img/2026-12-18_proto_esp_leds_dc_motor.jpg`: ESP-LEDs on Bernd's control box with the LED strip (right); DC motor prototype (left): breadboard power module (9 V adapter in, 5 V out; looks like an ELEGOO MB102-type module with a linear AMS1117-5.0, to confirm), small breadboard with NPN, 330 Ohm, 10 kOhm, flyback diode, brushed DC motor. PWM from ESP-motor D0.
+- `docs/report/img/2026-12-18_proto_esp_motor_bldc.jpg`: ESP-motor (right, USB-C), SimpleFOC Mini v2.3 (centre, 2S LiPo on the blue terminal, jumpers black GND, white EN, orange IN3, yellow IN2, purple IN1), motor BGM2208-70 (left, red/green/blue = M1/M2/M3). A resistor in one jumper near ESP-motor is the 10 kOhm EN pull-down (confirmed).
+- `docs/report/img/2026-12-18_proto_esp_leds_dc_motor.jpg`: ESP-LEDs on Bernd's control box with the LED strip (right); DC motor prototype (left): ELEGOO breadboard power module (9 V adapter in, 5 V out; confirmed), small breadboard with NPN, 330 Ohm, 10 kOhm, flyback diode, brushed DC motor. PWM from ESP-motor D0.
 - Originals (4096 x 2304) in the shared OneDrive folder Jhonattan-reports.

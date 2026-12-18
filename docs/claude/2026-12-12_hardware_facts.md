@@ -57,7 +57,7 @@ Sources: http://www.dys.hk/product/BGM2208-70.html, http://www.myrcmart.com/rcx-
 - ? KV, motor temperature at 3 V over minutes, behaviour with arm and car.
 
 ## brushed DC motor circuit (works, 2026-12-18)
-- V Supply (user, 2026-12-18): final design is the 7.4 V LiPo BAT2 (6.0-8.4 V) behind SW1, then a step-down converter U5 to 5 V (model to confirm; input must work down to 6.0 V). Its 5 V output (VCC_DC) is the DC link of the DC motor only. The circuit was built and works with a 9 V mains adapter, which is only for the bench.
+- V Supply (user, 2026-12-18): final design is the 7.4 V LiPo BAT2 (6.0-8.4 V) behind SW1, then U5 = ELEGOO breadboard power module (MB102 type, linear 5 V regulator, confirmed by Jhonattan 2026-12-18) to 5 V. Typical MB102 modules use an AMS1117-5.0 with about 1.1 V dropout and accept about 6.5-12 V on the barrel jack (not verified for this unit): 5 V holds down to about 6.4 V of the battery, about 1.2 W of heat at 0.5 A from 7.4 V. Its 5 V output (VCC_DC) is the DC link of the DC motor only. The circuit was built and works with a 9 V mains adapter, which is only for the bench.
 - V PWM 20 kHz on D0 / GPIO1, Rb = 330 Ohm to the base of a PN2222A (low side, type to confirm), emitter to GND, collector to motor minus. Base current (3.3 - 0.7) V / 330 Ohm = 7.9 mA.
 - V 10 kOhm in parallel to collector-emitter of the transistor.
 - V Flyback diode 1N5819 (type to confirm) across the motor: cathode at VCC_DC, anode at the collector. Motor plus to VCC_DC.
