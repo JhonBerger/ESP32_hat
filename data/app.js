@@ -281,7 +281,7 @@ const CAR_DIR = 1;
     $('dset').textContent = fmt(D.set);
     $('dact').textContent = fmt(D.act);
     if (D.link === false) $('dbat').textContent = 'Motor not connected';
-    else $('dbat').textContent = (typeof D.vbat === 'number') ? 'Battery ' + D.vbat.toFixed(1) + ' V' : 'Battery -';
+    else $('dbat').textContent = (typeof D.vbat === 'number') ? 'Battery ' + D.vbat.toFixed(1) + ' V' + (D.vbat < 6.4 ? ' LOW: motors off, charge the battery' : '') : 'Battery -';
   }
 
   function setLink(ok, text) {

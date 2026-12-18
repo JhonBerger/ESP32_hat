@@ -23,6 +23,9 @@ static uint8_t g_motor = MOTOR_DC;
 static float g_vbat = NAN;
 static uint32_t g_t_vbat;
 static bool g_bldc_on = false;
+static bool g_lowbat = false;      // latched below VBAT_CUTOFF_V, cleared above VBAT_RESUME_V
+static bool g_low_timing = false;
+static uint32_t g_low_since;
 
 static BLDCDriver3PWM driver(BLDC_IN1_PIN, BLDC_IN2_PIN, BLDC_IN3_PIN, BLDC_EN_PIN);
 static BLDCMotor motor(BLDC_POLE_PAIRS);
@@ -104,6 +107,25 @@ void drive_update(uint32_t now_ms) {
   if (uint32_t(now_ms - g_t_vbat) >= STATUS_MS) {
     g_t_vbat = now_ms;
     read_vbat();
+    if (!isnan(g_vbat)) {
+      if (!g_lowbat) {
+        if (g_vbat < VBAT_CUTOFF_V) {
+          if (!g_low_timing) {
+            g_low_timing = true;
+            g_low_since = now_ms;
+          } else if (uint32_t(now_ms - g_low_since) >= VBAT_CUTOFF_MS) {
+            g_lowbat = true;
+            Serial.printf("battery low %.2f V: motors off until > %.1f V\n", g_vbat, VBAT_RESUME_V);
+          }
+        } else {
+          g_low_timing = false;
+        }
+      } else if (g_vbat > VBAT_RESUME_V) {
+        g_lowbat = false;
+        g_low_timing = false;
+        Serial.printf("battery ok again %.2f V\n", g_vbat);
+      }
+    }
   }
   if (!g_have_last) {
     g_last_ms = now_ms;
@@ -112,7 +134,8 @@ void drive_update(uint32_t now_ms) {
   }
   float dt = float(uint32_t(now_ms - g_last_ms)) / 1000.0f;
   g_last_ms = now_ms;
-  float target = g_en ? g_set : 0.0f;
+  if (g_lowbat) g_act = 0.0f;  // stop at once, no ramp down
+  float target = (g_en && !g_lowbat) ? g_set : 0.0f;
   float step = DRIVE_RAMP_PCT_PER_S * dt;
   float diff = target - g_act;
   if (fabsf(diff) <= step)

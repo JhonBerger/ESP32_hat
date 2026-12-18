@@ -52,6 +52,10 @@
 #define BLDC_POLE_PAIRS 7
 #define BLDC_SUPPLY_V 7.4f   // 2S LiPo nominal (V); replaced by the measured VCC/11 voltage once the Mini is powered
 #define BLDC_VOLTAGE_LIMIT 3.0f  // V; 2 V was too weak for 30 rad/s (estimate 0.45 A, about 2 W in the motor: watch the temperature)
-#define BLDC_MAX_RAD_S 30.0f  // mechanical rad/s at 100 % (about 290 rpm); 6 rad/s was too slow on the bench (2026-12-18)
+#define BLDC_MAX_RAD_S 80.0f  // mechanical rad/s at 100 %: TEST value to find where open loop loses step (2026-12-18); set below that point afterwards
 #define BLDC_PWM_HZ 20000
 #define BLDC_DIR_SIGN 1      // set -1 to turn the other way
+// Battery protection on ESP-motor (needs Mini VCC/11 on D1; no cutoff while the reading is missing)
+#define VBAT_CUTOFF_V 6.4f    // 2S LiPo: 3.2 V per cell; below this for VBAT_CUTOFF_MS both motors stop
+#define VBAT_RESUME_V 6.8f    // motors allowed again above this (charged or swapped battery)
+#define VBAT_CUTOFF_MS 2000
