@@ -20,7 +20,6 @@ static Rgb frame[LED_COUNT];
 
 void setup() {
   Serial.begin(115200);
-  Serial.setTxTimeoutMs(0);  // never block the loop when the PC keeps the USB port open but does not read
   delay(1500);
   Serial.println("ESP-LEDs boot");
   state_init(state);
