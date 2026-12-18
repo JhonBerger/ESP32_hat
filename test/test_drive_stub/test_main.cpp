@@ -66,6 +66,25 @@ void test_stub_negative_speed_clamped_to_zero() {
 
 void test_stub_vbat_nan() { TEST_ASSERT_TRUE(isnan(drive_get_status().vbat)); }
 
+void test_stub_motor_select() {
+  TEST_ASSERT_EQUAL(MOTOR_DC, drive_get_status().motor);
+  drive_select(MOTOR_BLDC);
+  TEST_ASSERT_EQUAL(MOTOR_BLDC, drive_get_status().motor);
+  drive_select(7);  // ignored
+  TEST_ASSERT_EQUAL(MOTOR_BLDC, drive_get_status().motor);
+  drive_select(MOTOR_DC);
+  TEST_ASSERT_EQUAL(MOTOR_DC, drive_get_status().motor);
+}
+
+void test_stub_motor_change_zeroes_speed() {
+  drive_enable(true);
+  drive_set_speed(80.0f);
+  drive_update(0);
+  drive_update(1000);
+  drive_select(MOTOR_BLDC);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, drive_get_status().act_pct);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_stub_ramps_100_pct_per_s);
@@ -74,5 +93,7 @@ int main(int, char**) {
   RUN_TEST(test_stub_ramps_down_to_lower_set);
   RUN_TEST(test_stub_negative_speed_clamped_to_zero);
   RUN_TEST(test_stub_vbat_nan);
+  RUN_TEST(test_stub_motor_select);
+  RUN_TEST(test_stub_motor_change_zeroes_speed);
   return UNITY_END();
 }

@@ -118,6 +118,16 @@ bool parse_command(const char* json, size_t len, Command& out) {
       c.chase_rev = doc["chase_rev"].as<bool>();
       c.has_chase_rev = true;
     }
+  } else if (strcmp(t, "motor") == 0) {
+    const char* sel = doc["sel"] | static_cast<const char*>(nullptr);
+    if (!sel) return false;
+    c.type = CmdType::Motor;
+    if (strcmp(sel, "dc") == 0)
+      c.motor = MOTOR_DC;
+    else if (strcmp(sel, "bldc") == 0)
+      c.motor = MOTOR_BLDC;
+    else
+      return false;  // unknown selection is ignored
   } else if (strcmp(t, "ping") == 0) {
     c.type = CmdType::Ping;
   } else {

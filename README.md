@@ -12,9 +12,9 @@ This file is for Pascal Seitter (drive, FOC) and Bernd (LED ring hardware). Desi
 
 ## Status
 
-ESP-LEDs was flashed and checked on 2026-12-17 (Lab PC, COM10): the serial log shows "AP ESP-NM 192.168.4.1 up" and "ESP-NOW link up, channel 1". The phone test of the earlier single-board version passed on 2026-12-12 (Jhonattan). 63 host tests pass, including the new suite `test/test_link`.
+ESP-LEDs was flashed and checked on 2026-12-17 (Lab PC, COM10): the serial log shows "AP ESP-NM 192.168.4.1 up" and "ESP-NOW link up, channel 1". The phone test of the earlier single-board version passed on 2026-12-12 (Jhonattan). 73 host tests pass (2026-12-18).
 
-Env `motor` drives a brushed DC motor open loop with PWM on D0 / GPIO1 (`-DDRIVE_DC`, 20 kHz, PN2222A low side); the actual speed ramps at `DRIVE_RAMP_PCT_PER_S` (0 to 100 % in 1 s). This works (Jhonattan, 2026-12-18). Without a drive flag the stub simulates it.
+Env `motor` (`-DDRIVE_MOTOR`, `lib/drive/drive_motor.cpp`) drives either the brushed DC motor (PWM on D0 / GPIO1, 20 kHz, NPN low side; works, Jhonattan 2026-12-18) or the BLDC DYS BGM2208-70 through the SimpleFOC Mini (open-loop velocity, no encoder, voltage limit `BLDC_VOLTAGE_LIMIT` 2 V, 100 % = `BLDC_MAX_RAD_S` 6 rad/s). The phone selects the motor (decision Q145 = A: one slider, one motor at a time). The actual speed ramps at `DRIVE_RAMP_PCT_PER_S` (0 to 100 % in 1 s). Flashed 2026-12-18: boot log shows DC PWM ok, BLDC driver and motor init ok, link up. BLDC not yet run on the motor. Without a drive flag the stub simulates the drive.
 
 Second prototype on the same ESP-motor: the gimbal motor DYS BGM2208-70 on a SimpleFOC Mini v2.3, without encoder. The wiring is in the pin table below and in `docs/claude/2026-12-18_bldc_simplefoc_wiring.md`. The firmware (`drive_bldc`, SimpleFOC open-loop velocity) is planned and not written. Not tested yet: the BLDC drive, and the ESP-NOW link between two real boards with the final firmware.
 
@@ -44,6 +44,7 @@ Phone to ESP-LEDs: JSON text frames on the WebSocket `/ws`.
 | phone to hat | `{"t":"light","mode":"solid\|chase\|rainbow\|pulse\|custom\|off","color":"#RRGGBB","bri":0..255,"speed":1..10}` | LED effect, every field optional; mode `off` = all dark. Chase direction is fixed by `CHASE_DIR_SIGN` and the setting `chase_rev` (the speed is never negative) |
 | phone to hat | `{"t":"pixel","i":0..LED_COUNT-1,"color":"#RRGGBB"}` | one LED, sets mode `custom` |
 | phone to hat | `{"t":"drive","en":true\|false,"speed":float}` | speed in percent, 0..100 (`DRIVE_MAX_PCT`), 100 % speed = 100 % duty; open loop and unidirectional, negative values are clamped to 0 |
+| phone to hat | `{"t":"motor","sel":"dc\|bldc"}` | selects the motor; a change stops the drive (`en` false, speed 0, turbo ended). Status: `drive.motor` |
 | phone to hat | `{"t":"stop"}` | `en` false, speed 0 |
 | phone to hat | `{"t":"turbo"}` | speed x `TURBO_FACTOR` (2, capped at 100 %) for `TURBO_MS` (3 s) with a comet on the ring; ignored while the drive is off, a new press restarts the 3 s, stop, drive off and the watchdog end it |
 | phone to hat | `{"t":"config","chase_rev":true\|false}` | Chase runs against the drive direction; saved in NVS on ESP-LEDs (survives power-off), page: section Settings |
@@ -58,7 +59,7 @@ If no frame arrives from the phone for `WATCHDOG_MS` (2 s), ESP-LEDs disables th
 
 ESP-NOW is used instead of Bluetooth because it runs on the same radio and channel as the access point, needs no pairing, has about 1 ms latency and takes little code. BLE next to the AP would share air time and need a pairing step.
 
-Both boards use WiFi channel 1 (`LINK_CHANNEL`). ESP-motor runs in station mode without connecting, with power save off. Frames are broadcast, one fixed-size binary `LinkFrame` (`lib/link/link_msg.h`): magic `0x4D4E5448`, version 3, type, sequence number, `en`, `set_pct`, `act_pct`, `vbat` (speed in percent, `act_pct` is the duty applied by ESP-motor). Frames with a wrong length, magic, version or type are dropped.
+Both boards use WiFi channel 1 (`LINK_CHANNEL`). ESP-motor runs in station mode without connecting, with power save off. Frames are broadcast, one fixed-size binary `LinkFrame` (`lib/link/link_msg.h`): magic `0x4D4E5448`, version 4, type, sequence number, `en`, `motor` (0 DC, 1 BLDC), `set_pct`, `act_pct`, `vbat` (speed in percent, `act_pct` is the duty applied by ESP-motor). Frames with a wrong length, magic, version or type are dropped.
 
 | Frame | From | When |
 |---|---|---|
@@ -81,25 +82,27 @@ ESP-motor (Seeed XIAO ESP32S3), plan of 2026-12-18:
 
 | Pin | GPIO | Function |
 |---|---|---|
-| D0 | 1 | DC motor PWM, 1 kOhm to the base of the PN2222A |
+| D0 | 1 | DC motor PWM, 330 Ohm (Rb) to the base of the PN2222A |
 | D1 | 2 | BLDC IN1 |
 | D3 | 4 | BLDC IN2 |
 | D8 | 7 | BLDC IN3 |
 | D9 | 8 | driver enable (EN), with 10 kOhm to GND |
 | D4 | 5 | current sense CS1 (ADC1) |
 | D5 | 6 | current sense CS2 (ADC1) |
-| D10 | 9 | battery voltage (pin VCC/11 of the driver, ADC1) |
+| D10 | 9 | supply voltage (pin VCC/11 of the driver, ADC1; 0.67 V at 7.4 V, 0.76 V at 8.4 V) |
 | - | 21 | on-board user LED, link alive |
+
+DC motor circuit (built, works): the final supply is the 2S LiPo BAT2 (7.4 V nominal, 6.0 V empty, 8.4 V full) behind the switch SW1, net VBAT; the 9 V mains adapter used so far is only for the bench. VBAT feeds a step-down converter U5 to 5 V (model to confirm; its input must work down to 6.0 V, option: DC motor directly on VBAT with the duty capped at 5/7.4 = 68 %). The 5 V output is the DC link of the DC motor only. The motor sits between VCC_DC and the collector of the PN2222A, emitter to GND, 10 kOhm across collector and emitter, flyback diode 1N5819 with the cathode at VCC_DC and the anode at the collector (transistor and diode types to confirm). The GND of ESP-motor is on the minus pin of the battery. The SimpleFOC Mini sits on VBAT before the converter (6.0-8.4 V, to verify on the bench), with a 220 uF capacitor across its + and - terminals. ESP-motor itself, final design without USB (proposal): Pololu D24V5F5 (U3) from VBAT, VOUT through the Schottky diode D1 1N5817 to the XIAO 5V pin; on the bench USB-C. Speed and torque of the BLDC from 7.4 V: report, section 10. The pin drawing of the XIAO (bottom view, with the BAT pads) is `docs/report/img/xiao_esp32s3_pinout_bottom.png`; from the top the two pin rows swap sides.
 
 D2 (GPIO3) is a strapping pin and stays unused; D6 and D7 are free (UART0). CS3 of the driver and its 3.3V pin stay open. Constants are in `include/config.h`, hardware notes in `docs/claude/2026-12-12_hardware_facts.md`.
 
 ## Where Pascal plugs in the drive
 
-The ESP-motor firmware reaches the drive only through `lib/drive/drive_api.h`. `lib/drive/drive_dc.cpp` (env `motor`, `-DDRIVE_DC`) is the open-loop DC drive and `lib/drive/drive_stub.cpp` simulates it. The planned `lib/drive/drive_bldc.cpp` implements the same five functions with SimpleFOC in open-loop velocity mode (no encoder): `BLDCMotor(7, R_phase, KV)`, a voltage limit of about 2 V at the start, MCPWM driver on D1, D3, D8. Then `-DDRIVE_BLDC` and SimpleFOC in the `lib_deps` of env `motor`. The rules (no blocking in `drive_update`, `drive_enable(false)` must stop the motor) are in `docs/claude/PASCAL_DRIVE_INTEGRATION.md`. Which motor runs is not decided yet (report, section 7).
+The ESP-motor firmware reaches the drive only through `lib/drive/drive_api.h`. `lib/drive/drive_motor.cpp` (env `motor`, `-DDRIVE_MOTOR`) holds both drives: the DC drive on D0 (LEDC) and the BLDC with SimpleFOC (`BLDCMotor(7)`, `velocity_openloop`, MCPWM on D1, D3, D8, EN on D9; the driver supply follows the VCC/11 reading). `drive_select()` picks the motor; `lib/drive/drive_stub.cpp` simulates both. A closed-loop or sensorless FOC can replace the BLDC part behind the same functions. The rules (no blocking in `drive_update`, `drive_enable(false)` must stop the motor) are in `docs/claude/PASCAL_DRIVE_INTEGRATION.md`. 
 
 ## To confirm
 
-- Supply: SimpleFOC Mini minimum is 5 V on GitHub, Makerfabs and the main docs page but 8 V on the v2.3 connect page. The DRV8316 chip takes 4.5 V. A LiPo 2S gives 6.0 to 8.4 V. Check on the bench with a multimeter, then with the motor.
+- Supply: SimpleFOC Mini minimum is 5 V on GitHub, Makerfabs and the main docs page but 8 V on the v2.3 connect page. The DRV8316 chip takes 4.5 V. The battery gives 6.0-8.4 V, below 8 V at the empty end. Check on the bench at 6.0 V with a multimeter, then with the motor.
 - Motor BGM2208-70: 7 pole pairs and 13.5 Ohm between two wires (about 6.7 Ohm per phase, not verified). KV unknown.
 - EN pull resistor on the Mini is not in the docs. The 10 kOhm to GND is added.
 - Low-side current sensing with MCPWM on the ESP32-S3 is not verified.

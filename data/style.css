@@ -45,6 +45,7 @@ button.on { background: #2e7d32; }
 .crow { display: flex; align-items: center; gap: 8px; }
 .crow span.small:last-child { width: 22px; text-align: right; }
 .btns { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 2px 0; }
+.msel { grid-template-columns: repeat(2, 1fr); }
 .btns button { min-height: 40px; font-size: 12px; padding: 4px 0; }
 #ring { position: relative; width: 200px; height: 200px; margin: 26px auto; }
 #ring .dot {

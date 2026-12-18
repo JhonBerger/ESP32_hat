@@ -21,6 +21,7 @@ void state_init(HatState& s) {
   s.pixels_dirty = false;
   s.turbo_until_ms = 0;
   s.chase_rev = false;
+  s.motor = MOTOR_DC;
 }
 
 void state_apply(HatState& s, const Command& c, uint32_t now_ms) {
@@ -56,6 +57,13 @@ void state_apply(HatState& s, const Command& c, uint32_t now_ms) {
         s.chase_rev = c.chase_rev;
         chase_anchor(s.light, now_ms);  // turn the light around at once, where it is
         s.light.chase_dir = s.light.chase_dir < 0 ? 1 : -1;
+      }
+      break;
+    case CmdType::Motor:
+      if (c.motor != s.motor && c.motor <= MOTOR_BLDC) {
+        s.drive = {false, 0.0f};
+        s.turbo_until_ms = 0;
+        s.motor = c.motor;
       }
       break;
     case CmdType::Turbo:

@@ -19,9 +19,10 @@ static LinkFrame head(uint8_t type, uint16_t seq) {
   return f;
 }
 
-size_t link_encode_cmd(uint16_t seq, bool en, float set_pct, uint8_t* buf, size_t cap) {
+size_t link_encode_cmd(uint16_t seq, bool en, uint8_t motor, float set_pct, uint8_t* buf, size_t cap) {
   LinkFrame f = head(LINK_CMD, seq);
   f.en = en ? 1 : 0;
+  f.motor = motor;
   f.set_pct = set_pct;
   f.act_pct = 0.0f;
   f.vbat = NAN;
@@ -31,6 +32,7 @@ size_t link_encode_cmd(uint16_t seq, bool en, float set_pct, uint8_t* buf, size_
 size_t link_encode_status(uint16_t seq, const DriveStatus& d, uint8_t* buf, size_t cap) {
   LinkFrame f = head(LINK_STATUS, seq);
   f.en = d.en ? 1 : 0;
+  f.motor = d.motor;
   f.set_pct = d.set_pct;
   f.act_pct = d.act_pct;
   f.vbat = d.vbat;
@@ -43,6 +45,7 @@ bool link_decode(const uint8_t* buf, size_t len, LinkFrame& out) {
   memcpy(&f, buf, sizeof(f));
   if (f.magic != LINK_MAGIC || f.version != LINK_VERSION) return false;
   if (f.type != LINK_CMD && f.type != LINK_STATUS) return false;
+  if (f.motor > MOTOR_BLDC) return false;
   if (f.type == LINK_CMD) {
     if (!isfinite(f.set_pct)) return false;
     if (f.set_pct > DRIVE_MAX_PCT) f.set_pct = DRIVE_MAX_PCT;

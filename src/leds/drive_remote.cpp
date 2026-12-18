@@ -13,6 +13,7 @@
 
 static bool g_en = false, g_sent_en = false;
 static float g_set = 0.0f, g_sent_set = 0.0f;
+static uint8_t g_motor = MOTOR_DC, g_sent_motor = MOTOR_DC;
 static uint16_t g_seq = 0;
 static uint32_t g_t_send = 0;
 static bool g_radio_ok = false, g_was_alive = false;
@@ -28,6 +29,10 @@ void drive_begin() {
 }
 
 void drive_enable(bool on) { g_en = on; }
+
+void drive_select(uint8_t motor) {
+  if (motor <= MOTOR_BLDC) g_motor = motor;
+}
 
 void drive_set_speed(float pct) {
   if (!(pct > 0.0f)) pct = 0.0f;  // unidirectional, also catches NAN
@@ -51,14 +56,15 @@ void drive_update(uint32_t now_ms) {
 
   if (!g_radio_ok) return;
   float set = g_en ? g_set : 0.0f;
-  bool changed = (g_en != g_sent_en) || (set != g_sent_set);
+  bool changed = (g_en != g_sent_en) || (g_motor != g_sent_motor) || (set != g_sent_set);
   uint32_t gap = uint32_t(now_ms - g_t_send);
   if (gap >= LINK_PERIOD_MS || (changed && gap >= LINK_MIN_GAP_MS)) {
     uint8_t buf[sizeof(LinkFrame)];
-    size_t n = link_encode_cmd(g_seq++, g_en, set, buf, sizeof(buf));
+    size_t n = link_encode_cmd(g_seq++, g_en, g_motor, set, buf, sizeof(buf));
     radio_send(buf, n);
     g_t_send = now_ms;
     g_sent_en = g_en;
+    g_sent_motor = g_motor;
     g_sent_set = set;
   }
 }
@@ -71,6 +77,7 @@ DriveStatus drive_get_status() {
           g_set,
           alive ? g_remote.act_pct : 0.0f,
           alive ? g_remote.vbat : NAN,
-          alive};
+          alive,
+          alive ? g_remote.motor : g_motor};
 }
 #endif

@@ -50,6 +50,7 @@ void loop() {
     Serial.println("watchdog: no command for WATCHDOG_MS, drive disabled");
   }
   // Every pass: turbo expiry and the watchdog both change the target without a command.
+  drive_select(state.motor);
   drive_enable(state.drive.en);
   drive_set_speed(state_drive_target(state, now));
   drive_update(now);

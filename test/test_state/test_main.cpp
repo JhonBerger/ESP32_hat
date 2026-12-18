@@ -335,8 +335,61 @@ void test_status_percent_without_mode_or_duty() {
   TEST_ASSERT_NULL(strstr(buf, "\"mode\":\"duty\""));
 }
 
+static Command motor_cmd(uint8_t m) {
+  Command c{};
+  c.type = CmdType::Motor;
+  c.motor = m;
+  return c;
+}
+
+void test_motor_default_dc() {
+  HatState s;
+  state_init(s);
+  TEST_ASSERT_EQUAL(MOTOR_DC, s.motor);
+}
+
+void test_motor_change_stops_drive_and_turbo() {
+  HatState s;
+  state_init(s);
+  state_apply(s, drive_cmd(true, 60.0f), 0);
+  Command t{};
+  t.type = CmdType::Turbo;
+  state_apply(s, t, 10);
+  TEST_ASSERT_TRUE(state_turbo_active(s, 20));
+  state_apply(s, motor_cmd(MOTOR_BLDC), 30);
+  TEST_ASSERT_EQUAL(MOTOR_BLDC, s.motor);
+  TEST_ASSERT_FALSE(s.drive.en);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, s.drive.speed);
+  TEST_ASSERT_FALSE(state_turbo_active(s, 40));
+}
+
+void test_motor_same_selection_keeps_drive() {
+  HatState s;
+  state_init(s);
+  state_apply(s, drive_cmd(true, 60.0f), 0);
+  state_apply(s, motor_cmd(MOTOR_DC), 10);
+  TEST_ASSERT_TRUE(s.drive.en);
+  TEST_ASSERT_EQUAL_FLOAT(60.0f, s.drive.speed);
+}
+
+void test_status_has_motor() {
+  HatState s;
+  state_init(s);
+  char buf[1024];
+  DriveStatus d{false, 0.0f, 0.0f, NAN, true, MOTOR_BLDC};
+  TEST_ASSERT_TRUE(encode_status(s, d, false, 1, buf, sizeof(buf), 0) > 0);
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"motor\":\"bldc\""));
+  d.motor = MOTOR_DC;
+  TEST_ASSERT_TRUE(encode_status(s, d, false, 1, buf, sizeof(buf), 0) > 0);
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"motor\":\"dc\""));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
+  RUN_TEST(test_motor_default_dc);
+  RUN_TEST(test_motor_change_stops_drive_and_turbo);
+  RUN_TEST(test_motor_same_selection_keeps_drive);
+  RUN_TEST(test_status_has_motor);
   RUN_TEST(test_defaults);
   RUN_TEST(test_apply_light_partial);
   RUN_TEST(test_pixel_sets_custom);

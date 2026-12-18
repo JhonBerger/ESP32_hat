@@ -66,7 +66,7 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 </div>
 
 <h3>Two drive prototypes on ESP-motor</h3>
-<p>ESP-motor carries two separate drive prototypes. Both run from the same 2S LiPo (about 7 V). The brushed DC motor is finished and works: one PWM signal on D0 switches a PN2222A transistor, and the speed in percent is the duty cycle. The second prototype is the gimbal motor DYS BGM2208-70 on a SimpleFOC Mini driver, without an encoder. It is being wired; its firmware is planned and not written (section 5, section 6 and the new section 10).</p>
+<p>ESP-motor carries two separate drive prototypes. In the final design both run from the 2S LiPo battery BAT2 (7.4 V nominal, 6.0 V empty, 8.4 V full) behind the switch SW1. The 9 V mains adapter used so far is only for the bench. The brushed DC motor is finished and works: a step-down converter makes 5 V from the battery (the DC link of that motor only), and one PWM signal on D0 switches a PN2222A transistor through a 330 &Omega; base resistor; the speed in percent is the duty cycle. The SimpleFOC Mini sits on the battery voltage before the converter (6.0 to 8.4 V, to verify on the bench). The second prototype is the gimbal motor DYS BGM2208-70 on a SimpleFOC Mini driver, without an encoder. It is being wired; its firmware is planned and not written (section 5, section 6 and section 10, which also estimates the speed and torque from 7.4 V).</p>
 <h3>Two controllers</h3>
 <p>Since 2026-12-17 the hat has two controllers of the same type (Seeed XIAO ESP32S3). The LED part and the drive part have their own power source and their own board, and they talk by radio, so no wire runs between them.</p>
 <div class="flow">
@@ -81,7 +81,7 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <table>
 <tr><th>Board</th><th>Where</th><th>Power</th><th>What it does</th></tr>
 <tr><td><b>ESP-LEDs</b></td><td>Printed control box under the hat plate, next to the power bank (built by Bernd)</td><td>Power bank VARTA 20000 over USB-A</td><td>Opens the WiFi network <b>ESP-NM</b>, serves the phone page, drives the LED ring (data pin D1 through a SN74HCT14N, current limit 900 mA) and forwards the drive commands to ESP-motor</td></tr>
-<tr><td><b>ESP-motor</b></td><td>Base, next to the motor driver (as in the schematic, section 3)</td><td>LiPo 2S through the 5 V regulator</td><td>Drives the brushed DC motor (works) and, as a second prototype, the gimbal motor BGM2208-70 through the SimpleFOC Mini without encoder (planned). Reports set speed, applied duty and battery voltage back</td></tr>
+<tr><td><b>ESP-motor</b></td><td>Base, next to the motor driver (as in the schematic, section 3)</td><td>Drive: battery BAT2 7.4 V. ESP-motor itself: regulator U3 from the battery (proposal); on the bench USB-C</td><td>Drives the brushed DC motor (works) and, as a second prototype, the gimbal motor BGM2208-70 through the SimpleFOC Mini without encoder (planned). Reports set speed, applied duty and supply voltage back</td></tr>
 </table>
 <p><b>Using it.</b> The phone joins the WiFi network ESP-NM (password <code>NiklasPhD2026</code>); the page opens by itself in a sign-in window, or at <b>http://192.168.4.1</b>. The page sets the lights (colour, brightness, effects Solid, Chase, Rainbow, Pulse, Custom and Off, single LEDs by tapping the ring preview; the Chase light runs in the direction of the car and turns around with it; if it runs against the car on the assembled hat, the button in the page section Settings turns it around, and ESP-LEDs keeps that setting after power-off) and the car (start/stop, direction, speed 0 to 100 %, a 3 s turbo at double speed (capped at 100 %)).</p>
 <p><b>Link between the boards.</b> ESP-NOW is a short radio message of the ESP32 that uses the WiFi radio. It runs on the same channel as the network ESP-NM (channel 1), needs no pairing and arrives in about 1 ms. ESP-LEDs sends the drive command every 100 ms and at every change; ESP-motor answers every 200 ms with set speed, measured speed and battery voltage. If ESP-motor does not answer, the page shows "Motor not connected".</p>
@@ -108,33 +108,40 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <td>Shopping list</td>
 <td class="unk">Exact model, current per USB-A port and auto-off at low load are not known</td></tr>
 
+<tr><td><div class="thumb"><img src="img/ill_reg.svg" alt=""><em>photo missing</em></div></td>
+<td><b>step-down converter 7.4 V to 5 V</b><br>U5</td>
+<td>Makes the 5 V DC link (VCC_DC) of the brushed DC motor. It feeds nothing else</td>
+<td>In 7.4 V (6.0 to 8.4 V from the battery), out 5 V</td>
+<td>Jhonattan, 2026-12-18</td>
+<td class="unk">Model to confirm; built and working with the DC motor from the 9 V bench adapter. The input must work down to 6.0 V (empty battery). Option: DC motor directly on VBAT with the duty capped at 5/7.4 = 68 %, then U5 is not needed</td></tr>
+
 <tr><td><div class="thumb"><img src="img/battery.jpg" alt="Gens ace LiPo 2S 300 mAh"></div></td>
 <td><b>battery LiPo 2S 7.4 V 300 mAh Gens ace</b><br>BAT2</td>
-<td>Powers the DC motor, the motor driver and (through the regulator) the controller</td>
+<td>Final supply of the drive part: the SimpleFOC Mini U4, the converter U5 (DC motor) and the regulator U3 (ESP-motor), behind the switch SW1. The minus pin is the common ground GND_MOT</td>
 <td>2S1P, 2.22 Wh, 45C, JST-SYP power plug and JST-XH balancer plug (label in the photo). 6.0 V empty (do not go below about 6.4 V), 8.4 V full</td>
 <td>Shopping list (Amazon page did not load), photo baterry.avif</td>
-<td class="ok">Label read from the photo. Size and weight not known</td></tr>
+<td class="unk">Label read from the photo. Net VBAT: 7.4 V nominal, 6.0 V empty, 8.4 V full</td></tr>
 
 <tr><td><div class="thumb"><img src="img/ill_reg.svg" alt=""><em>photo missing</em></div></td>
 <td><b>voltage regulator Pololu D24V5F5</b><br>U3</td>
-<td>Makes 5 V for the controller from the LiPo</td>
+<td>5 V supply of ESP-motor from VBAT in the final design (no USB), through D1 to the 5V pin. Proposal</td>
 <td>Input 5.1-36 V, output 5 V up to 500 mA, 200 &micro;A quiescent. Pins SHDN, VIN, GND, VOUT. SHDN has a 100 k&Omega; pull-up: open means enabled</td>
 <td><a href="https://www.pololu.com/product/2843">pololu.com/product/2843</a></td>
-<td class="risk">No reverse-polarity protection. The local PDF PO2851 is the D24V50F5 guide, not this part</td></tr>
+<td class="unk">Proposed; needs VIN of 5.1 V or more, fine down to 6.0 V. The local PDF PO2851 is the D24V50F5 guide, not this part</td></tr>
 
 <tr><td><div class="thumb"><img src="img/ill_xiao.svg" alt=""><em>photo missing</em></div></td>
 <td><b>controller Seeed XIAO ESP32S3</b><br>U1 = ESP-motor, U6 = ESP-LEDs</td>
 <td>ESP-motor: drive signals, current sense, battery voltage. ESP-LEDs: WiFi access point, web page, LED data</td>
 <td>11 pins D0-D10, 3V3 pin gives up to 700 mA. The 5V pin is USB VBUS: an external 5 V source needs a diode</td>
 <td>Seeed wiki, ESP32-S3 datasheet (local PDF)</td>
-<td class="ok">Pin map verified. The diode risk is handled by D1 (ESP-motor) and D2 (ESP-LEDs)</td></tr>
+<td class="ok">Pin map verified. The diode risk is handled by D1 (ESP-motor, proposed) and D2 (ESP-LEDs)</td></tr>
 
 <tr><td><div class="thumb"><img src="img/simplefocmini.jpg" alt="SimpleFOC Mini v2.3"></div></td>
 <td><b>motor driver SimpleFOC Mini v2.3 (DRV8316)</b><br>U4</td>
-<td>Drives the three phases of the BLDC motor (open-loop voltage control, planned)</td>
-<td>Peak 8 A, 3 low-side current sensors at 150 mV/A (CS1 and CS2 are wired, CS3 open), board 24 x 25 mm. Header GND, GND, EN, IN3, IN2, IN1, 3.3V, CS3, CS2, CS1, VCC/11. VCC/11 is the supply voltage divided by 11</td>
+<td>Drives the three phases of the BLDC motor (open-loop voltage control, firmware flashed 2026-12-18, not run on the motor yet)</td>
+<td>Peak 8 A, 3 low-side current sensors at 150 mV/A (CS1 and CS2 are wired, CS3 open), board 24 x 25 mm. Header GND, GND, EN, IN3, IN2, IN1 (6 pins, soldered on delivery) and a second row of 5 holes 3.3V, CS3, CS2, CS1, VCC/11 (no pins: solder pins or wires to VCC/11, CS1, CS2 to use them; the motor runs without them). The silkscreen at the power terminal seems to read 8-35 V: check at 6.0 V. VCC/11 is the supply voltage divided by 11</td>
 <td><a href="https://docs.simplefoc.com/mini_v23_connect_hardware">SimpleFOC docs</a>, <a href="https://github.com/simplefoc/SimpleFOCMini">GitHub</a>, <a href="https://www.makerfabs.com/simplefocmini.html">Makerfabs</a></td>
-<td class="risk">Supply minimum: 5 V (GitHub, Makerfabs, docs main page) or 8 V (docs v2.3 connect page). The chip DRV8316 is rated 4.5-35 V. The 2S LiPo gives 6.0-8.4 V. To be checked on the bench</td></tr>
+<td class="unk">Supply minimum: 5 V (GitHub, Makerfabs, docs main page) or 8 V (docs v2.3 connect page). The chip DRV8316 is rated 4.5-35 V. The battery gives 6.0 to 8.4 V, which is below the 8 V of the v2.3 page at the empty end. To verify on the bench at 6.0 V</td></tr>
 
 <tr><td><div class="thumb"><img src="img/ill_motor.svg" alt=""><em>photo missing</em></div></td>
 <td><b>motor DYS BGM2208-70 (gimbal, BLDC)</b><br>M1</td>
@@ -146,7 +153,7 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <tr><td><div class="thumb"><img src="img/ill_dcmotor.svg" alt=""><em>photo missing</em></div></td>
 <td><b>motor brushed DC</b><br>M2</td>
 <td>First drive prototype: turns the arm with the magnet. Switched on the low side by Q1</td>
-<td>Motor plus to battery plus, motor minus to the collector of Q1. PWM 20 kHz on D0. Speed in percent = duty, ramp 0 to 100 % in 1 s</td>
+<td>Motor plus to VCC_DC (5 V from U5), motor minus to the collector of Q1, flyback diode D3 across the motor. PWM 20 kHz on D0. Speed in percent = duty, ramp 0 to 100 % in 1 s</td>
 <td>Test by Jhonattan, 2026-12-18</td>
 <td class="ok">Works. Motor type and current not recorded</td></tr>
 
@@ -173,10 +180,10 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 
 <tr><td>-</td>
 <td><b>Schottky diode 1N5817</b><br>D1</td>
-<td>Lets the 5 V from U3 feed the 5V pin of U1 while USB-C is also plugged in (anode at regulator, cathode at XIAO)</td>
+<td>Between the 5 V of U3 and the 5V pin of U1 (anode at U3). Proposal</td>
 <td>Seeed: an external 5 V source on the 5V pin needs a diode</td>
 <td>Seeed wiki</td>
-<td class="unk">Added to the design on 2026-12-12. Not checked against the shopping list, value not checked</td></tr>
+<td class="unk">Proposed with U3</td></tr>
 
 <tr><td>-</td>
 <td><b>Schottky diode 1N5819</b><br>D2</td>
@@ -188,23 +195,24 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <tr><td>-</td>
 <td><b>transistor PN2222A</b><br>Q1</td>
 <td>Low-side switch of the DC motor, PWM from D0</td>
-<td>NPN, emitter to GND, collector to motor minus, base through R2</td>
+<td>NPN, emitter to GND, collector to motor minus, base through R2 (Rb = 330 &Omega;). Base current (3.3 - 0.7) V / 330 &Omega; = 7.9 mA</td>
 <td>Built, working (2026-12-18)</td>
-<td class="ok">Works with the DC motor</td></tr>
-<tr><td>-</td><td><b>Schottky diode 1N5819</b><br>D3</td><td>Flyback diode across the DC motor</td><td>Cathode at motor plus, anode at motor minus (collector of Q1)</td><td>Built, working (2026-12-18)</td><td class="ok">Works with the DC motor</td></tr>
-<tr><td>-</td><td><b>resistor 1 k&Omega;</b><br>R2</td><td>Base resistor of Q1</td><td>Between D0 and the base of Q1</td><td>Built, working (2026-12-18)</td><td class="ok">Works with the DC motor</td></tr>
+<td class="ok">Works with the DC motor. Type to confirm</td></tr>
+<tr><td>-</td><td><b>Schottky diode 1N5819</b><br>D3</td><td>Flyback diode across the DC motor</td><td>Cathode at VCC_DC (5 V), anode at the collector of Q1</td><td>Built, working (2026-12-18)</td><td class="ok">Works with the DC motor. Type to confirm</td></tr>
+<tr><td>-</td><td><b>resistor 330 &Omega;</b><br>R2 (Rb)</td><td>Base resistor of Q1</td><td>Between D0 and the base of Q1</td><td>Built, working (2026-12-18)</td><td class="ok">Works with the DC motor</td></tr>
+<tr><td>-</td><td><b>resistor 10 k&Omega;</b><br>R4</td><td>Across collector and emitter of Q1</td><td>Parallel to the collector-emitter path</td><td>Built, working (2026-12-18)</td><td class="ok">Works with the DC motor</td></tr>
 <tr><td>-</td><td><b>resistor 10 k&Omega;</b><br>R3</td><td>Pull-down on EN: keeps the SimpleFOC driver off while the ESP boots</td><td>EN to GND at the Mini header</td><td>Design (2026-12-18)</td><td class="unk">Not built yet. The EN pull resistor on the Mini itself is not documented</td></tr>
 <tr><td>-</td><td><b>capacitor 220 &micro;F, 16 V or more</b><br>C4</td><td>Buffer across the + and - terminals of the driver, close to the board</td><td>Electrolytic, + to VBAT</td><td>Design (2026-12-18)</td><td class="unk">Not built yet. Value is a design value</td></tr>
 <tr><td>-</td><td><b>capacitor 1000 &micro;F / 10 V</b><br>C1</td><td>Buffer of the 5 V supply of the ring, on the board of ESP-LEDs</td><td>Electrolytic, + to 5V_BANK</td><td>Bernd's build</td><td class="ok">Built (2026-12-17)</td></tr>
 <tr><td>-</td><td><b>capacitor 100 nF</b><br>C2</td><td>Decoupling of the SN74HCT14N supply</td><td>Ceramic, pin 14 to pin 7</td><td>Bernd's build</td><td class="ok">Built (2026-12-17)</td></tr>
-<tr><td>-</td><td><b>capacitor 100 nF</b><br>C3</td><td>Filter on the battery-voltage signal VBAT_SENSE (VCC/11 of the driver)</td><td>Ceramic, VBAT_SENSE to GND</td><td>Design</td><td class="unk">Design value</td></tr>
+<tr><td>-</td><td><b>capacitor 100 nF</b><br>C3</td><td>Filter on the supply-voltage signal VBAT_SENSE (VCC/11 of the driver; the net name is kept, it now carries the battery rail VBAT)</td><td>Ceramic, VBAT_SENSE to GND</td><td>Design</td><td class="unk">Design value</td></tr>
 <tr><td>-</td><td><b>resistor 330 &Omega;</b><br>R1</td><td>In series with the LED data line, before LED1 DIN</td><td>Between 2Y (pin 4) of U2 and DIN of LED1</td><td>Bernd's build</td><td class="ok">Built (2026-12-17)</td></tr>
-<tr><td>-</td><td><b>switch SW1</b></td><td>Power switch in the + line of the LiPo</td><td>Model not chosen</td><td>Design</td><td class="unk">Model and current rating not chosen</td></tr>
+<tr><td>-</td><td><b>switch SW1</b></td><td>Power switch after the battery BAT2</td><td>In series with the + line of BAT2</td><td>Design</td><td class="unk">Model and current rating to choose</td></tr>
 </table>
 <p class="fix">Pictures marked "photo missing" are drawings, not photos of the delivered part.</p>
 
 <h2>3. Circuit schematic</h2>
-<p>Redrawn on 2026-12-18 for the two controllers and the two drives. The frame <b>ESP-LEDs</b> shows Bernd's control box: power bank, D2, C1, SN74HCT14N, R1 and the ring. The frame <b>ESP-motor</b> shows the drive part: D1 between the regulator and the XIAO 5V pin, SHDN of U3 open, header of U4 as in the SimpleFOC docs, EN with a 10 k&Omega; pull-down, current sense CS1 and CS2, battery voltage from VCC/11 of U4, C4 across the driver supply, and the DC motor branch with Q1, D3 and R2. The encoder of the earlier design is gone. The two parts share no wire and no ground; they talk by radio.</p>
+<p>Redrawn on 2026-12-18 for the two controllers and the two drives, with the final supply from the 7.4 V battery. The frame <b>ESP-LEDs</b> shows Bernd's control box: power bank, D2, C1, SN74HCT14N, R1 and the ring. The frame <b>ESP-motor</b> shows the drive part: the battery BAT2 with the switch SW1 (net VBAT), the converter U5 (7.4 V to 5 V, VCC_DC, for the DC motor only), the regulator U3 with D1 for the 5V pin of ESP-motor (proposal), the header of U4 as in the SimpleFOC docs on VBAT (6.0 to 8.4 V, to verify), EN with a 10 k&Omega; pull-down, current sense CS1 and CS2, supply voltage from VCC/11 of U4 (0.67 V at 7.4 V), C4 across the driver supply, and the DC motor branch with Q1, D3, R2 (330 &Omega;) and R4 (10 k&Omega; collector-emitter). On the bench the 5V pin is fed by USB-C instead of U3. The encoder of the earlier design is gone. The two parts share no wire and no ground; they talk by radio.</p>
 <div class="wide"><img src="../wiring/2026-12-18_schematic.svg" alt="Circuit schematic, two controllers"></div>
 <h3 style="break-before:page">Nets</h3>
 <table>
@@ -214,16 +222,16 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <tr><td>LED_DATA_3V3</td><td>U6 D1, U2 pin 1 (1A); U2 pin 2 (1Y) bridged to pin 3 (2A)</td><td>3.3 V logic</td></tr>
 <tr><td>LED data 5 V</td><td>U2 pin 4 (2Y), R1, DIN of LED1 (green wire), then LED to LED</td><td>5 V logic</td></tr>
 <tr><td>GND_LED</td><td>BAT1 -, U6, U2 pin 7 and inputs 5, 9, 11, 13, C1, C2, ring GND (white wire)</td><td>0 V</td></tr>
-<tr><td rowspan="10">ESP-motor</td><td>VBAT</td><td>BAT2 + through SW1, U3 VIN, U4 + terminal, C4 +, motor M2 plus, D3 cathode</td><td>6.0-8.4 V</td></tr>
-<tr><td>5V_REG</td><td>U3 VOUT, D1 anode</td><td>5 V</td></tr>
-<tr><td>5V_CTRL</td><td>D1 cathode, U1 5V pin</td><td>5 V minus the diode drop</td></tr>
+<tr><td rowspan="10">ESP-motor</td><td>VBAT</td><td>BAT2 + through SW1, U5 VIN, U3 VIN, U4 + terminal, C4 +</td><td>7.4 V (6.0 empty, 8.4 full)</td></tr>
+<tr><td>VCC_DC</td><td>U5 VOUT, motor M2 plus, D3 cathode (the DC link of the DC motor only)</td><td>5 V</td></tr>
+<tr><td>5V_CTRL</td><td>U3 VOUT through D1 (1N5817) to the U1 5V pin. Proposal; on the bench USB-C</td><td>5 V minus the diode drop</td></tr>
 <tr><td>3V3</td><td>U1 3V3 pin (output). Nothing is connected to it; the 3.3V pin of U4 stays open too</td><td>3.3 V</td></tr>
 <tr><td>IN1, IN2, IN3</td><td>U1 D1, D3, D8 to U4 IN1, IN2, IN3</td><td>3.3 V logic</td></tr>
 <tr><td>EN</td><td>U1 D9, U4 EN, R3 (10 k&Omega;) to GND_MOT</td><td>3.3 V logic</td></tr>
 <tr><td>CS1, CS2</td><td>U4 CS1, CS2 to U1 D4, D5 (CS3 open)</td><td>analog, 150 mV/A</td></tr>
-<tr><td>DC_PWM</td><td>U1 D0, R2, base of Q1</td><td>3.3 V logic</td></tr>
-<tr><td>VBAT_SENSE</td><td>U4 VCC/11, U1 D10, C3 to GND_MOT</td><td>up to 0.76 V (8.4 V / 11)</td></tr>
-<tr><td>GND_MOT</td><td>BAT2 -, U1, U3, U4, C3, C4 -, R3, emitter of Q1 (one point at the battery minus)</td><td>0 V</td></tr>
+<tr><td>DC_PWM</td><td>U1 D0, R2 (330 &Omega;), base of Q1. R4 (10 k&Omega;) between collector and emitter</td><td>3.3 V logic</td></tr>
+<tr><td>VBAT_SENSE</td><td>U4 VCC/11, U1 D10, C3 to GND_MOT</td><td>0.67 V at 7.4 V, 0.76 V at 8.4 V (VBAT / 11)</td></tr>
+<tr><td>GND_MOT</td><td>BAT2 -, U1 GND, U5 GND, U3 GND, U4, C3, C4 -, R3, emitter of Q1 (common ground at the minus pin of the battery)</td><td>0 V</td></tr>
 </table>
 <p class="fix">GND_LED and GND_MOT are not connected. The motor terminals M1, M2, M3 of U4 go to the three wires of the BLDC motor BGM2208-70 in any order (two swapped wires reverse the direction). The collector of Q1 goes to the minus of the DC motor M2.</p>
 
@@ -232,6 +240,7 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <p class="fix">Blocks with a grey "photo missing" tag show a drawing. The BLDC motor and the DC motor each have their own drive path from ESP-motor.</p>
 
 <h2>5. Pin assignment of the two controllers Seeed XIAO ESP32S3</h2>
+<figure style="margin:0 0 .6em 0"><img src="img/xiao_esp32s3_pinout_bottom.png" alt="Seeed XIAO ESP32S3 pinout, bottom view" style="width:45%;min-width:300px;display:block"><figcaption>Seeed XIAO ESP32S3 seen from below (back side with the BAT pads). From the top the two pin rows swap sides: D0 is then top left. Drawing: Seeed Studio.</figcaption></figure>
 <h3>ESP-LEDs</h3>
 <table>
 <tr><th>D pin</th><th>GPIO</th><th>Function</th><th>Connected to</th><th>Note</th></tr>
@@ -242,7 +251,7 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <h3>ESP-motor (plan of 2026-12-18)</h3>
 <table>
 <tr><th>D pin</th><th>GPIO</th><th>Function</th><th>Connected to</th><th>Note</th></tr>
-<tr><td>D0</td><td>1</td><td>DC_PWM</td><td>R2 1 k&Omega; to the base of Q1</td><td>DC motor, unchanged, works</td></tr>
+<tr><td>D0</td><td>1</td><td>DC_PWM</td><td>R2 330 &Omega; to the base of Q1</td><td>DC motor, unchanged, works</td></tr>
 <tr><td>D1</td><td>2</td><td>IN1</td><td>U4 IN1</td><td></td></tr>
 <tr><td>D2</td><td>3</td><td>not used</td><td>-</td><td>Strapping pin, keep free</td></tr>
 <tr><td>D3</td><td>4</td><td>IN2</td><td>U4 IN2</td><td></td></tr>
@@ -254,23 +263,25 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <tr><td>D9</td><td>8</td><td>EN</td><td>U4 EN and R3 10 k&Omega; to GND</td><td>The pull-down keeps the driver off while the ESP boots. Active high assumed</td></tr>
 <tr><td>D10</td><td>9</td><td>VBAT_SENSE</td><td>U4 VCC/11</td><td>ADC1</td></tr>
 <tr><td>-</td><td>21</td><td>link LED</td><td>on-board user LED</td><td>On while commands from ESP-LEDs arrive</td></tr>
-<tr><td>5V</td><td>-</td><td>5 V in</td><td>D1 cathode</td><td>Also USB VBUS</td></tr>
+<tr><td>5V</td><td>-</td><td>5 V in</td><td>D1 from U3 (proposal); on the bench USB-C</td><td>Also USB VBUS, hence the diode</td></tr>
 <tr><td>3V3</td><td>-</td><td>3.3 V out</td><td>not connected</td><td>The 3.3V pin of U4 is an output (20 mA max): never connect the two</td></tr>
-<tr><td>GND</td><td>-</td><td>ground</td><td>U4 GND (both pins), battery minus, emitter of Q1</td><td>One common ground at the battery minus</td></tr>
+<tr><td>GND</td><td>-</td><td>ground</td><td>U4 GND (both pins), minus of BAT2, emitter of Q1</td><td>One common ground at the battery minus</td></tr>
 </table>
 
 <h2>6. Open points and risks</h2>
 <p class="legend"><span class="l-unk">unknown</span><span class="l-risk">conflict or risk</span></p>
 <ul class="pts">
-<li class="risk"><b>No reverse-polarity protection on the regulator.</b> A wrongly plugged LiPo connector destroys U3. Resolves with: check the JST-SYP plug polarity with a meter before the first connection, or add protection.</li>
-<li class="risk"><b>Driver supply minimum.</b> 5 V (GitHub, Makerfabs, docs main page) against 8 V (docs v2.3 connect page); the chip DRV8316 is rated 4.5-35 V and the 2S LiPo gives 6.0-8.4 V, so 7 V should work. Resolves with: a bench test at 6 V and 7 V with a multimeter before the motor is connected.</li>
-<li class="risk"><b>Local PDF PO2851 is the wrong regulator.</b> It is the guide of the D24V50F5 (5 A, with reverse protection). Resolves with: use the product page of the D24V5F5 only.</li>
-<li class="risk"><b>Two 5 V sources into the XIAO.</b> Handled with D1 in the design. Resolves with: buy and solder D1 with the anode at the regulator.</li>
+<li class="unk"><b>Mini on the battery (proposal).</b> The Mini is supplied from VBAT before the converter, the same battery as the DC motor: 6.0 V empty, 7.4 V nominal, 8.4 V full. The docs main page says 5-35 V, the v2.3 page 8-35 V and the chip DRV8316 4.5-35 V, so the range from 6.0 V is covered by two of three sources. VCC/11 gives 0.67 V at 7.4 V (0.76 V at 8.4 V). Resolves with: a check of the Mini at 6.0 V on a bench supply, then under load with the motor.</li>
+<li class="unk"><b>ESP-motor supply.</b> Final design (no USB): the Pololu D24V5F5 (U3) from VBAT, VOUT through the Schottky diode D1 to the 5V pin. Proposal; U3 needs 5.1 V or more at the input, fine down to 6.0 V. On the bench the board runs from USB-C. The 5 V of the converter U5 is the DC link of the DC motor only. Resolves with: Jhonattan confirms U3 and D1.</li>
+<li class="unk"><b>Model of the converter, transistor, diode and battery.</b> Converter U5, Q1 (PN2222A) and D3 (1N5819) are the types drawn; none is confirmed. Resolves with: read the marking of the parts.</li>
+<li class="unk"><b>Converter U5 input range.</b> The converter was built with the 9 V adapter; with the battery its input falls to 6.0 V when empty. Resolves with: the model of the converter and its minimum input voltage. Option: DC motor directly on VBAT with the duty capped at 5/7.4 = 68 %, then U5 is not needed.</li>
+<li class="risk"><b>No reverse-polarity protection.</b> A wrongly plugged battery connector can destroy the converter, the regulator U3 and the Mini. Resolves with: check the polarity with a meter before the first connection.</li>
+<li class="unk"><b>Arm radius.</b> Not known yet; the car speed in m/s depends on it (section 10). Resolves with: the radius from the CAD of the hat.</li>
+<li class="unk"><b>Measure KV.</b> Spin the motor by hand and read the phase voltage on the scope; section 10 uses an estimate of 130 rpm/V. Resolves with: the measured value.</li>
 <li class="unk"><b>Motor BGM2208-70.</b> KV is not given, and the 13.5 &Omega; is probably between two wires (about 6.7 &Omega; per phase). Resolves with: measure the resistance between two wires, and run the motor once to read the speed against the voltage.</li>
 <li class="unk"><b>EN pull resistor on the Mini.</b> The SimpleFOC docs do not say if the board pulls EN up or down. R3 (10 k&Omega; to GND) is added in the design. Resolves with: measure EN to GND on the unpowered board.</li>
 <li class="unk"><b>Low-side current sensing on the ESP32-S3.</b> SimpleFOC documents it for "ESP32 with MCPWM", the S3 is not named, and LEDC is not supported. Resolves with: a build and a read-out on the bench. Not needed for open-loop control.</li>
 <li class="risk"><b>Motor heat in open loop.</b> The current flows all the time, also at standstill. Resolves with: start with a 2 V limit, measure the temperature after 5 minutes, add a timeout in the firmware if needed.</li>
-<li class="unk"><b>LiPo size and weight.</b> The Amazon page did not load. Resolves with: the delivered battery or the product page.</li>
 <li class="risk"><b>Power bank auto-off.</b> The VARTA 20000 has a load detection ("Power on Demand") and no documented always-on mode. On 2026-12-17 it switched off when the USB-C cable to the PC was pulled. If it switches off, ESP-LEDs loses power too and cannot wake it; only the button or replugging can. Resolves with: a 10 min test with the ring off and no PC cable; if it fails, a keep-alive load in the firmware (dim standby LEDs or a short pulse).</li>
 <li class="unk"><b>Driver header, physical pin order.</b> The order of the docs table is used, the order on the board is not confirmed. Resolves with: the board photo and the silkscreen.</li>
 <li class="unk"><b>Driver enable polarity and logic level.</b> Active high and 3.3 V logic are assumed. Resolves with: the DRV8316 datasheet or a first test.</li>
@@ -279,7 +290,7 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 
 <h2>7. Options to decide</h2>
 <div class="dec"><h3>(a) Where the controller sits and (b) what powers it: decided 2026-12-17</h3>
-<p>Both are answered by the two-controller design (section 1): ESP-LEDs sits in the control box under the hat plate and runs from the power bank; ESP-motor sits in the base next to the driver and runs from the LiPo through the regulator. The drive wires stay short, and the LED part keeps Bernd's build unchanged.</p></div>
+<p>Both are answered by the two-controller design (section 1): ESP-LEDs sits in the control box under the hat plate and runs from the power bank; ESP-motor sits in the base next to the driver; the drive runs from the 7.4 V battery, and the supply of ESP-motor itself is U3 from the battery (proposal; USB-C on the bench). The drive wires stay short, and the LED part keeps Bernd's build unchanged.</p></div>
 <div class="dec"><h3>(c) Car control mode: speed slider only, since 2026-12-18</h3>
 <p>Speed slider in percent. There is no encoder, so no preset positions on the track.</p></div>
 <div class="opt"><h3>(d) How the phone selects the motor</h3>
@@ -298,7 +309,7 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <tr><td>6</td><td>Effect speed 1 to 10</td><td>How fast Chase, Rainbow and Pulse move</td><td>LED ring</td></tr>
 <tr><td>7</td><td>Drive on / Drive off</td><td>Switches the motor on or off</td><td>Over ESP-NOW to ESP-motor, then enable pin EN of the motor driver SimpleFOC Mini, pin D9</td></tr>
 <tr><td>8</td><td>Forward / Reverse</td><td>Direction of the camper on the track</td><td>Direction of the car; the DC drive is one-way, so it does nothing there</td></tr>
-<tr><td>9</td><td>Speed 0 to 100 %</td><td>Target speed of the magnet arm in percent</td><td>Over ESP-NOW to ESP-motor: DC motor: PWM on D0 to Q1. BLDC (planned): SimpleFOC open loop, PWM on D1, D3, D8 to IN1, IN2, IN3 of the motor driver</td></tr>
+<tr><td>9</td><td>Speed 0 to 100 %</td><td>Target speed of the magnet arm in percent</td><td>Over ESP-NOW to ESP-motor: DC motor: PWM on D0 to Q1. BLDC: SimpleFOC open loop, PWM on D1, D3, D8 to IN1, IN2, IN3 of the motor driver</td></tr>
 <tr><td>10</td><td>Set / Actual</td><td>Set = target sent by the phone; Actual = duty applied by ESP-motor</td><td>Actual is the ramped duty, not a measured speed (no encoder)</td></tr>
 <tr><td>11</td><td>Battery</td><td>Battery voltage</td><td>Pin VCC/11 of the motor driver to pin D10 of ESP-motor. Shows "Motor not connected" while ESP-motor does not answer</td></tr>
 <tr><td>12</td><td>STOP</td><td>Stops the motor at once (drive off, speed 0)</td><td>Same as 7. The motor also stops by itself 2 s after the last message from the phone, or 0.5 s after the last command from ESP-LEDs</td></tr>
@@ -306,7 +317,7 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <p class="fix">Changed after the screenshots: the drive controls are icons (reverse, one play/pause button instead of Drive on and STOP, forward, turbo); the speed slider sits to the right of the two displays (set and actual speed in percent); the Off button was added; brightness and effect speed share one row with the colour; a collapsible Settings section (chase direction) sits below the congratulations; the ring preview now shows every effect, not only painted dots.</p>
 
 <h2>9. Software status</h2>
-<p>Firmware of both controllers and the phone page are written; 63 host tests pass (repository ESP32_hat). Speed is open loop in percent: 100 % is 100 % duty, with a ramp of 0 to 100 % in 1 s. The link between the boards is ESP-NOW frame version 3. On 2026-12-17 ESP-LEDs was flashed on Bernd's board and the ring lit with the Rainbow effect; on 2026-12-18 the DC motor ran from the phone through ESP-motor. The BLDC firmware (<code>drive_bldc</code>, SimpleFOC) is planned and not written. Not tested yet: the 900 mA limit, the power bank with the ring off, and the BLDC drive. Build and flash steps: README of the repository.</p>
+<p>Firmware of both controllers and the phone page are written; 73 host tests pass (repository ESP32_hat). Speed is open loop in percent, with a ramp of 0 to 100 % in 1 s: for the DC motor 100 % is 100 % duty, for the BLDC 100 % is 6 rad/s. The page selects the motor (DC or BLDC, one at a time; a change stops the drive). The link between the boards is ESP-NOW frame version 4 (with the motor field). On 2026-12-17 ESP-LEDs was flashed on Bernd's board and the ring lit with the Rainbow effect; on 2026-12-18 the DC motor ran from the phone through ESP-motor. The BLDC firmware (<code>lib/drive/drive_motor.cpp</code>, SimpleFOC open loop) was flashed on 2026-12-18: the boot log shows the DC PWM, the BLDC driver and the motor init ok and the link up. It has not turned the motor yet. Not tested yet: the 900 mA limit, the power bank with the ring off, and the BLDC drive. Build and flash steps: README of the repository.</p>
 
 <h2>10. BLDC drive without encoder</h2>
 <p>This section explains the second prototype for a reader who does not work on motor control.</p>
@@ -317,14 +328,31 @@ code{background:#f3f3f3;padding:0 3px;border-radius:2px}
 <h3>What open-loop control does</h3>
 <p>Without the angle, the ESP simply turns the voltage vector at the speed the phone asks for, in SimpleFOC the mode <code>velocity_openloop</code>. The rotor follows, like a stepper motor. There is no feedback, so the real speed equals the commanded speed as long as the rotor keeps up. The car drives slowly and the load is small, which suits this mode. SimpleFOC documents it at <a href="https://docs.simplefoc.com/velocity_openloop">docs.simplefoc.com/velocity_openloop</a> and <a href="https://docs.simplefoc.com/openloop_efficiency">docs.simplefoc.com/openloop_efficiency</a>.</p>
 <h3>Voltage limit and current estimate</h3>
-<p>The voltage limit sets how strong the field is, and with it the torque and the current. The SimpleFOC docs suggest 3 to 10 V for gimbal motors. With about 6.7 &Omega; per phase (half of the 13.5 &Omega; between two wires, not verified), a limit of 2 V gives about 0.3 A. The plan is to start at 2 V and raise it to 3-4 V only if the torque is too low.</p>
+<p>The voltage limit sets how strong the field is, and with it the torque and the current. The SimpleFOC docs suggest 3 to 10 V for gimbal motors; our battery limits it (next subsection). With about 6.7 &Omega; per phase (half of the 13.5 &Omega; between two wires, not verified), a limit of 2 V gives about 0.3 A. The plan is to start at 2 V and raise it to 3-4 V only if the torque is too low.</p>
+<h3>How fast can the BLDC turn from the 7.4 V battery</h3>
+<p>The numbers below come from a simple model of the motor. They are estimates, and the KV in particular is not verified. The model has four parts.</p>
+<ul>
+<li><b>Voltage available.</b> With sinusoidal PWM the largest phase voltage amplitude is half the battery voltage, U<sub>q,max</sub> = V<sub>bat</sub> / 2: 3.7 V at 7.4 V, 3.0 V at 6.0 V (empty). The firmware limit <code>voltage_limit</code> starts at 2 V.</li>
+<li><b>KV and back-EMF.</b> DYS does not give the KV. I estimate KV = 130 rpm/V by analogy with the T-Motor GB2208 (14.4 &Omega;, KV 128; ours is 13.5 &Omega;). Not verified: measure it. The line-to-line peak back-EMF per mechanical rad/s is 1 / (KV &middot; 2&pi; / 60) = 0.0735 V&middot;s/rad. Per phase: k<sub>e</sub> = 0.0735 / &radic;3 = 0.0424 V&middot;s/rad.</li>
+<li><b>Current.</b> The phase current amplitude is i &asymp; (U<sub>q</sub> &minus; k<sub>e</sub> &middot; &omega;) / R<sub>ph</sub>, with R<sub>ph</sub> &asymp; 6.7 &Omega;. The inductance is neglected: at these speeds &omega;L is small.</li>
+<li><b>Torque.</b> T = 1.5 &middot; k<sub>e</sub> &middot; i = 0.064 N&middot;m/A &middot; i. The torque falls linearly with the speed: T(&omega;) = T<sub>0</sub> &middot; (1 &minus; &omega; / &omega;<sub>0</sub>), with &omega;<sub>0</sub> = U<sub>q</sub> / k<sub>e</sub>.</li>
+</ul>
+<table>
+<tr><th>Phase voltage U<sub>q</sub></th><th>Current at standstill</th><th>Torque at standstill</th><th>&omega;<sub>0</sub> (torque reaches zero)</th><th>Half the torque left at</th></tr>
+<tr><td>2 V (firmware start value)</td><td>0.30 A</td><td>19 mN&middot;m (about 190 g&middot;cm)</td><td>47 rad/s (450 rpm)</td><td>about 23 rad/s</td></tr>
+<tr><td>3.0 V (empty battery, maximum)</td><td>0.45 A</td><td>28 mN&middot;m</td><td>71 rad/s</td><td>35 rad/s</td></tr>
+<tr><td>3.7 V (nominal battery, maximum)</td><td>0.55 A</td><td>35 mN&middot;m</td><td>87 rad/s</td><td>-</td></tr>
+</table>
+<p>At 6 rad/s (the top of the speed scale, below) the motor still has 87 % of its standstill torque at 2 V. In open loop the rotor follows only while the load torque stays below T(&omega;); above it the motor slips and vibrates.</p>
+<p><b>Car speed.</b> The speed of the car is v = &omega; &middot; r, with r the radius of the arm. The radius is not known yet. For the example r = 0.10 m, 6 rad/s gives 0.6 m/s, about one lap per second. The centripetal acceleration &omega;<sup>2</sup> r is then 3.6 m/s<sup>2</sup>. So the car (grip, magnet force, centripetal acceleration) limits the speed long before the motor does. The firmware keeps 100 % = 6 rad/s (<code>BLDC_MAX_RAD_S</code> in <code>config.h</code>) until the arm radius is known.</p>
+<p><b>Battery current.</b> At 2 V the copper loss is 1.5 &middot; i<sup>2</sup> &middot; R<sub>ph</sub> = 1.5 &middot; 0.30<sup>2</sup> &middot; 6.7 = 0.9 W, which is about 0.12 A from 7.4 V. A 300 mAh battery lasts about 2 h for the BLDC alone (without ESP-motor and the DC motor).</p>
 <h3>Why not the flux observer now</h3>
 <p>SimpleFOC also has a sensorless observer (MXLEMMING, <a href="https://github.com/simplefoc/Arduino-FOC-drivers/tree/master/src/encoders/MXLEMMING_observer">Arduino-FOC-drivers</a>). It estimates the rotor angle from the motor currents and needs the resistance, the inductance, the KV and the pole pairs, which are not known yet. Its README says it is meant for cases where tracking at low speed and standstill does not matter, and the car starts and runs slowly. So open loop comes first. The current sense is wired anyway (CS1 and CS2 on D4 and D5), so the observer or a current read-out can be added later.</p>
 <h3>Risks</h3>
 <ul class="pts">
 <li class="risk"><b>Current at standstill.</b> In open loop current flows all the time, also when the motor does not turn, so the motor warms up. Resolves with: a low voltage limit, a temperature check after 5 minutes, and switching EN low when the drive is off.</li>
 <li class="risk"><b>Rotor slip.</b> If the load torque is too high the rotor loses the field and only vibrates. At a limited current this does no damage. Resolves with: a lower speed or a higher voltage limit.</li>
-<li class="unk"><b>Supply.</b> The driver page says 8 V minimum, the chip says 4.5 V. Resolves with: the bench test in <code>docs/claude/2026-12-18_bldc_simplefoc_wiring.md</code>.</li>
+<li class="unk"><b>Supply.</b> The driver page says 8 V minimum, the chip says 4.5 V; the battery gives 6.0 to 8.4 V, so the empty end is below the 8 V of the driver page. Resolves with: the bench test in <code>docs/claude/2026-12-18_bldc_simplefoc_wiring.md</code>.</li>
 <li class="unk"><b>Library on the ESP32-S3.</b> SimpleFOC 2.3.4 or newer needs arduino-esp32 3.x, which our platform has; MCPWM is the default driver and supports 3-PWM (<a href="https://docs.simplefoc.com/esp_mcu">docs.simplefoc.com/esp_mcu</a>). Not compiled yet.</li>
 </ul>
 <p class="fix">Sources: <a href="https://docs.simplefoc.com/mini_v23_connect_hardware">SimpleFOC Mini v2.3 connect page</a>, <a href="https://docs.simplefoc.com/simplefocmini">SimpleFOC Mini</a>, <a href="https://www.ti.com/product/DRV8316">DRV8316</a>, <a href="https://docs.simplefoc.com/low_side_current_sense">low-side current sense</a>, <a href="http://www.dys.hk/product/BGM2208-70.html">motor BGM2208-70</a>.</p>

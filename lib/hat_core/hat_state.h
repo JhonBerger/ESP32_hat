@@ -26,6 +26,7 @@ struct HatState {
   uint32_t last_rx_ms;
   bool pixels_dirty;
   uint32_t turbo_until_ms;  // 0 = off
+  uint8_t motor;            // MOTOR_DC or MOTOR_BLDC, default DC, not saved
   bool chase_rev;           // setting: chase against the drive direction (saved in NVS by main)
 };
 

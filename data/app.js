@@ -207,6 +207,10 @@ const CAR_DIR = 1;
     var m = e.target.dataset && e.target.dataset.mode;
     if (m) sendLight({ mode: m, color: $('color').value });
   });
+  $('msel').addEventListener('click', function (e) {
+    var m = e.target.dataset && e.target.dataset.motor;
+    if (m) send({ t: 'motor', sel: m });   // the active button follows drive.motor of the status
+  });
   $('dsp').addEventListener('input', function () {
     showDsp();
     throttled('dsp', sendDrive);
@@ -262,6 +266,9 @@ const CAR_DIR = 1;
     }
     var D = s.drive || {};
     enOn = !!D.en; showEn();
+    var mb = $('msel').children;
+    for (var k = 0; k < mb.length; k++) mb[k].className = (mb[k].dataset.motor === D.motor) ? 'on' : '';
+    $('mhint').style.display = (D.motor === 'bldc') ? '' : 'none';
     carAct = (typeof D.act === 'number') ? D.act / DRIVE_MAX * CAR_SPIN : 0;
     if (s.turbo && !turboOn) { turboOn = true; turboEnd = performance.now() + TURBO_MS; }
     if (!s.turbo) { turboOn = false; }

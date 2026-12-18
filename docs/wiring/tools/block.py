@@ -94,7 +94,7 @@ def photo(fn):
     return f
 def tag(x,y,w):
     s.rect(x+w-86,y+6,80,16,fill='#eee',stroke='#aaa',sw=1,rx=8); s.text(x+w-46,y+18,'photo missing',9.5,'middle',fill='#777')
-ph={'lipo':'battery.jpg','driver':'simplefocmini.jpg'} if PHOTOS else {}
+ph={'driver':'simplefocmini.jpg'} if PHOTOS else {}
 def pick(k,f): return photo(ph[k]) if k in ph else f
 def blk(x,y,w,h,l1,l2,l3,k,f):
     block(x,y,w,h,l1,l2,l3,pick(k,f))
@@ -105,11 +105,11 @@ blk(70,710,W,H,'LED ring','WS2812B x38',None,'ring',ill_ring)
 blk(460,430,220,260,'controller ESP-LEDs','Seeed XIAO ESP32S3',None,'xiao',ill_xiao)
 blk(720,100,190,190,'phone','(browser)',None,'phone',ill_phone)
 blk(960,380,220,260,'controller ESP-motor','Seeed XIAO ESP32S3',None,'xiao',ill_xiao)
-blk(1270,110,W,H,'battery','LiPo 2S 7.4 V 300 mAh Gens ace','switch SW1 in + line','lipo',ill_lipo)
-blk(1270,380,W,H,'voltage regulator','Pololu D24V5F5',None,'reg',ill_reg)
+blk(1270,110,W,H,'battery BAT2 + switch SW1','LiPo 2S Gens ace 300 mAh','7.4 V (6.0 empty, 8.4 full)','lipo',ill_lipo)
+blk(1270,380,W,H,'step-down converter','7.4 V to 5 V (model to confirm)','5 V = DC link of the DC motor','reg',ill_reg)
 blk(1590,380,W,H,'motor driver','SimpleFOC Mini v2.3 (DRV8316)',None,'driver',ill_driver)
 blk(1590,700,W,H,'BLDC motor, no encoder','DYS BGM2208-70','7 pole pairs, 3 phases','motor',ill_motor)
-blk(1270,700,W,H,'brushed DC motor','with PN2222A, 1N5819','PWM 20 kHz on D0 (works)','dcmotor',ill_dc)
+blk(1270,700,W,H,'brushed DC motor, 5 V','PN2222A + 1N5819 (to confirm)','Rb 330 \u03a9, 10 k\u03a9 C-E, PWM 20 kHz on D0','dcmotor',ill_dc)
 def ant(ax,ay):
     s.line([(ax,ay),(ax,ay-24)],PUR,2.5); s.line([(ax-9,ay-38),(ax,ay-24),(ax+9,ay-38)],PUR,2.5)
     for r in (22,36,50):
@@ -139,22 +139,25 @@ lab(798,360,'WiFi AP ESP-NM',PUR,'start'); lab(798,378,'192.168.4.1',PUR,'start'
 # ESP-LEDs <-> ESP-motor (ESP-NOW)
 s.line([(682,600),(958,600)],PUR,3,dash='6 4'); tri(682,600,1,0,PUR); tri(958,600,-1,0,PUR)
 lab(820,584,'ESP-NOW (radio)',PUR); lab(820,622,'channel 1',PUR)
-# reg -> D1 -> ESP-motor
-s.line([(1270,475),(1235,475)],RED,3); s.path('M1235,466 L1235,484 L1211,475 Z',fill='#fff',stroke=BLK,sw=2); s.line([(1209,465),(1209,485)],BLK,2.5)
-s.line([(1209,475),(1180,475)],RED,3,arrow=True); lab(1224,452,'D1 1N5817',BLK); lab(1224,502,'5 V',RED)
-# lipo -> reg, driver
-s.line([(1390,300),(1390,380)],BRN,3,arrow=True); lab(1396,345,'7.4 V',BRN,'start')
-s.line([(1510,205),(1710,205),(1710,380)],BRN,3,arrow=True); lab(1610,195,'7.4 V (VBAT)',BRN)
+# battery -> U3 + D1 -> ESP-motor (proposal)
+s.line([(1270,205),(1070,205),(1070,378)],ORG,3,dash='6 4'); tri(1070,380,0,-1,ORG)
+for k,tx in enumerate(['ESP-motor supply (proposal):','U3 D24V5F5 + D1 1N5817','from VBAT, needs 5.1 V min.','On the bench: USB-C']):
+    s.text(1078,236+k*16,tx,11.5,fill=ORG,bold=True,halo=True)
+# battery -> converter, driver
+s.line([(1390,300),(1390,380)],BRN,3,arrow=True); lab(1396,335,'VBAT 7.4 V',BRN,'start')
+s.text(1396,352,'input must work down to 6.0 V;',10.5,fill=ORG,bold=True,halo=True)
+s.text(1396,366,'option: no U5, duty cap 68 %',10.5,fill=ORG,bold=True,halo=True)
+s.line([(1510,205),(1710,205),(1710,380)],BRN,3,arrow=True); lab(1650,195,'VBAT 7.4 V (to verify at 6.0 V)',ORG)
 # ESP-motor -> driver PWM
-s.line([(1110,640),(1110,665),(1640,665),(1640,570)],BLU,3,arrow=True); lab(1300,655,'IN1/IN2/IN3 + EN (BLDC)',BLU); s.text(1200,637,'(pin order: check)',12.5,fill=ORG,bold=True,halo=True)
+s.line([(1110,640),(1110,654),(1640,654),(1640,570)],BLU,3,arrow=True); lab(1330,646,'IN1/IN2/IN3 + EN (BLDC)',BLU); s.text(1200,628,'(pin order: check)',12.5,fill=ORG,bold=True,halo=True)
 # driver -> motor
 s.line([(1770,570),(1770,700)],BLK,5,arrow=True); lab(1778,640,'phases',BLK,'start')
 # ESP-motor D0 -> DC motor stage
 s.line([(1030,640),(1030,795),(1268,795)],BLU,3,arrow=True); lab(1150,785,'DC PWM (D0)',BLU)
 # battery -> DC motor
-s.line([(1550,205),(1550,795),(1512,795)],BRN,3,arrow=True); s.dot(1550,205,BRN); lab(1542,606,'7.4 V',BRN,'end'); lab(1542,622,'(DC motor)',BRN,'end')
+s.line([(1390,570),(1390,700)],RED,3,arrow=True); lab(1396,606,'5 V (VCC_DC)',RED,'start')
 # current sense and battery voltage back to ESP-motor
-s.line([(1700,570),(1700,682),(1070,682),(1070,642)],GRN,2.5,arrow=True); lab(1380,676,'CS1, CS2 (current), VCC/11 (battery) to D4, D5, D10',GRN)
+s.line([(1700,570),(1700,682),(1070,682),(1070,642)],GRN,2.5,arrow=True); lab(1380,679,'CS1, CS2 (current), VCC/11 (supply) to D4, D5, D10',GRN)
 # legend
 lx,ly=10,985
 s.rect(lx,ly,1100,165,fill='#fff',stroke='#999',sw=1.2,rx=6)
@@ -163,7 +166,7 @@ items=[(RED,'5 V nets',None),(BRN,'VBAT 7.4 V',None),(BLK,'motor phases / mechan
 for i,(c,t,d) in enumerate(items):
     x=lx+14+(i%3)*340; y=ly+42+(i//3)*24
     s.line([(x,y),(x+40,y)],c,3,dash=d); s.text(x+50,y+4,t,12)
-s.text(lx+14,ly+104,'Two separate grounds (power bank side, LiPo side), not connected',12.5,bold=True)
+s.text(lx+14,ly+104,'Two separate grounds (power bank side, BAT2 side), not connected. Motor side: converter, driver, transistor, ESP-motor GND on the battery minus.',12.5,bold=True)
 s.text(lx+14,ly+124,'No wire between the two controllers; they talk by radio (ESP-NOW).  Diode symbol: triangle and bar, bar = cathode.',11,fill='#555')
 s.text(lx+14,ly+148,'orange text = not verified against datasheets',12,fill=ORG,bold=True)
 s.save(os.path.join(HERE,'..','2026-12-18_block_diagram_photos.svg' if PHOTOS else '2026-12-18_block_diagram.svg'))

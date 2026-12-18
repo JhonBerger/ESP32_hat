@@ -108,6 +108,22 @@ void test_parse_drive_percent() {
   TEST_ASSERT_EQUAL_FLOAT(42.5f, c.drive_speed);
 }
 
+void test_parse_motor() {
+  Command c{};
+  TEST_ASSERT_TRUE(parse("{\"t\":\"motor\",\"sel\":\"bldc\"}", c));
+  TEST_ASSERT_EQUAL(int(CmdType::Motor), int(c.type));
+  TEST_ASSERT_EQUAL(MOTOR_BLDC, c.motor);
+  TEST_ASSERT_TRUE(parse("{\"t\":\"motor\",\"sel\":\"dc\"}", c));
+  TEST_ASSERT_EQUAL(MOTOR_DC, c.motor);
+}
+
+void test_parse_motor_unknown_rejected() {
+  Command c{};
+  TEST_ASSERT_FALSE(parse("{\"t\":\"motor\",\"sel\":\"stepper\"}", c));
+  TEST_ASSERT_FALSE(parse("{\"t\":\"motor\"}", c));
+  TEST_ASSERT_FALSE(parse("{\"t\":\"motor\",\"sel\":1}", c));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_parse_light_full);
@@ -120,5 +136,7 @@ int main(int, char**) {
   RUN_TEST(test_parse_turbo);
   RUN_TEST(test_duty_command_is_gone);
   RUN_TEST(test_parse_drive_percent);
+  RUN_TEST(test_parse_motor);
+  RUN_TEST(test_parse_motor_unknown_rejected);
   return UNITY_END();
 }

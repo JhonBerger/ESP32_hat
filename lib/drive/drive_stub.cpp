@@ -1,4 +1,4 @@
-#if !defined(DRIVE_FOC) && !defined(DRIVE_REMOTE) && !defined(DRIVE_DC)
+#if !defined(DRIVE_FOC) && !defined(DRIVE_REMOTE) && !defined(DRIVE_MOTOR)
 #include <math.h>
 
 #include "config.h"
@@ -10,15 +10,23 @@ static bool g_en;
 static float g_set, g_act;
 static uint32_t g_last_ms;
 static bool g_have_last;
+static uint8_t g_motor = MOTOR_DC;
 
 void drive_begin() {
   g_en = false;
   g_set = 0.0f;
   g_act = 0.0f;
   g_have_last = false;
+  g_motor = MOTOR_DC;
 }
 
 void drive_enable(bool on) { g_en = on; }
+
+void drive_select(uint8_t motor) {
+  if (motor > MOTOR_BLDC || motor == g_motor) return;
+  g_motor = motor;
+  g_act = 0.0f;
+}
 
 void drive_set_speed(float pct) {
   if (!(pct > 0.0f)) pct = 0.0f;  // unidirectional, also catches NAN
@@ -43,5 +51,5 @@ void drive_update(uint32_t now_ms) {
     g_act += diff > 0 ? step : -step;
 }
 
-DriveStatus drive_get_status() { return {g_en, g_set, g_act, NAN, true}; }
+DriveStatus drive_get_status() { return {g_en, g_set, g_act, NAN, true, g_motor}; }
 #endif
