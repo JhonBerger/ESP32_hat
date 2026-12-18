@@ -21,6 +21,7 @@ A PhD hat with an LED ring and a magnet toy car. Two Seeed XIAO ESP32S3 boards:
 | Protocol tables, pins, build commands | `README.md` |
 | Drive interface for other drive code | `docs/claude/PASCAL_DRIVE_INTEGRATION.md`, `lib/drive/drive_api.h` |
 | All constants (pins, speeds, voltage limit, battery cutoff) | `include/config.h` |
+| Photos of both prototypes | `docs/report/img/2026-12-18_proto_*.jpg` (described in the wiring doc) |
 | Full report with schematic and parts list | `docs/report/2026-12-18_Project_Report.pdf` (source `.html`; schematic script `docs/wiring/tools/schem.py`) |
 
 ## Pins of ESP-motor (do not change one without changing config.h, README, the wiring doc, schem.py and the report)

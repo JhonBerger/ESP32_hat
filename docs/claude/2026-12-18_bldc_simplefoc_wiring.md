@@ -142,3 +142,9 @@ Solved on 2026-12-18: Mini basic operation at 7.4-7.6 V, BLDC firmware written, 
 6. The user drives the slider to 100 % = 80 rad/s (about 760 rpm), no load, without the motor losing step. Ramp 0 to 100 % in 1 s.
 7. Battery protection added: below `VBAT_CUTOFF_V` 6.4 V for 2 s both motors stop, allowed again above 6.8 V; the page shows "Battery x.x V LOW: motors off, charge the battery". Compiled and flashed, not tested with a low battery.
 8. Both motors run from the phone; the selector DC/BLDC picks one at a time (Q145 = A).
+
+## Photos of the prototypes (2026-12-18)
+
+- `docs/report/img/2026-12-18_proto_esp_motor_bldc.jpg`: ESP-motor (right, USB-C), SimpleFOC Mini v2.3 (centre, 2S LiPo on the blue terminal, jumpers black GND, white EN, orange IN3, yellow IN2, purple IN1), motor BGM2208-70 (left, red/green/blue = M1/M2/M3). A resistor in one jumper near ESP-motor is likely the 10 kOhm EN pull-down.
+- `docs/report/img/2026-12-18_proto_esp_leds_dc_motor.jpg`: ESP-LEDs on Bernd's control box with the LED strip (right); DC motor prototype (left): breadboard power module (9 V adapter in, 5 V out; looks like an ELEGOO MB102-type module with a linear AMS1117-5.0, to confirm), small breadboard with NPN, 330 Ohm, 10 kOhm, flyback diode, brushed DC motor. PWM from ESP-motor D0.
+- Originals (4096 x 2304) in the shared OneDrive folder Jhonattan-reports.
