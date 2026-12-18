@@ -14,12 +14,14 @@ Status: V = verified from a source, ? = not found / not verified, ! = conflict o
 Sources: https://docs.simplefoc.com/mini_v23_connect_hardware, https://github.com/simplefoc/SimpleFOCMini, https://www.makerfabs.com/simplefocmini.html
 - V Header (11 pins, order as in the docs table): GND, GND, EN, IN3, IN2, IN1, 3.3V (output, max 20 mA, not an input), CS3, CS2, CS1, VCC/11. No nFAULT/nSLEEP/nRESET on v2.3. Physical left-right order ? (check on the board photo).
 - V Motor terminals M1, M2, M3; power terminals + / -.
-- ! Supply: "5-35 V" (GitHub, Makerfabs, docs main page) but "8-35 V" (docs v2.3 connect page). The chip DRV8316 is rated 4.5-35 V (https://www.ti.com/product/DRV8316). The final battery BAT2 gives 6.0-8.4 V (nominal 7.4 V), below 8 V at the empty end. Mini on VBAT before the converter is a proposal; check on the bench at 6.0 V.
+- ! Supply: "5-35 V" (GitHub, Makerfabs, docs main page) but "8-35 V" (docs v2.3 connect page). The chip DRV8316 is rated 4.5-35 V (https://www.ti.com/product/DRV8316). The battery BAT2 gives 6.0-8.4 V (nominal 7.4 V). V Bench 2026-12-18: the Mini v2.3 works at 7.4-7.6 V (multimeter 7.6 V), so the 8 V minimum is not strict in practice. ? Behaviour near 6.4 V is untested.
 - V Peak 8 A; for motors with phase resistance > 1 Ohm (gimbal motors are fine). Continuous rating ?.
-- V Current sense: 3x low side, CS1..CS3, 150 mV/A. Since 2026-12-18 CS1 and CS2 go to D4 and D5 (CS3 open), see docs/claude/2026-12-18_bldc_simplefoc_wiring.md.
-- V VCC/11 pin: supply voltage / 11 (47k/4.7k divider). Use it for the supply voltage instead of an own divider: 7.4 V -> 0.67 V, 8.4 V -> 0.76 V.
-- V SimpleFOC code: `BLDCDriver3PWM driver(IN1, IN2, IN3, EN);`. EN tied to 3.3 V = always enabled. Enable polarity ? (assume active high).
+- V Current sense: 3x low side, CS1..CS3, 150 mV/A. CS1 and CS2 are planned for D4 and D5 (CS3 open), not wired yet (no pins on the 5-hole row), see docs/claude/2026-12-18_bldc_simplefoc_wiring.md.
+- V VCC/11 pin: supply voltage / 11 (47k/4.7k divider). Use it for the supply voltage instead of an own divider: 7.4 V -> 0.67 V, 8.4 V -> 0.76 V. Wired to D1 on 2026-12-18: ESP-motor reads 7.41-7.45 V for 7.6 V on the multimeter (about 2 % low, ADC and divider tolerance).
+- V SimpleFOC code: `BLDCDriver3PWM driver(IN1, IN2, IN3, EN);`. EN tied to 3.3 V = always enabled. V EN high = power stage on (bench 2026-12-18).
 - V Board 24 x 25 mm, 4 x M2 holes (21 x 20 mm), holes on GND.
+- V Version confirmed by the user on 2026-12-18: v2.3. Only the 6-pin row is soldered; jumper colours: red M1, green M2, blue M3, black GND, white EN, orange IN3, yellow IN2, purple IN1; VCC/11 to D1 (colour not recorded).
+- V SimpleFOC 2.4.0 (installed by ^2.3.4) changed `move()`: in open loop it only computes the set point, `loopFOC()` writes the phase voltages. The library is pinned to ~2.4.0.
 - ? Logic level (3.3 V assumed; DRV8316 inputs accept 3.3 V logic).
 
 ## voltage regulator Pololu D24V5F5 (5 V, 500 mA), not used now (2026-12-18)
@@ -51,6 +53,8 @@ Sources: http://www.dys.hk/product/BGM2208-70.html, http://www.myrcmart.com/rcx-
 - ? Probably measured between two wires, so about 6.7 Ohm per phase. Not verified.
 - ? KV not given.
 - Control without encoder: open-loop velocity of SimpleFOC, see docs/claude/2026-12-18_bldc_simplefoc_wiring.md.
+- V Bench 2026-12-18: voltage limit 3 V (2 V was too weak), 80 rad/s (about 760 rpm) reached without load at 100 % without losing step. SinePWM maximum = Vbat/2: 3.7 V at 7.4 V, 3.2 V at 6.4 V.
+- ? KV, motor temperature at 3 V over minutes, behaviour with arm and car.
 
 ## brushed DC motor circuit (works, 2026-12-18)
 - V Supply (user, 2026-12-18): final design is the 7.4 V LiPo BAT2 (6.0-8.4 V) behind SW1, then a step-down converter U5 to 5 V (model to confirm; input must work down to 6.0 V). Its 5 V output (VCC_DC) is the DC link of the DC motor only. The circuit was built and works with a 9 V mains adapter, which is only for the bench.

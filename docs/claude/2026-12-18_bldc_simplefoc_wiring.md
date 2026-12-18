@@ -1,14 +1,14 @@
 # BLDC drive on ESP-motor: wiring and bench plan (2026-12-18)
 
 Status: V = verified from a source, ? = not found / not verified, ! = conflict or risk.
-Firmware for the BLDC drive is planned, not written. The DC drive (PWM on D0) works.
+Both drives work from the phone (bench, 2026-12-18): DC on D0, BLDC through the SimpleFOC Mini (firmware `lib/drive/drive_motor.cpp`, open-loop velocity). See the bench log at the end.
 
 ## Purpose
 
 ESP-motor (Seeed XIAO ESP32S3) drives two motors from the same 7.4 V battery BAT2 (LiPo 2S Gens ace, 6.0 V empty, 8.4 V full, switch SW1; net VBAT). History: the 9 V mains adapter is only for the bench.
 
 - Prototype 1, brushed DC motor: PN2222A low-side switch, PWM 20 kHz on D0, on a 5 V DC link from a step-down converter U5 7.4 V to 5 V (model to confirm). Works (built with the 9 V bench adapter).
-- Prototype 2, gimbal motor DYS BGM2208-70 on a SimpleFOC Mini v2.3 (DRV8316), no encoder. Wiring below, firmware planned.
+- Prototype 2, gimbal motor DYS BGM2208-70 on a SimpleFOC Mini v2.3 (DRV8316), no encoder. Wiring below, firmware written and running (bench log at the end).
 
 The AS5600 encoder and the HT2205 motor are dropped (2026-12-18, no time for an encoder).
 
@@ -17,13 +17,13 @@ The AS5600 encoder and the HT2205 motor are dropped (2026-12-18, no time for an 
 | XIAO pin | GPIO | Net | Goes to |
 |---|---|---|---|
 | D0 | 1 | DC_PWM | 330 Ohm (Rb) to the PN2222A base (DC motor), unchanged |
-| D1 | 2 | VBAT_SENSE | Mini VCC/11 (ADC1) |
+| D1 | 2 | VBAT_SENSE | Mini VCC/11 (ADC1), wired 2026-12-18 |
 | D7 | 44 | IN1 | Mini IN1 (UART0 RX, free because the log runs over USB) |
 | D8 | 7 | IN2 | Mini IN2 |
 | D9 | 8 | IN3 | Mini IN3 |
 | D10 | 9 | EN | Mini EN, plus 10 kOhm from EN to GND so the driver stays off while the ESP boots |
-| D4 | 5 | CS1 | Mini CS1 (ADC1) |
-| D5 | 6 | CS2 | Mini CS2 (ADC1) |
+| D4 | 5 | CS1 | Mini CS1 (ADC1), planned, not wired |
+| D5 | 6 | CS2 | Mini CS2 (ADC1), planned, not wired |
 | D2 | 3 | free | strapping pin, keep free |
 | D3 | 4 | free | |
 | D6 | 43 | free | UART0 TX |
@@ -36,7 +36,7 @@ D7..D10 sit next to GND and 3V3 on one side of the XIAO, in the same order as th
 CS3 stays open (two phases are enough for low-side sensing in SimpleFOC). The Mini 3.3V pin stays open: it is an output (20 mA max), never connect it to the XIAO.
 Power (proposal): VBAT (BAT2 plus behind SW1) goes to the Mini + terminal, to the input of the converter U5 (7.4 V to 5 V; the 5 V output VCC_DC feeds the DC motor only) and to the input of U3. A 220 uF electrolytic capacitor (16 V or more) sits across the Mini + and - terminals, close to the board. M1, M2, M3 go to the three motor wires in any order (swapping two wires reverses the direction, it can also be set in code).
 ESP-motor supply in the final design (no USB), proposal: Pololu D24V5F5 (U3, already bought) from VBAT, VOUT through the Schottky diode D1 1N5817 (anode at U3) to the XIAO 5V pin. D24V5F5 needs VIN of 5.1 V or more, fine down to 6.0 V. On the bench the board runs from USB-C.
-Mini supply: 6.0 to 8.4 V from the battery. The v2.3 page says 8-35 V, the main page 5-35 V, the DRV8316 4.5-35 V: verify on the bench at 6.0 V. VCC/11 at 7.4 V = 0.67 V (8.4 V -> 0.76 V).
+Mini supply: 6.0 to 8.4 V from the battery. The v2.3 page says 8-35 V, the main page 5-35 V, the DRV8316 4.5-35 V. The Mini works at 7.4-7.6 V, so the 8 V is not strict in practice; near 6.4 V it is untested. VCC/11 at 7.4 V = 0.67 V (8.4 V -> 0.76 V).
 Converter U5 (orange, to confirm): its input must work down to 6.0 V; model to confirm. Option: DC motor directly on VBAT with the duty capped at 5/7.4 = 68 %, then U5 is not needed.
 
 DC branch (built, works): motor plus to VCC_DC (5 V), motor minus to the PN2222A collector, emitter to GND, 10 kOhm across collector and emitter, flyback diode 1N5819 across the motor (cathode at VCC_DC, anode at the collector), 330 Ohm from D0 to the base (base current (3.3 - 0.7) V / 330 Ohm = 7.9 mA). Types of transistor and diode to confirm.
@@ -54,7 +54,7 @@ DC branch (built, works): motor plus to VCC_DC (5 V), motor minus to the PN2222A
 | yellow | IN2 | ESP-motor D8 |
 | purple | IN1 | ESP-motor D7 |
 
-Only the 6-pin row (GND, GND, EN, IN3, IN2, IN1) is soldered. The 5-hole row (3.3V, CS3, CS2, CS1, VCC/11) has no pins yet, so the current sense and the battery reading are not wired.
+Only the 6-pin row (GND, GND, EN, IN3, IN2, IN1) is soldered. The 5-hole row (3.3V, CS3, CS2, CS1, VCC/11) has no pins. VCC/11 is wired to D1 (colour not recorded). CS1 and CS2 are planned for D4 and D5 and not wired. The board is a SimpleFOC Mini v2.3 (confirmed by the user).
 
 ## Wiring steps (battery disconnected the whole time)
 
@@ -73,7 +73,7 @@ Only the 6-pin row (GND, GND, EN, IN3, IN2, IN1) is soldered. The 5-hole row (3.
 2. EN is low (pull-down). Measure the voltage at the Mini + terminal, at VCC/11 (expect supply / 11, so 0.67 V at 7.4 V) and at the 3.3V pin (expect 3.3 V). Note the supply current: it should be a few mA.
 3. Turn the motor shaft by hand: it should feel the cogging, nothing else.
 4. Measure the resistance between two motor wires (expect about 13.5 Ohm, so about 6.7 Ohm per phase).
-5. Only then flash the BLDC firmware (open loop, voltage_limit 2 V) and watch the supply current and the motor temperature.
+5. Only then flash the BLDC firmware (open loop, `voltage_limit` now 3 V) and watch the supply current and the motor temperature.
 
 ## Facts and sources
 
@@ -103,31 +103,42 @@ Option 1, open-loop velocity (`MotionControlType::velocity_openloop`).
 Option 2, sensorless flux observer MXLEMMING (https://github.com/simplefoc/Arduino-FOC-drivers/tree/master/src/encoders/MXLEMMING_observer).
 Needs current sensing and R, L, KV and pole pairs. Its README says it is meant for cases where tracking at low speed and standstill does not matter.
 
-Decision: option 1 first, because the car drives slowly. The current sense is wired anyway, so option 2 or a current read-out can be added later. Start with voltage_limit 2 V (about 0.3 A at 6.7 Ohm per phase), raise to 3-4 V if the torque is too low, and watch the motor temperature.
+Decision: option 1 first, because the car drives slowly. The current sense is wired anyway, so option 2 or a current read-out can be added later. The bench started with 2 V (about 0.3 A at 6.7 Ohm per phase), which was too weak. `BLDC_VOLTAGE_LIMIT` is now 3 V. Watch the motor temperature.
 
 ## Speed and torque of the BLDC from the 7.4 V battery (estimate, KV not verified)
 
-- Largest phase voltage amplitude with SinePWM: Uq_max = Vbat / 2 = 3.7 V nominal, 3.0 V empty (6.0 V). Firmware `voltage_limit` starts at 2 V.
+- Largest phase voltage amplitude with SinePWM: Uq_max = Vbat / 2 = 3.7 V nominal, 3.0 V empty (6.0 V). Firmware `voltage_limit` is 3 V: it works over the whole usable battery range (SinePWM maximum 3.7 V at 7.4 V, 3.2 V at 6.4 V). Above 3 V there is more speed when the battery is full and slip when it is low.
 - KV is not given by DYS. Estimate KV = 130 rpm/V by analogy with the T-Motor GB2208 (14.4 Ohm, KV 128; ours 13.5 Ohm). Measure it: spin the motor by hand and read the phase voltage on the scope.
 - Back-EMF per mechanical rad/s: line-to-line peak 1 / (KV * 2 pi / 60) = 0.0735 V s/rad; phase peak ke = 0.0735 / sqrt(3) = 0.0424 V s/rad.
 - Phase current amplitude i = (Uq - ke * w) / R_ph with R_ph = 6.7 Ohm (inductance neglected, w * L is small at these speeds).
 - Torque T = 1.5 * ke * i = 0.064 N m/A * i. At standstill: 2 V -> 0.30 A -> 19 mN m (about 190 g cm); 3.0 V -> 0.45 A -> 28 mN m; 3.7 V -> 0.55 A -> 35 mN m.
-- Torque falls linearly: T(w) = T0 * (1 - w / w0), w0 = Uq / ke: 2 V -> 47 rad/s (450 rpm); 3.0 V -> 71 rad/s; 3.7 V -> 87 rad/s. Half the standstill torque is left at about 23 rad/s (2 V) and 35 rad/s (3.0 V, empty battery). At 6 rad/s the motor keeps 87 % of its standstill torque at 2 V.
+- Torque falls linearly: T(w) = T0 * (1 - w / w0), w0 = Uq / ke: 2 V -> 47 rad/s (450 rpm); 3.0 V -> 71 rad/s (firmware value); 3.7 V -> 87 rad/s. Half the standstill torque is left at about 23 rad/s (2 V) and 35 rad/s (3.0 V).
+- Measured 2026-12-18: 80 rad/s reached without load at 3 V, above the 71 rad/s of the estimate (the estimated KV is probably too low).
 - In open loop the rotor follows only while the load torque stays below T(w); above it the motor slips and vibrates.
-- Car speed v = w * r_arm. Arm radius not known. Example r = 0.10 m: 6 rad/s -> 0.6 m/s, about one lap per second, centripetal acceleration w^2 r = 3.6 m/s^2. The car (grip, magnet force) limits the speed long before the motor does. Firmware keeps 100 % = 6 rad/s (`BLDC_MAX_RAD_S` in `config.h`) until the arm radius is known.
-- Battery current at 2 V: copper loss 1.5 * i^2 * R_ph = 1.5 * 0.30^2 * 6.7 = 0.9 W, about 0.12 A from 7.4 V. 300 mAh lasts about 2 h for the BLDC alone (without ESP-motor and DC motor).
+- Car speed v = w * r_arm. Arm radius not known. Example r = 0.10 m: 80 rad/s would be 8 m/s, far more than the car can follow. Firmware has 100 % = 80 rad/s (`BLDC_MAX_RAD_S` in `config.h`), so on the hat the slider will be used in its lower part. The arm radius is still unknown.
+- Battery current at 3 V (estimate): copper loss 1.5 * i^2 * R_ph = 1.5 * 0.45^2 * 6.7 = 2.0 W, about 0.27 A from 7.4 V. 300 mAh lasts about 1 h for the BLDC alone (without ESP-motor and DC motor).
 
 ## Open points
 
-- Mini supply from 6.0-8.4 V (5 V or 8 V minimum): bench test at 6.0 V, step 2 above.
-- ESP-motor supply: U3 + D1 from VBAT is a proposal; USB-C on the bench.
-- Converter U5 input range (down to 6.0 V), or DC motor on VBAT with the duty capped at 68 %.
 - Arm radius (sets the car speed).
 - Measure KV (spin the motor by hand, read the phase voltage on the scope).
-- Models of the converter, the transistor and the diode: to confirm.
+- Test at 6.4 V and the battery cutoff (6.4 V for 2 s, resume above 6.8 V): compiled and flashed, not tested with a low battery.
+- CS1 and CS2 wiring to D4, D5 (the 5-hole row has no pins). Low-side current sensing on the S3 with MCPWM is not verified.
+- Converter U5 model and input range (down to 6.0 V), or DC motor on VBAT with the duty capped at 68 %. Models of the transistor and the diode: to confirm.
+- Motor temperature at 3 V over several minutes (open loop, current flows at standstill).
+- ESP-motor supply: U3 + D1 from VBAT is a proposal; USB-C on the bench.
+- EN pull resistor on the Mini: measure EN to GND with the board unpowered (EN high = on is confirmed).
 - Pinout picture of the XIAO: `docs/report/img/xiao_esp32s3_pinout_bottom.png` is the bottom view (BAT pads); from the top the two pin rows swap sides.
-- EN pull resistor on the Mini: measure EN to GND with the board unpowered.
-- Low-side current sensing on the S3 with MCPWM: not verified.
-- Motor KV and the real phase resistance: measure.
-- Motor heat in open loop at standstill: measure the temperature after 5 min.
-- How the phone selects the motor (one slider plus selector, or two sliders): see section 7 of the report.
+
+Solved on 2026-12-18: Mini basic operation at 7.4-7.6 V, BLDC firmware written, VCC/11 wired.
+
+## Bench log 2026-12-18
+
+1. The user confirms the driver is a SimpleFOC Mini v2.3 (6-pin row GND, GND, EN, IN3, IN2, IN1 soldered; 5-hole row 3.3V, CS3, CS2, CS1, VCC/11 without pins). Jumpers as in the colour table.
+2. Pins: IN1 D7, IN2 D8, IN3 D9, EN D10 (10 kOhm to GND). The DC motor runs from the phone through ESP-motor.
+3. BLDC firmware flashed. First try with `move()` only: EN high, command arrives, no holding torque. Cause: SimpleFOC 2.4.0 (installed by `^2.3.4`) changed `FOCMotor::move()`; in open loop it only computes the set point and `loopFOC()` writes the phase voltages. Fix: `loopFOC()` + `move()` every pass, `initFOC()` at start (as the library example SimpleFOCMini/open_loop), library pinned to `~2.4.0`.
+4. The motor turns at 2 V, too weak and too slow. `BLDC_VOLTAGE_LIMIT` goes to 3 V and `BLDC_MAX_RAD_S` is raised.
+5. Battery 7.6 V on the multimeter. VCC/11 wired to D1: ESP-motor reads 7.41-7.45 V (about 2 % low: ADC and divider tolerance). `driver.voltage_power_supply` follows this reading.
+6. The user drives the slider to 100 % = 80 rad/s (about 760 rpm), no load, without the motor losing step. Ramp 0 to 100 % in 1 s.
+7. Battery protection added: below `VBAT_CUTOFF_V` 6.4 V for 2 s both motors stop, allowed again above 6.8 V; the page shows "Battery x.x V LOW: motors off, charge the battery". Compiled and flashed, not tested with a low battery.
+8. Both motors run from the phone; the selector DC/BLDC picks one at a time (Q145 = A).

@@ -45,8 +45,8 @@
 #define BLDC_IN2_PIN 7       // D8 / GPIO7 -> Mini IN2 (phase B)
 #define BLDC_IN3_PIN 8       // D9 / GPIO8 -> Mini IN3 (phase C)
 #define BLDC_EN_PIN 9        // D10 / GPIO9 -> Mini EN (low = outputs off), 10 kOhm to GND
-#define BLDC_CS1_PIN 5       // D4 / GPIO5 -> Mini current sense 1 (wired, not used in code yet)
-#define BLDC_CS2_PIN 6       // D5 / GPIO6 -> Mini current sense 2 (wired, not used in code yet)
+#define BLDC_CS1_PIN 5       // D4 / GPIO5 -> Mini current sense 1 (planned: hole not wired yet, not used in code)
+#define BLDC_CS2_PIN 6       // D5 / GPIO6 -> Mini current sense 2 (planned: hole not wired yet, not used in code)
 #define VSENSE_PIN 2         // D1 / GPIO2 (ADC1) <- Mini VCC / 11 (battery voltage)
 #define VSENSE_FACTOR 11.0f
 #define BLDC_POLE_PAIRS 7
